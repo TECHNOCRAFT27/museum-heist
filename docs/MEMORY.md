@@ -51,6 +51,18 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Museum asset creation
+
+> "I want you to create assets for my games. Currently it is don't have any assets. So study the game and create asset and create asset in the folders as we have mentioned. You can take references from my references from documentation, a doc folder where I have an SVG game idea where I have created some assets. You can take reference on it, reference of it. And if you feel, feel free to create your own"
+
+**Rectified interpretation:** inspect the Museum Heist design board, asset
+folder rules, and existing sprites; create original game-ready art in the
+documented asset folders, using the board as visual direction while preserving
+existing player and glass art.
+
+**Actions taken:** created a modular four-piece museum prop sprite set in
+`assets/sprites/` and documented intended use and collision separation.
+
 ### 2026-12-16 · ChatGPT project takeover
 
 > "So basically, I have created this project. I have already set up every single thing. You have to just check it. There, I was working using OpenCode and now I'm hand overing all my project to you. Please check every single thing that you studied and continue my work. There is every single thing that you need is present in the app. If you need some help, ask me"

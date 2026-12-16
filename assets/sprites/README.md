@@ -18,6 +18,19 @@ when integrating; do not tint.
 | `bob.svg` | 48×64 | Head `#dd4a4d` (board map Bob, `path123`; near build `body_color` `#c4334d`), stem `#b53d3f` (≈18% darker shade, polish), accent band `#8c3226` (darkened from players-layer `rect29` `#9e5042` for contrast), white head gloss, black outline |
 | `joe.svg` | 48×64 | Head `#8f33f2` (build Joe `body_color`, `museum.tscn`), stem `#752ac6` (≈18% darker shade, polish), accent band `#ddc638` (board Joe yellow, players layer `rect28` / HUD `path119` `#ddd34a` family), white head gloss, black outline |
 | `glass_frame.svg` | 220×32 | Pale glass fill `#f5feff` @ 50% (players layer `rect25`), dark-teal outline `#0f4c4f` (polish-darkened from level `rect142` teal `#308586`, still used for grips/bottom shade), white top highlight; board slab was 211×17.16 (`rect2`), drawn 200×16 to match the existing `glass_frame.tscn` panel |
+| `exhibit_pedestal.svg` | 160×160 | Warm limestone plinth with brass artifact marker; transparent canvas and soft ground shadow |
+| `velvet_rope.svg` | 220×100 | Burgundy rope barrier with brass posts; visual dressing only |
+| `gallery_plaque.svg` | 180×112 | Framed museum label with a tiny landscape tile; decorative, no readable copy baked in |
+| `security_sensor.svg` | 96×96 | Brass and charcoal alarm sensor with red lens; visual prop only |
+
+## Museum prop pack
+
+The four additional props above extend the design board's gallery and
+cooperative heist theme. They are standalone transparent SVG textures sized
+for direct `Sprite2D` use. Use a corresponding `StaticBody2D`/collision shape
+in the level when an item should block players or the glass; these images do
+not define collision. The pedestal and rope barrier can be scaled modestly
+for exhibit clusters, while the plaque and sensor work best as wall details.
 
 Polish pass (readability at 40 px): every outline is now a uniform
 2 px black stroke on integer-aligned geometry, so edges land on whole

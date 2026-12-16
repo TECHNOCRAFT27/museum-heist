@@ -9,6 +9,9 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Changed
 
+- Added a modular museum prop sprite set: exhibit pedestal, velvet rope,
+  gallery plaque, and security sensor.
+
 - README now links the project briefing and handoff and lists HR in the
   agent roster.
 
