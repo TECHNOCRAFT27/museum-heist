@@ -14,6 +14,11 @@ rewards, discipline, and replacement when someone is not working out.
 - Run the reward system (below) from loop outcomes and QA results.
 - Hold the **Friday Awards** review (Fri 17:30 in the calendar):
   summarise the week, confirm bonuses, decide probation/replacement.
+- Review the freelancer pool (`agents/freelancers.json`, filled by
+  `tools/loop/chain.py`): well-performing freelancers are **hired**
+  (kept for reuse); weak ones are **given a break** (released quietly,
+  no strikes). Promote an exceptional freelancer into the roster
+  (`agents/agents.json` + state) when the team needs the role.
 
 ## Reward & punishment rules (enforced by `tools/loop/loop.py`)
 

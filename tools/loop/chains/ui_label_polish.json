@@ -1,0 +1,24 @@
+{
+  "name": "ui-label-polish",
+  "description": "Chain-reaction example: research the weakest labels, implement a fix, verify it. Each step is a temporary freelancer with a model picked by severity (agents/models.json).",
+  "steps": [
+    {
+      "role": "researcher",
+      "severity": "light",
+      "timeout_s": 300,
+      "prompt": "You are a temporary UI research freelancer on the Museum Heist Godot project. Read scenes/ui/*.tscn and scripts/ui/*.gd and list the 5 weakest label/UI readability problems with file + node paths and why they hurt players. Report only, do not edit anything. Previous step result: {handoff}"
+    },
+    {
+      "role": "implementer",
+      "severity": "heavy",
+      "timeout_s": 900,
+      "prompt": "You are a temporary UI implementation freelancer. Using this research: {handoff}\nFix the top 3 issues in scenes/ui/ and scripts/ui/ only, keeping all node paths working. Follow the design tokens in scripts/ui/ui_theme.gd if it exists. Verify with: godot --headless --path . --import. Do not git commit."
+    },
+    {
+      "role": "verifier",
+      "severity": "standard",
+      "timeout_s": 300,
+      "prompt": "You are a temporary QA freelancer. Check the implementation described here: {handoff}\nRun godot --headless --path . --import and a headless run of res://scenes/ui/main_menu.tscn --quit-after 120. Reply PASS or FAIL with the exact errors and the files that need a fix. Do not edit files."
+    }
+  ]
+}

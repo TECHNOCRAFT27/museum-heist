@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "note": "Pool of temporary chain agents (see tools/loop/chain.py). 'hired' = performed well, kept for reuse; 'on_break' = underperformed, released quietly (no punishment). HR reviews this pool at the Friday Awards.",
+  "freelancers": []
+}

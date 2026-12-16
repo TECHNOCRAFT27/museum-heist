@@ -503,9 +503,10 @@ async function pollHerdr() {
 
 let perfSig = '';
 async function pollHR() {
-  const [perf, cal] = await Promise.all([
+  const [perf, cal, pool] = await Promise.all([
     fetch('/api/performance', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch('/api/calendar', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('/api/freelancers', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
   ]);
   if (!perf || !perf.agents) {
     const board = $('hr-leaderboard');
@@ -516,6 +517,11 @@ async function pollHR() {
   if (sig === perfSig) return;
   perfSig = sig;
   renderHR(perf, cal);
+  const list = (pool && pool.freelancers) || [];
+  const hired = list.filter((f) => f.status === 'hired').length;
+  const brk = list.filter((f) => f.status === 'on_break').length;
+  const poolEl = $('hr-pool');
+  if (poolEl) poolEl.textContent = `Freelancer pool: ${hired} hired \u00b7 ${brk} on break`;
 }
 
 function renderHR(perf, cal) {

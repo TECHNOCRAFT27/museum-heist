@@ -76,6 +76,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _is_calendar_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/calendar"
 
+    def _is_freelancers_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/freelancers"
+
     def _is_herdr_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/herdr"
 
@@ -116,6 +119,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             return
         if self._is_calendar_path():
             self._serve_agents_json("calendar.json")
+            return
+        if self._is_freelancers_path():
+            self._serve_agents_json("freelancers.json")
             return
         if self._is_herdr_path():
             self._send_json(self._herdr_agents())

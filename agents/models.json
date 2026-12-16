@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16",
+  "note": "Model registry + routing policy for the agent team. Source of truth for the available model list is OpenCode's /model picker (`tools.opencode.models`); this file mirrors the opencode + ollama providers on this machine. No public benchmark numbers are known for these recent models, so tiers are PROVISIONAL: tools/loop/chain.py records observed successes/failures per model (`observed`) and routing automatically avoids models that fail often. Never route to a model with status alpha/deprecated unless it is the only option.",
+  "policy": {
+    "severity_to_tier": {
+      "trivial": "light",
+      "normal": "standard",
+      "critical": "heavy",
+      "architecture": "heavy"
+    },
+    "tiers": {
+      "light": [
+        "opencode/nemotron-3.5-lightning-free",
+        "opencode/hy4-flash-free",
+        "opencode/mimo-v2.6-flash-free",
+        "opencode/flint-v1.1-free"
+      ],
+      "standard": [
+        "opencode/muse-ember-1.1-free",
+        "opencode/deepseek-v4.1-flash-free",
+        "opencode/tidepool-alpha-free",
+        "opencode/iceman-free"
+      ],
+      "heavy": [
+        "opencode/subq-savant-1.4-free",
+        "opencode/big-pickle",
+        "opencode/nemotron-3.5-super-vl-free"
+      ]
+    },
+    "rules": [
+      "Use the lowest tier that can handle the step: parsing/listing/small edits -> light; normal feature or fix -> standard; security, data loss, architecture or a blocker -> heavy.",
+      "Only models listed here (i.e. present in /model) may be used; the runner refuses unknown ids.",
+      "Never route to provider 'ollama' (local models): the user strongly avoids them on this machine.",
+      "Skip a model when status is alpha or deprecated, or when observed.fail >= 2 and observed.fail > observed.ok.",
+      "If a step fails or the model runs out of tokens, retry the same step with the next model in the tier, then escalate one tier (fallback chain).",
+      "Record every outcome in `observed` so the next run checks the model's track record first (the 'cookbook' check)."
+    ]
+  },
+  "models": {
+    "opencode/deepseek-v4.1-flash-free": {
+      "name": "DeepSeek V4.1 Flash Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [
+        "low",
+        "high",
+        "max"
+      ],
+      "tier_hint": "standard",
+      "notes": "Fast general model.",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/muse-ember-1.1-free": {
+      "name": "Muse Ember 1.1 Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "tier_hint": "standard",
+      "notes": "Default model of the Herdr team agents.",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/subq-savant-1.4-free": {
+      "name": "SubQ Savant 1.4 Free",
+      "provider": "opencode",
+      "status": "beta",
+      "cost": "free",
+      "variants": [
+        "low",
+        "high",
+        "max"
+      ],
+      "tier_hint": "heavy",
+      "notes": "Coordinator model. Beta status: allowed because it is in use, but prefer active models for workers.",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/flint-v1.1-free": {
+      "name": "Flint 1.1 Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [],
+      "tier_hint": "light",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/tidepool-alpha-free": {
+      "name": "Tidepool Alpha Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "tier_hint": "standard",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/hy4-flash-free": {
+      "name": "Hy4 flash Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [
+        "none",
+        "high"
+      ],
+      "tier_hint": "light",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/iceman-free": {
+      "name": "Iceman Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [],
+      "tier_hint": "standard",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/nemotron-3.5-super-vl-free": {
+      "name": "Nemotron 3.5 Super VL Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [
+        "none",
+        "minimal",
+        "low",
+        "medium",
+        "high",
+        "xhigh"
+      ],
+      "tier_hint": "heavy",
+      "notes": "Large model; also takes images (useful to inspect screenshots).",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/mimo-v2.6-flash-free": {
+      "name": "MiMo-V2.6-Flash Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [],
+      "tier_hint": "light",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/nemotron-3.5-lightning-free": {
+      "name": "Nemotron 3.5 Lightning Free",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [],
+      "tier_hint": "light",
+      "notes": "Cheapest-feeling tier: good for quick checks.",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "opencode/big-pickle": {
+      "name": "Big Pickle",
+      "provider": "opencode",
+      "status": "active",
+      "cost": "free",
+      "variants": [],
+      "tier_hint": "heavy",
+      "notes": "",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    },
+    "ollama/qwen2.5:0.5b": {
+      "name": "qwen2.5:0.5b",
+      "provider": "ollama",
+      "status": "active",
+      "cost": "local",
+      "variants": [],
+      "tier_hint": "light",
+      "notes": "Excluded by user preference: never run local models on this PC (cost/crash risk). Listed only because /model shows it.",
+      "observed": {
+        "ok": 0,
+        "fail": 0
+      }
+    }
+  }
+}

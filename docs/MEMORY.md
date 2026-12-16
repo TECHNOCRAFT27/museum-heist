@@ -162,6 +162,21 @@ headcount. Dispatch real work to every idle agent right away.
 - Implemented as `agents/models.json` (registry + policy) and
   `tools/loop/chain.py` (chain runner); loop.py uses the same policy.
 
+### 2026-12-16 · hire good freelancers, break bad ones, no local models
+
+> "How about an idea? If realigns are goodly, you can hire them and if he
+> doesn't work goodly, you can just give him a break. And remember, you
+> don't need to run a local model. It will be cost, if not coefficient and
+> probably crash my PC too. If it is possible, you can, but I will strongly
+> avoid it."
+
+**Rectified interpretation**
+- *Freelancers (chain agents):* a temporary agent that performs well is
+  **hired** (kept in the pool for reuse); one that underperforms is
+  **given a break** (released quietly) - no strikes, no punishment.
+- *Never route to local models* (ollama/qwen on this PC): excluded from
+  routing regardless of tier; cloud models only.
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.

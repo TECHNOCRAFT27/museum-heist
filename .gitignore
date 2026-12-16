@@ -20,3 +20,7 @@ Thumbs.db
 # Local dashboard runtime state is seeded in tools/dashboard/state.json;
 # per-machine agent edits to the live mirror are intentionally tracked.
 __pycache__/
+
+# Loop runtime artifacts (results and logs are generated)
+tools/loop/chains/*.result.json
+tools/loop/*.log.jsonl
