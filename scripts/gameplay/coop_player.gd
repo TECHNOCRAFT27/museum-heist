@@ -2,10 +2,16 @@ class_name CoopPlayer
 extends CharacterBody2D
 ## Shared movement behaviour for both local co-op characters.
 ## Bob and Joe differ only in action_prefix (set in their own scripts)
-## and the colour of their Body polygon (set on each level instance).
+## and the Body sprite chosen from it (bob.svg / joe.svg).
 
 const LAYER_WORLD := 1      # physics layer 1 (bit 0)
 const LAYER_PLAYERS := 2    # physics layer 2 (bit 1)
+
+## Body sprites are pre-coloured (assets/sprites/README.md: leave modulate white).
+const BODY_TEXTURES := {
+	"bob": preload("res://assets/sprites/bob.svg"),
+	"joe": preload("res://assets/sprites/joe.svg"),
+}
 
 @export var action_prefix: String = "bob"
 @export var player_name: String = "Player"
@@ -23,6 +29,11 @@ func _ready() -> void:
 	collision_mask = LAYER_WORLD
 
 	# Visuals are optional so the old scratch scene (level/test.tscn) still runs.
+	# Body is normally a Sprite2D with baked-in art colours (bob.svg / joe.svg);
+	# the legacy placeholder was a Polygon2D tinted by the level's body_color.
+	var sprite := get_node_or_null("Body") as Sprite2D
+	if sprite and BODY_TEXTURES.has(action_prefix):
+		sprite.texture = BODY_TEXTURES[action_prefix]
 	var body := get_node_or_null("Body") as Polygon2D
 	if body:
 		body.color = body_color

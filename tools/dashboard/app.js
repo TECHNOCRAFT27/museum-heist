@@ -80,6 +80,8 @@ const SEED_AGENTS = [
 
 let state = null;
 let saveTimer = null;
+let saveInFlight = false;
+let pendingSave = null;
 /* Live Herdr terminal state (keyed by agent name), refreshed from
    GET /api/herdr. Separate from the simulated task status in state:
    Herdr tells us idle/working/blocked + which pane the agent is in. */
@@ -111,9 +113,32 @@ function defaultState() {
 }
 
 /* Light validation so a hand-edited state.json can't break rendering. */
+function normalizeLogEntry(raw, agents) {
+  if (!raw || typeof raw !== 'object') return null;
+  const agentId = raw.agentId != null ? String(raw.agentId) : null;
+  const agent = agentId ? agents.find((a) => a.id === agentId) : null;
+  const time = new Date(raw.time);
+  return {
+    id: String(raw.id || uid('log')),
+    time: Number.isNaN(time.getTime()) ? new Date().toISOString() : String(raw.time),
+    agentId,
+    agentName: String(raw.agentName || agent?.name || 'Office'),
+    color: /^#[0-9a-fA-F]{6}$/.test(raw.color || '') ? raw.color : (agent?.color || '#38bdf8'),
+    message: String(raw.message ?? ''),
+    sentiment: raw.sentiment ? String(raw.sentiment) : '',
+  };
+}
+
 function normalizeState(raw) {
   if (!raw || !Array.isArray(raw.agents) || raw.agents.length === 0) return null;
-  const agents = raw.agents.filter((a) => a && a.id && a.name).map((a) => ({
+  const seen = new Set();
+  const agents = raw.agents.filter((a) => {
+    if (!a || !a.id || !a.name) return false;
+    const id = String(a.id);
+    if (seen.has(id)) return false; // duplicate ids would break byId()
+    seen.add(id);
+    return true;
+  }).map((a) => ({
     id: String(a.id),
     name: String(a.name),
     role: String(a.role || ''),
@@ -124,8 +149,8 @@ function normalizeState(raw) {
     deskLabel: String(a.deskLabel || ''),
     tasks: (Array.isArray(a.tasks) ? a.tasks : [])
       .filter((t) => t && t.title)
-      .map((t) => ({
-        id: String(t.id || `${a.id}-${Math.random().toString(36).slice(2, 8)}`),
+      .map((t, i) => ({
+        id: String(t.id || `${a.id}-task-${i}`),
         title: String(t.title),
         status: TASK_STATUSES.includes(t.status) ? t.status : 'backlog',
       })),
@@ -134,9 +159,12 @@ function normalizeState(raw) {
   return {
     version: 1,
     simulate: raw.simulate !== false,
-    selectedAgentId: agents.some((a) => a.id === raw.selectedAgentId) ? raw.selectedAgentId : agents[0].id,
+    selectedAgentId: agents.some((a) => a.id === raw.selectedAgentId) ? String(raw.selectedAgentId) : agents[0].id,
     agents,
-    log: (Array.isArray(raw.log) ? raw.log : []).slice(0, MAX_LOG),
+    log: (Array.isArray(raw.log) ? raw.log : [])
+      .map((e) => normalizeLogEntry(e, agents))
+      .filter(Boolean)
+      .slice(0, MAX_LOG),
   };
 }
 
@@ -171,17 +199,31 @@ function addLog(agent, message, sentiment) {
 
 /* ---------- persistence ---------- */
 
+/* POSTs are serialized: a slow request can never land after a newer one and
+   roll state.json back. Only the newest snapshot is kept while one is in
+   flight, so a long queue collapses into a single follow-up write. */
+function postState() {
+  if (saveInFlight || pendingSave === null) return;
+  const body = pendingSave;
+  pendingSave = null;
+  saveInFlight = true;
+  fetch('/api/state', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body,
+  }).catch(() => { /* server gone — localStorage still has it */ })
+    .finally(() => {
+      saveInFlight = false;
+      if (pendingSave !== null) postState();
+    });
+}
+
 function saveState() {
   try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* private mode etc. */ }
   if (!/^https?:$/.test(location.protocol)) return; // file:// — localStorage only
+  pendingSave = JSON.stringify(state);
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    fetch('/api/state', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(state),
-    }).catch(() => { /* server gone — localStorage still has it */ });
-  }, 400);
+  saveTimer = setTimeout(postState, 400);
 }
 
 async function loadState() {
@@ -275,10 +317,17 @@ function monitorText(agent) {
   return { idle: 'Available', blocked: 'Blocked', done: 'All done ✓', working: 'Working…' }[agent.status];
 }
 
+function herdrFor(agent) {
+  if (!agent) return null;
+  return herdrAgents[String(agent.id).toLowerCase()]
+    || herdrAgents[String(agent.name).toLowerCase()]
+    || null;
+}
+
 function renderStats() {
   const hs = $('herdr-status');
   if (hs) {
-    const live = state.agents.filter((a) => herdrAgents[a.id.toLowerCase()]).length;
+    const live = state.agents.filter((a) => herdrFor(a)).length;
     hs.className = 'herdr-status' + (herdrAvailable ? ' live' : '');
     hs.textContent = herdrAvailable
       ? `● Herdr live — ${live}/${state.agents.length} agents in panes (workspace game-agents)`
@@ -294,7 +343,7 @@ function renderStats() {
 }
 
 function herdrChip(a) {
-  const h = herdrAgents[a.id.toLowerCase()];
+  const h = herdrFor(a);
   if (!herdrAvailable) return '<span class="herdr-chip" title="Herdr unreachable — run the dashboard via server.py inside Herdr">herdr · offline</span>';
   if (!h) return '<span class="herdr-chip" title="No live Herdr agent with this name — run tools/herdr/setup-agents.sh --orient inside Herdr">herdr · no pane</span>';
   return `<span class="herdr-chip live" title="Live Herdr agent in pane ${esc(h.pane_id || '')}">herdr <span class="h-status">${esc(h.status || '?')}</span>${h.pane_id ? ` · ${esc(h.pane_id)}` : ''}</span>`;
@@ -335,6 +384,7 @@ function fmtTime(iso) {
 
 function renderDetail() {
   const a = selectedAgent();
+  const h = herdrFor(a);
   const mine = state.log.filter((e) => e.agentId === a.id).slice(0, 5);
   $('detail').innerHTML = `
     <div class="detail-head" style="--agent-color:${esc(a.color)}">
@@ -350,8 +400,8 @@ function renderDetail() {
         <span class="chip" title="Auto-derived from status">Sentiment: ${esc(sentimentFor(a))}</span>
       </dd></div>
       <div><dt>Current task</dt><dd>${esc(a.currentTask || '—')}</dd></div>
-      <div><dt>Herdr terminal</dt><dd>${herdrAgents[a.id.toLowerCase()]
-        ? `<span class="chip"><span class="agent-dot status-${esc(herdrAgents[a.id.toLowerCase()].status === 'working' ? 'working' : herdrAgents[a.id.toLowerCase()].status === 'blocked' ? 'blocked' : 'idle')}"></span>${esc(herdrAgents[a.id.toLowerCase()].status || '?')}</span> ${esc(herdrAgents[a.id.toLowerCase()].pane_id || '')} <span class="chip">live</span>`
+      <div><dt>Herdr terminal</dt><dd>${h
+        ? `<span class="chip"><span class="agent-dot status-${esc(['working', 'blocked'].includes(h.status) ? h.status : 'idle')}"></span>${esc(h.status || '?')}</span> ${esc(h.pane_id || '')} <span class="chip">live</span>`
         : '<span class="chip">no live pane</span>'}</dd></div>
       <div><dt>Progress (${Math.round(a.progress)}%)</dt><dd>
         <div class="progress-track" role="progressbar" aria-label="${esc(a.name)} progress"
@@ -401,8 +451,11 @@ function renderLog() {
 
 function renderControls() {
   const a = selectedAgent();
-  $('assign-agent').value = a.id;
-  $('simulate-toggle').checked = state.simulate;
+  // Don't yank the value out from under an open dropdown / toggle.
+  const assignSelect = $('assign-agent');
+  if (document.activeElement !== assignSelect) assignSelect.value = a.id;
+  const simToggle = $('simulate-toggle');
+  if (document.activeElement !== simToggle) simToggle.checked = state.simulate;
   const hasWork = Boolean(doingTask(a) || a.tasks.some((t) => t.status === 'backlog'));
   const pauseBtn = $('pause-btn');
   pauseBtn.textContent = a.status === 'working' ? `Pause ${a.name}` : `Resume ${a.name}`;
@@ -486,99 +539,155 @@ function bindEvents() {
 /* ---------- Herdr live polling ---------- */
 
 let herdrSig = '';
+let herdrBusy = false;
 async function pollHerdr() {
+  if (herdrBusy) return; // a slow request must not overlap the next 3s tick
+  herdrBusy = true;
   try {
     const res = await fetch('/api/herdr', { cache: 'no-store' });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const next = {};
-    for (const h of (data.agents || [])) next[String(h.name).toLowerCase()] = h;
-    const sig = JSON.stringify([data.available, Object.values(next).map((h) => [h.name, h.status, h.pane_id]).sort()]);
+    for (const h of (Array.isArray(data.agents) ? data.agents : [])) {
+      if (h && h.name) next[String(h.name).toLowerCase()] = h;
+    }
+    const sig = JSON.stringify([Boolean(data.available), Object.values(next).map((h) => [h.name, h.status, h.pane_id]).sort()]);
     herdrAgents = next;
     herdrAvailable = Boolean(data.available);
     const lu = document.getElementById('last-updated');
     if (lu) lu.textContent = `updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     if (sig !== herdrSig) { herdrSig = sig; if (state) renderAll(); }
-  } catch (e) { /* file:// or no server: simulation-only mode */ }
+  } catch (e) {
+    // file:// or server down: fall back to simulation-only, and don't keep
+    // showing yesterday's "live" chips for panes that may be gone.
+    if (herdrAvailable || herdrSig !== 'offline') {
+      herdrAgents = {};
+      herdrAvailable = false;
+      herdrSig = 'offline';
+      if (state) renderAll();
+    }
+  } finally {
+    herdrBusy = false;
+  }
 }
 
 /* ---------- HR panel (performance + calendar) ---------- */
 
 let perfSig = '';
+let hrBusy = false;
 async function pollHR() {
-  const [perf, cal, pool] = await Promise.all([
-    fetch('/api/performance', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    fetch('/api/calendar', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    fetch('/api/freelancers', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-  ]);
-  if (!perf || !perf.agents) {
+  if (hrBusy) return; // same no-overlap rule as the Herdr poll
+  hrBusy = true;
+  try {
+    const [perf, cal, pool] = await Promise.all([
+      fetch('/api/performance', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/calendar', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/freelancers', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    if (!perf || !perf.agents || typeof perf.agents !== 'object' || Array.isArray(perf.agents)) {
+      const board = $('hr-leaderboard');
+      if (board && !board.dataset.unavailable) {
+        board.innerHTML = '<p class="empty">HR data unavailable — start the dashboard via server.py inside the project.</p>';
+        board.dataset.unavailable = '1';
+      }
+      return;
+    }
+    const sig = JSON.stringify([
+      perf.updated_at,
+      Object.entries(perf.agents).map(([id, a]) => [id, a?.xp, a?.strikes, a?.status]),
+      cal?.agents ? 1 : 0,
+    ]);
+    if (sig === perfSig) return;
+    perfSig = sig;
+    hrPerf = perf;
+    hrCal = cal;
     const board = $('hr-leaderboard');
-    if (board) board.innerHTML = '<p class="empty">HR data unavailable — start the dashboard via server.py inside the project.</p>';
-    return;
+    if (board) delete board.dataset.unavailable;
+    renderHR(perf, cal);
+    const list = Array.isArray(pool?.freelancers) ? pool.freelancers.filter(Boolean) : [];
+    const hired = list.filter((f) => f.status === 'hired').length;
+    const brk = list.filter((f) => f.status === 'on_break').length;
+    const poolEl = $('hr-pool');
+    if (poolEl) poolEl.textContent = `Freelancer pool: ${hired} hired \u00b7 ${brk} on break`;
+  } finally {
+    hrBusy = false;
   }
-  const sig = JSON.stringify([perf.updated_at, Object.values(perf.agents).map((a) => [a.xp, a.strikes, a.status]), cal?.agents ? 1 : 0]);
-  if (sig === perfSig) return;
-  perfSig = sig;
-  hrPerf = perf;
-  hrCal = cal;
-  renderHR(perf, cal);
-  const list = (pool && pool.freelancers) || [];
-  const hired = list.filter((f) => f.status === 'hired').length;
-  const brk = list.filter((f) => f.status === 'on_break').length;
-  const poolEl = $('hr-pool');
-  if (poolEl) poolEl.textContent = `Freelancer pool: ${hired} hired \u00b7 ${brk} on break`;
 }
 
 function renderHR(perf, cal) {
   const rules = perf.rules || {};
-  const perLevel = rules.xp_per_level || 100;
-  const entries = Object.entries(perf.agents).sort((a, b) => b[1].xp - a[1].xp);
-  $('hr-leaderboard').innerHTML = entries.map(([id, a], i) => {
-    const level = Math.floor(a.xp / perLevel) + 1;
-    const pct = Math.max(0, Math.min(100, a.xp % perLevel));
-    const probation = (a.strikes || 0) >= (rules.probation_strikes || 3);
-    const badges = (a.badges || []).map((b) => `<span class="hr-badge">${esc(b)}</span>`).join('')
-      + ((a.strikes || 0) > 0 ? `<span class="hr-badge warn">${a.strikes} strike${a.strikes > 1 ? 's' : ''}</span>` : '');
-    return `<div class="hr-row${probation ? ' probation' : ''}" style="--agent-color:${esc(byId(id)?.color || '#38bdf8')}">
-      <div><strong>#${i + 1} ${esc(byId(id)?.name || id)}</strong>${badges}</div>
-      <div class="chip">Lv ${level}</div>
-      <div class="hr-xp" title="${a.xp} XP"><div style="width:${pct}%"></div></div>
-      <div class="last-updated">${a.xp} XP · ${a.tasks_done || 0} done${probation ? ' · probation' : ''}</div>
-    </div>`;
-  }).join('');
+  const perLevel = Math.max(1, Number(rules.xp_per_level) || 100);
+  const probationStrikes = Math.max(1, Number(rules.probation_strikes) || 3);
+  const entries = Object.entries(perf.agents)
+    .filter(([, a]) => a && typeof a === 'object')
+    .sort((a, b) => (Number(b[1].xp) || 0) - (Number(a[1].xp) || 0));
+  const leaderboard = $('hr-leaderboard');
+  if (leaderboard) {
+    leaderboard.innerHTML = entries.length ? entries.map(([id, a], i) => {
+      const xp = Number(a.xp) || 0;
+      const strikes = Number(a.strikes) || 0;
+      const level = Math.floor(xp / perLevel) + 1;
+      const pct = Math.max(0, Math.min(100, xp % perLevel));
+      const probation = strikes >= probationStrikes;
+      const badges = (Array.isArray(a.badges) ? a.badges : []).map((b) => `<span class="hr-badge">${esc(b)}</span>`).join('')
+        + (strikes > 0 ? `<span class="hr-badge warn">${strikes} strike${strikes > 1 ? 's' : ''}</span>` : '');
+      return `<div class="hr-row${probation ? ' probation' : ''}" style="--agent-color:${esc(byId(id)?.color || '#38bdf8')}">
+        <div><strong>#${i + 1} ${esc(byId(id)?.name || id)}</strong>${badges}</div>
+        <div class="chip">Lv ${level}</div>
+        <div class="hr-xp" title="${xp} XP"><div style="width:${pct}%"></div></div>
+        <div class="last-updated">${xp} XP · ${Number(a.tasks_done) || 0} done${probation ? ' · probation' : ''}</div>
+      </div>`;
+    }).join('') : '<p class="empty">No agents in the performance file yet.</p>';
+  }
 
   const now = new Date();
   const weekday = ((now.getDay() + 6) % 7) + 1; // Mon=1 .. Sun=7
   const hm = now.toTimeString().slice(0, 5);
   const calEl = $('hr-calendar');
-  if (!cal || !cal.agents) {
-    calEl.textContent = 'Calendar unavailable.';
-  } else {
-    const chips = [];
-    for (const [id, s] of Object.entries(cal.agents)) {
-      const name = byId(id)?.name || id;
-      const works = (s.workdays || []).includes(weekday);
-      if (!works) { chips.push(`<span class="cal-chip">${esc(name)} · off</span>`); continue; }
-      const shift = weekday === 6 && s.saturday_shift ? s.saturday_shift : s.shift;
-      const [start, end] = shift;
-      const onShift = hm >= start && hm < end;
-      const onBreak = onShift && hm >= (cal.week_template?.lunch?.[0] || '13:00') && hm < (cal.week_template?.lunch?.[1] || '14:00');
-      chips.push(`<span class="cal-chip ${onBreak ? 'break' : onShift ? 'on' : ''}">${esc(name)} · ${start}–${end}${onBreak ? ' · lunch' : onShift ? ' · on shift' : ''}</span>`);
+  if (calEl) {
+    if (!cal || !cal.agents || typeof cal.agents !== 'object') {
+      calEl.textContent = 'Calendar unavailable.';
+    } else {
+      const chips = [];
+      const lunch = Array.isArray(cal.week_template?.lunch) ? cal.week_template.lunch : null;
+      for (const [id, s] of Object.entries(cal.agents)) {
+        if (!s || typeof s !== 'object') continue;
+        const name = byId(id)?.name || id;
+        const works = Array.isArray(s.workdays) && s.workdays.includes(weekday);
+        if (!works) { chips.push(`<span class="cal-chip">${esc(name)} · off</span>`); continue; }
+        const shift = weekday === 6 && Array.isArray(s.saturday_shift) ? s.saturday_shift : s.shift;
+        if (!Array.isArray(shift) || shift.length < 2) {
+          chips.push(`<span class="cal-chip">${esc(name)} · no shift</span>`);
+          continue;
+        }
+        const [start, end] = shift;
+        const onShift = hm >= start && hm < end;
+        const onBreak = Boolean(lunch && onShift && hm >= lunch[0] && hm < lunch[1]);
+        chips.push(`<span class="cal-chip ${onBreak ? 'break' : onShift ? 'on' : ''}">${esc(name)} · ${esc(start)}–${esc(end)}${onBreak ? ' · lunch' : onShift ? ' · on shift' : ''}</span>`);
+      }
+      const ceremonies = Array.isArray(cal.ceremonies) ? cal.ceremonies.filter(Boolean) : [];
+      const nextCer = ceremonies.find((c) => c.weekday >= weekday) || ceremonies[0];
+      if (nextCer) chips.push(`<span class="cal-chip">Next: ${esc(nextCer.name || '')} · ${esc(nextCer.when || '')}</span>`);
+      calEl.innerHTML = chips.join('') || 'No shifts configured.';
     }
-    const nextCer = (cal.ceremonies || []).find((c) => c.weekday >= weekday) || (cal.ceremonies || [])[0];
-    if (nextCer) chips.push(`<span class="cal-chip">Next: ${esc(nextCer.name)} · ${esc(nextCer.when)}</span>`);
-    calEl.innerHTML = chips.join('');
   }
 
-  const events = (perf.events || []).slice(-30).reverse();
-  $('hr-feed').innerHTML = events.length ? events.map((e) => {
-    const positive = e.delta >= 0;
-    return `<li style="--agent-color:${esc(byId(e.agent)?.color || '#38bdf8')}">
-      <time>${e.time ? esc(fmtTime(e.time)) : 'seed'}</time>
-      <span class="agent-chip">${esc(byId(e.agent)?.name || e.agent)}</span>
-      <span>${esc(e.reason)}</span>
-      <span class="chip sentiment">${positive ? '+' : ''}${e.delta} XP</span></li>`;
-  }).join('') : '<li class="empty">No reward or penalty events yet</li>';
+  const feed = $('hr-feed');
+  if (feed) {
+    const events = (Array.isArray(perf.events) ? perf.events : [])
+      .filter((e) => e && typeof e === 'object')
+      .slice(-30)
+      .reverse();
+    feed.innerHTML = events.length ? events.map((e) => {
+      const delta = Number(e.delta) || 0;
+      const positive = delta >= 0;
+      return `<li style="--agent-color:${esc(byId(e.agent)?.color || '#38bdf8')}">
+        <time>${e.time ? esc(fmtTime(e.time)) : 'seed'}</time>
+        <span class="agent-chip">${esc(byId(e.agent)?.name || e.agent || '?')}</span>
+        <span>${esc(e.reason || '')}</span>
+        <span class="chip sentiment">${positive ? '+' : ''}${delta} XP</span></li>`;
+    }).join('') : '<li class="empty">No reward or penalty events yet</li>';
+  }
 }
 
 /* ---------- 3-second live-refresh countdown ---------- */
@@ -603,12 +712,22 @@ const COLLAPSED_KEY = 'vo.layout.v1.collapsed';
 const SIZES_KEY = 'vo.layout.v1.sizes';
 
 function loadSizes() {
-  try { return JSON.parse(localStorage.getItem(SIZES_KEY)) || {}; }
-  catch (e) { return {}; }
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SIZES_KEY)) || {};
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    const clean = {};
+    for (const [id, s] of Object.entries(parsed)) {
+      if (s && Number.isFinite(s.w) && Number.isFinite(s.h)) clean[id] = { w: s.w, h: s.h };
+    }
+    return clean;
+  } catch (e) {
+    return {};
+  }
 }
 
 function saveSizes(sizes) {
-  localStorage.setItem(SIZES_KEY, JSON.stringify(sizes));
+  try { localStorage.setItem(SIZES_KEY, JSON.stringify(sizes)); }
+  catch (e) { /* storage full/blocked: size just won't persist */ }
 }
 
 /* Corner resize handle: pointer drag (rAF-throttled for smoothness),
@@ -680,10 +799,39 @@ function initResize(widget, sizes) {
   });
 }
 
+/* Storage can be unavailable (private mode) or hold junk from an older
+   version; always return a clean, unique list of widget ids. */
+function readStoredList(key) {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((v) => typeof v === 'string' && v))];
+  } catch (e) {
+    return [];
+  }
+}
+
 function saveLayout() {
   const grid = $('widget-grid');
-  localStorage.setItem(LAYOUT_KEY, JSON.stringify([...grid.querySelectorAll('.widget')].map((w) => w.dataset.widget)));
-  localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...grid.querySelectorAll('.widget.collapsed')].map((w) => w.dataset.widget)));
+  if (!grid) return;
+  try {
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify([...grid.querySelectorAll('.widget')].map((w) => w.dataset.widget)));
+    localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...grid.querySelectorAll('.widget.collapsed')].map((w) => w.dataset.widget)));
+  } catch (e) { /* storage full/blocked: the layout just won't persist */ }
+}
+
+/* Screen-reader feedback for drag/keyboard moves (no visual element needed). */
+function announceLayout(message) {
+  let el = $('layout-status');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'layout-status';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;';
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
 }
 
 function nearestWidget(container, x, y) {
@@ -700,28 +848,43 @@ function nearestWidget(container, x, y) {
 function initLayout() {
   const grid = $('widget-grid');
   if (!grid) return;
-  try {
-    for (const id of JSON.parse(localStorage.getItem(LAYOUT_KEY)) || []) {
-      const el = grid.querySelector(`[data-widget="${CSS.escape(id)}"]`);
-      if (el) grid.appendChild(el);
-    }
-    for (const id of JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || []) {
-      grid.querySelector(`[data-widget="${CSS.escape(id)}"]`)?.classList.add('collapsed');
-    }
-  } catch (e) { /* corrupted layout: keep the default */ }
+  const widgets = [...grid.querySelectorAll('.widget')];
+  const byWidgetId = new Map(widgets.map((w) => [w.dataset.widget, w]));
+
+  // Restore order: saved ids first (deduped, unknown ids ignored), then any
+  // widget missing from the saved list in its default order.
+  const savedOrder = readStoredList(LAYOUT_KEY);
+  const savedSet = new Set(savedOrder);
+  for (const id of savedOrder) {
+    const el = byWidgetId.get(id);
+    if (el) grid.appendChild(el);
+  }
+  for (const el of widgets) {
+    if (!savedSet.has(el.dataset.widget)) grid.appendChild(el);
+  }
+
+  const collapsed = new Set(readStoredList(COLLAPSED_KEY));
+  for (const widget of widgets) widget.classList.toggle('collapsed', collapsed.has(widget.dataset.widget));
 
   const sizes = loadSizes();
-  for (const widget of grid.querySelectorAll('.widget')) {
+  for (const widget of widgets) {
     initResize(widget, sizes);
+    const title = widget.querySelector('.widget-head h2')?.textContent?.trim() || widget.dataset.widget;
     const grip = widget.querySelector('.grip');
     if (grip) {
       grip.setAttribute('draggable', 'true');
+      grip.setAttribute('aria-label', `Move ${title} widget: drag it, or press arrow keys`);
       grip.addEventListener('dragstart', (e) => {
         e.dataTransfer.setData('text/plain', widget.dataset.widget);
         e.dataTransfer.effectAllowed = 'move';
         widget.classList.add('dragging');
+        announceLayout(`Moving ${title}`);
       });
-      grip.addEventListener('dragend', () => { widget.classList.remove('dragging'); saveLayout(); });
+      grip.addEventListener('dragend', () => {
+        widget.classList.remove('dragging');
+        saveLayout();
+        announceLayout(`${title} moved`);
+      });
       // Keyboard alternative: focus the handle and use arrow keys.
       grip.addEventListener('keydown', (e) => {
         const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
@@ -729,33 +892,58 @@ function initLayout() {
         if (!back && !fwd) return;
         e.preventDefault();
         const sibling = back ? widget.previousElementSibling : widget.nextElementSibling;
-        if (!sibling) return;
+        if (!sibling) {
+          announceLayout(`${title} is already ${back ? 'first' : 'last'}`);
+          return;
+        }
         if (back) grid.insertBefore(widget, sibling);
         else grid.insertBefore(sibling, widget);
         saveLayout();
         grip.focus();
+        const position = [...grid.querySelectorAll('.widget')].indexOf(widget) + 1;
+        announceLayout(`${title} moved to position ${position}`);
       });
     }
-    widget.querySelector('.collapse')?.addEventListener('click', () => {
-      widget.classList.toggle('collapsed');
-      saveLayout();
-    });
+    const collapse = widget.querySelector('.collapse');
+    if (collapse) {
+      const syncCollapse = () => {
+        const isCollapsed = widget.classList.contains('collapsed');
+        collapse.setAttribute('aria-expanded', String(!isCollapsed));
+        collapse.setAttribute('aria-label', `${isCollapsed ? 'Expand' : 'Collapse'} ${title} widget`);
+      };
+      syncCollapse();
+      collapse.addEventListener('click', () => {
+        widget.classList.toggle('collapsed');
+        syncCollapse();
+        saveLayout();
+      });
+    }
   }
 
   grid.addEventListener('dragover', (e) => {
-    e.preventDefault();
     const dragging = grid.querySelector('.dragging');
     if (!dragging) return;
-    const after = nearestWidget(grid, e.clientX, e.clientY);
-    if (!after || after === dragging) return;
-    const r = after.getBoundingClientRect();
-    const before = e.clientY < r.top + r.height / 2;
-    grid.insertBefore(dragging, before ? after : after.nextElementSibling);
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    // Dropping onto itself: leave the order alone (avoids jitter under the cursor).
+    const own = dragging.getBoundingClientRect();
+    if (e.clientX >= own.left && e.clientX <= own.right && e.clientY >= own.top && e.clientY <= own.bottom) return;
+    const target = nearestWidget(grid, e.clientX, e.clientY);
+    if (!target) return; // empty grid / only the dragged widget
+    const r = target.getBoundingClientRect();
+    // Row-major grid: within a row use X, otherwise use Y.
+    const sameRow = e.clientY >= r.top && e.clientY <= r.bottom;
+    const before = sameRow ? e.clientX < r.left + r.width / 2 : e.clientY < r.top + r.height / 2;
+    grid.insertBefore(dragging, before ? target : target.nextElementSibling);
   });
+  grid.addEventListener('drop', (e) => e.preventDefault());
+
   $('reset-layout-btn')?.addEventListener('click', () => {
-    localStorage.removeItem(LAYOUT_KEY);
-    localStorage.removeItem(COLLAPSED_KEY);
-    localStorage.removeItem(SIZES_KEY);
+    try {
+      localStorage.removeItem(LAYOUT_KEY);
+      localStorage.removeItem(COLLAPSED_KEY);
+      localStorage.removeItem(SIZES_KEY);
+    } catch (e) { /* storage unavailable: reload still restores the default */ }
     location.reload();
   });
 }
@@ -766,16 +954,30 @@ const NOTES_KEY = 'vo.notes.v1';
 function initNotes() {
   const ta = $('brain-notes');
   if (!ta) return;
-  ta.value = localStorage.getItem(NOTES_KEY) || '';
+  const statusEl = $('notes-status');
+  const setStatus = (text) => { if (statusEl) statusEl.textContent = text; };
+  try { ta.value = localStorage.getItem(NOTES_KEY) || ''; } catch (e) { ta.value = ''; }
+
   let timer = null;
+  const save = () => {
+    clearTimeout(timer);
+    timer = null;
+    try {
+      localStorage.setItem(NOTES_KEY, ta.value);
+      setStatus(`saved ${new Date().toLocaleTimeString()}`);
+    } catch (e) {
+      setStatus('could not save notes (storage unavailable)');
+    }
+  };
   ta.addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => {
-      localStorage.setItem(NOTES_KEY, ta.value);
-      const s = $('notes-status');
-      if (s) s.textContent = `saved ${new Date().toLocaleTimeString()}`;
-    }, 400);
+    setStatus('saving…');
+    timer = setTimeout(save, 400);
   });
+  ta.addEventListener('blur', () => { if (timer) save(); });
+  // Flush the pending debounce when the tab closes or is hidden.
+  window.addEventListener('pagehide', () => { if (timer) save(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) save(); });
 }
 
 /* ---------- visualization loop ---------- */
@@ -784,7 +986,9 @@ window.agentColor = (id) => (state ? (byId(id)?.color || '#38bdf8') : '#38bdf8')
 
 function xpMap() {
   const map = {};
-  if (hrPerf && hrPerf.agents) for (const [id, v] of Object.entries(hrPerf.agents)) map[id] = v.xp;
+  if (hrPerf && hrPerf.agents) {
+    for (const [id, v] of Object.entries(hrPerf.agents)) if (v) map[id] = Number(v.xp) || 0;
+  }
   return map;
 }
 
@@ -812,29 +1016,54 @@ function startViz() {
 
 /* ---------- Godot errors + game progress ---------- */
 
+let feedsBusy = false;
 async function pollErrorsAndProgress() {
+  if (feedsBusy) return; // don't stack slow requests on the 3s interval
+  feedsBusy = true;
   try {
     const [errors, progress] = await Promise.all([
       fetch('/api/godot_errors', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch('/api/progress', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
+    const errData = errors && typeof errors === 'object' ? errors : null;
     const errEl = $('godot-errors');
     if (errEl) {
-      const list = (errors && errors.errors) || [];
-      errEl.innerHTML = errors
-        ? (list.length
-          ? list.map((e) => `<li>${esc(e)}</li>`).join('')
-          : '<li class="ok">No Godot errors in the last check ✔</li>')
-        : '<li>Error feed unavailable (run server.py in the project).</li>';
+      const list = errData && Array.isArray(errData.errors) ? errData.errors : [];
+      if (!errData || errData.available === false) {
+        errEl.innerHTML = `<li>Error feed unavailable${errData?.error ? ` (${esc(errData.error)})` : ' (run server.py in the project)'}.</li>`;
+      } else if (list.length) {
+        const MAX_ERRORS = 50;
+        errEl.innerHTML = list.slice(0, MAX_ERRORS).map((e) => {
+          const text = typeof e === 'string' ? e : (e && (e.message || e.text)) || JSON.stringify(e);
+          return `<li>${esc(text)}</li>`;
+        }).join('') + (list.length > MAX_ERRORS
+          ? `<li class="ok">… ${list.length - MAX_ERRORS} more not shown</li>` : '');
+      } else {
+        errEl.innerHTML = '<li class="ok">No Godot errors in the last check ✔</li>';
+      }
       const stamp = $('godot-errors-time');
-      if (stamp) stamp.textContent = errors && errors.collected_at ? `checked ${fmtTime(errors.collected_at)}` : '';
+      if (stamp) {
+        const checked = errData?.collected_at ? fmtTime(errData.collected_at) : '';
+        stamp.textContent = checked ? `checked ${checked}` : '';
+      }
     }
     const progEl = $('game-progress');
-    if (progEl && progress && progress.items) {
-      progEl.innerHTML = progress.items.map((it) =>
-        `<li class="${esc(it.status)}">${esc(it.title)}${it.note ? ` — <span class="last-updated">${esc(it.note)}</span>` : ''}</li>`).join('');
+    if (progEl) {
+      const items = progress && Array.isArray(progress.items) ? progress.items : null;
+      if (!progress || progress.available === false || !items) {
+        progEl.innerHTML = '<li class="empty">Progress feed unavailable (run server.py in the project).</li>';
+      } else if (!items.length) {
+        progEl.innerHTML = '<li class="empty">No progress items yet.</li>';
+      } else {
+        progEl.innerHTML = items.filter((it) => it && it.title).map((it) => {
+          const status = String(it.status || '').replace(/[^a-z0-9_-]/gi, '');
+          return `<li class="${status}">${esc(it.title)}${it.note ? ` — <span class="last-updated">${esc(it.note)}</span>` : ''}</li>`;
+        }).join('') || '<li class="empty">No progress items yet.</li>';
+      }
     }
-  } catch (e) { /* file:// or server down: widgets stay empty */ }
+  } finally {
+    feedsBusy = false;
+  }
 }
 
 /* ---------- init ---------- */

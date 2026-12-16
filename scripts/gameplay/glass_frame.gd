@@ -82,7 +82,7 @@ var _bob: Node2D
 var _joe: Node2D
 var _collision_detector: Node
 
-@onready var _panel: Polygon2D = $Panel
+@onready var _panel: Sprite2D = $Panel
 @onready var _outline: Line2D = $Outline
 @onready var _bob_hold: Marker2D = $BobHoldPoint
 @onready var _joe_hold: Marker2D = $JoeHoldPoint
@@ -162,15 +162,17 @@ func _update_glass() -> void:
 
 func _set_panel_geometry(half: float) -> void:
 	var w := panel_width * 0.5
-	var rect := PackedVector2Array([
+	# The glass sprite's grip diamonds sit at +/-100 px in texture space, so
+	# scaling x by half/100 keeps them exactly under the hold markers.
+	_panel.scale.x = half / 100.0
+	# Repeat the first point so the outline closes without relying on Line2D.closed.
+	_outline.points = PackedVector2Array([
 		Vector2(-half, -w),
 		Vector2(half, -w),
 		Vector2(half, w),
 		Vector2(-half, w),
+		Vector2(-half, -w),
 	])
-	_panel.polygon = rect
-	# Repeat the first point so the outline closes without relying on Line2D.closed.
-	_outline.points = PackedVector2Array([rect[0], rect[1], rect[2], rect[3], rect[0]])
 
 
 func _update_state() -> void:
@@ -184,7 +186,6 @@ func _update_state() -> void:
 	distance_state = next_state
 
 	var colour: Color = STATE_COLORS[distance_state]
-	_panel.color = Color(colour.r, colour.g, colour.b, 0.28)
 	_outline.default_color = Color(colour.r, colour.g, colour.b, 0.95)
 	_bob_grip.color = colour
 	_joe_grip.color = colour
@@ -285,7 +286,9 @@ func _set_carry_state(new_state: CarryState) -> void:
 
 
 func _apply_broken_visual() -> void:
-	_panel.color = Color(0.45, 0.45, 0.50, 0.18)
+	# Ghost the baked-colour glass sprite; the outline, grips and readout
+	# below carry the failure colour.
+	_panel.modulate = Color(0.6, 0.6, 0.65, 0.45)
 	_outline.default_color = Color(0.85, 0.28, 0.28, 0.55)
 	_bob_grip.color = Color(0.55, 0.55, 0.60, 0.8)
 	_joe_grip.color = Color(0.55, 0.55, 0.60, 0.8)

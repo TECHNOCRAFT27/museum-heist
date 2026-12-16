@@ -217,6 +217,30 @@ skill references (skill.md / GitHub skills); hold a big-studio quality bar
 resizable (drag the corner to any width/height), smoothly (rAF-throttled),
 with the size remembered; drag-to-move and resize must work together.
 
+### 2026-12-16 · switch an agent's model when tokens run out
+
+> "There should be an ability to change model that currently using because
+> agent has assigned a model and when model has exhausted token it becomes
+> useless. It will not work. So, there should be option to replace model
+> with the option currently available in open one goal."
+
+**Rectified interpretation:** an agent whose model has exhausted its tokens
+must be recoverable: provide a way to switch it to any model available in
+OpenCode (/model), record the switch, and avoid routing to exhausted
+models. Implemented as `tools/herdr/switch-model.sh`.
+
+### 2026-12-16 · restart all agents, try a model change
+
+> "Hey, I just want you to close all agents and restart all agents once
+> again and while doing so, please try to change model and if you can't, I
+> will do it myself."
+
+**Rectified interpretation:** exit every agent pane and start them again;
+while restarting, attempt to switch the model. The opencode CLI has no
+--model flag and the TUI picker cannot be reliably driven with sent keys,
+so the model change is left to the user via /models in the TUI (or the
+"model" key in opencode.json).
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.

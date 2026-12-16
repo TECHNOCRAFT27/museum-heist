@@ -21,6 +21,7 @@ import argparse
 import json
 import shutil
 import subprocess
+import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -28,6 +29,9 @@ from urllib.parse import urlparse
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state.json"
 MAX_BODY_BYTES = 1_000_000
+# Two POSTs can arrive at once (overlapping dashboard saves); serialize the
+# read-modify-replace so state.json is never written from two threads.
+STATE_WRITE_LOCK = threading.Lock()
 
 
 class DashboardHandler(SimpleHTTPRequestHandler):
@@ -62,6 +66,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._send_json({"available": False, "error": f"{name} not found"}, 404)
             return
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            self._send_json({"available": False, "error": str(exc)}, 500)
+            return
+        except OSError as exc:
             self._send_json({"available": False, "error": str(exc)}, 500)
             return
         self.send_response(200)
@@ -100,12 +107,18 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             proc = subprocess.run(
                 ["herdr", "agent", "list"], capture_output=True, text=True, timeout=5,
             )
-            data = json.loads(proc.stdout)
+            data = json.loads(proc.stdout or "")
         except Exception as exc:  # subprocess errors, timeouts, bad JSON
             return {"available": False, "error": str(exc), "agents": []}
+        if not isinstance(data, dict):
+            return {"available": False, "error": "unexpected herdr output", "agents": []}
+        result = data.get("result")
+        raw_agents = result.get("agents") if isinstance(result, dict) else None
+        if not isinstance(raw_agents, list):
+            raw_agents = []
         agents = []
-        for a in data.get("result", {}).get("agents", []):
-            if not a.get("name"):  # unnamed panes (e.g. the coordinator) are skipped
+        for a in raw_agents:
+            if not isinstance(a, dict) or not a.get("name"):  # unnamed panes (e.g. the coordinator) are skipped
                 continue
             agents.append({
                 "name": a["name"],
@@ -154,14 +167,24 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if self._is_state_path():
             try:
                 body = STATE_FILE.read_bytes()
+                json.loads(body.decode("utf-8"))  # a corrupt/half-written file must not reach the client
             except FileNotFoundError:
                 self._send_json({"error": "state.json not found"}, 404)
+                return
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                self._send_json({"error": f"state.json is not valid JSON: {exc}"}, 500)
+                return
+            except OSError as exc:
+                self._send_json({"error": str(exc)}, 500)
                 return
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+            return
+        if urlparse(self.path).path.startswith("/api/"):
+            self._send_json({"error": "not found"}, 404)
             return
         super().do_GET()
 
@@ -187,10 +210,20 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self._send_json({"error": "state must be a JSON object"}, 400)
             return
 
-        # Atomic-ish write: temp file in same folder, then replace.
-        tmp = ROOT / ".state.json.tmp"
-        tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-        tmp.replace(STATE_FILE)
+        # Atomic-ish write: temp file in same folder, then replace. The lock
+        # keeps overlapping saves from interleaving on the temp file.
+        with STATE_WRITE_LOCK:
+            tmp = ROOT / ".state.json.tmp"
+            try:
+                tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+                tmp.replace(STATE_FILE)
+            except OSError as exc:
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+                self._send_json({"error": f"could not write state.json: {exc}"}, 500)
+                return
         self._send_json({"ok": True})
 
 

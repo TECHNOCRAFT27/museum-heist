@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dhxv1wc0jy203"]
 
 [ext_resource type="Script" uid="uid://cjahydwx7a4sv" path="res://scripts/gameplay/coop_player.gd" id="1_niuxy"]
+[ext_resource type="Texture2D" uid="uid://ci2pkw0u07gqm" path="res://assets/sprites/bob.svg" id="2_bob"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_mvpqy"]
 radius = 20.0
@@ -13,8 +14,10 @@ script = ExtResource("1_niuxy")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=896065671]
 shape = SubResource("CircleShape2D_mvpqy")
 
-[node name="Body" type="Polygon2D" parent="." unique_id=62018804]
-polygon = PackedVector2Array(20, 0, 19.319, 5.176, 17.321, 10, 14.142, 14.142, 10, 17.321, 5.176, 19.319, 0, 20, -5.176, 19.319, -10, 17.321, -14.142, 14.142, -17.321, 10, -19.319, 5.176, -20, 0, -19.319, -5.176, -17.321, -10, -14.142, -14.142, -10, -17.321, -5.176, -19.319, 0, -20, 5.176, -19.319, 10, -17.321, 14.142, -14.142, 17.321, -10, 19.319, -5.176)
+[node name="Body" type="Sprite2D" parent="." unique_id=62018804]
+texture = ExtResource("2_bob")
+centered = false
+offset = Vector2(-24, -22)
 
 [node name="NameLabel" type="Label" parent="." unique_id=1961064542]
 offset_left = -70.0

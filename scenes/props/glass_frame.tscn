@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://c2aqyo7eawvi5"]
 
 [ext_resource type="Script" uid="uid://dbfaleh5l0siw" path="res://scripts/gameplay/glass_frame.gd" id="1_d2ch4"]
+[ext_resource type="Texture2D" uid="uid://b2pjm3pblha8u" path="res://assets/sprites/glass_frame.svg" id="2_glass"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_readout"]
 content_margin_left = 16.0
@@ -22,10 +23,9 @@ corner_radius_bottom_left = 8
 process_physics_priority = 1
 script = ExtResource("1_d2ch4")
 
-[node name="Panel" type="Polygon2D" parent="." unique_id=2130191127]
+[node name="Panel" type="Sprite2D" parent="." unique_id=2130191127]
 z_index = -1
-color = Color(0.2, 0.9, 0.4, 0.28)
-polygon = PackedVector2Array(-100, -8, 100, -8, 100, 8, -100, 8)
+texture = ExtResource("2_glass")
 
 [node name="Outline" type="Line2D" parent="." unique_id=1873425687]
 z_index = -1
