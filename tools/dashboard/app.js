@@ -734,6 +734,7 @@ function tickCountdown() {
 const LAYOUT_KEY = 'vo.layout.v1';
 const COLLAPSED_KEY = 'vo.layout.v1.collapsed';
 const SIZES_KEY = 'vo.layout.v1.sizes';
+const AUTO_TILE_KEY = 'vo.layout.v1.auto-tile';
 
 function loadSizes() {
   try {
@@ -754,6 +755,11 @@ function saveSizes(sizes) {
   catch (e) { /* storage full/blocked: size just won't persist */ }
 }
 
+function isAutoTileEnabled() {
+  try { return localStorage.getItem(AUTO_TILE_KEY) === 'true'; }
+  catch (e) { return false; }
+}
+
 /* Corner resize handle: pointer drag (rAF-throttled for smoothness),
    arrow keys when focused, double-click to reset. Sizes persist. */
 function initResize(widget, sizes) {
@@ -762,7 +768,7 @@ function initResize(widget, sizes) {
   const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
 
   const saved = sizes[widget.dataset.widget];
-  if (saved) {
+  if (saved && !isAutoTileEnabled()) {
     widget.style.width = `${clampW(saved.w)}px`;
     widget.style.height = `${clampH(saved.h)}px`;
   }
@@ -894,6 +900,34 @@ function initLayout() {
   for (const widget of widgets) widget.classList.toggle('collapsed', collapsed.has(widget.dataset.widget));
 
   const sizes = loadSizes();
+  const tileButton = $('tile-layout-btn');
+  const syncTiling = () => {
+    const active = isAutoTileEnabled();
+    grid.classList.toggle('auto-tile', active);
+    if (tileButton) {
+      tileButton.setAttribute('aria-pressed', String(active));
+      tileButton.textContent = active ? 'Manual layout' : 'Auto tile';
+      tileButton.title = active ? 'Restore saved manual widget sizes' : 'Arrange sections in a responsive tiling grid';
+    }
+    for (const widget of widgets) {
+      if (active) {
+        widget.style.width = '';
+        widget.style.height = '';
+      } else {
+        const saved = sizes[widget.dataset.widget];
+        if (saved) {
+          widget.style.width = `${Math.max(280, Math.min(window.innerWidth - 24, saved.w))}px`;
+          widget.style.height = `${Math.max(160, Math.min(window.innerHeight - 24, saved.h))}px`;
+        }
+      }
+    }
+  };
+  syncTiling();
+  tileButton?.addEventListener('click', () => {
+    const next = !isAutoTileEnabled();
+    try { localStorage.setItem(AUTO_TILE_KEY, String(next)); } catch (e) { /* keep the current page mode */ }
+    syncTiling();
+  });
   for (const widget of widgets) {
     initResize(widget, sizes);
     const title = widget.querySelector('.widget-head h2')?.textContent?.trim() || widget.dataset.widget;
@@ -970,9 +1004,30 @@ function initLayout() {
       localStorage.removeItem(LAYOUT_KEY);
       localStorage.removeItem(COLLAPSED_KEY);
       localStorage.removeItem(SIZES_KEY);
+      localStorage.removeItem(AUTO_TILE_KEY);
     } catch (e) { /* storage unavailable: reload still restores the default */ }
     location.reload();
   });
+}
+
+function initFullscreen() {
+  const button = $('fullscreen-btn');
+  if (!button) return;
+  const sync = () => {
+    const active = Boolean(document.fullscreenElement);
+    button.setAttribute('aria-pressed', String(active));
+    button.textContent = active ? 'Exit full screen' : 'Full screen';
+  };
+  button.addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (error) {
+      announceLayout('Full screen is unavailable in this browser');
+    }
+  });
+  document.addEventListener('fullscreenchange', sync);
+  sync();
 }
 
 /* ---------- brain notes ---------- */
@@ -1106,6 +1161,7 @@ async function init() {
   bindEvents();
   renderAll();
   initLayout();
+  initFullscreen();
   initNotes();
   startViz();
   pollHerdr();

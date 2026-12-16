@@ -50,6 +50,9 @@ features still work.
 - **Mark Done** — completes the selected agent's current task at 100% and,
   if a backlog task is queued, immediately starts the next one.
 - **Reset day** — restores the seeded roster/tasks/log.
+- **Full screen** — toggles browser full-screen mode for the whole dashboard.
+- **Auto tile / Manual layout** — auto tile arranges widgets in a responsive
+  non-overlapping grid; manual layout restores your saved widget sizes and order.
 - **Simulate work** (on by default) — working agents tick up progress over
   time and complete their tasks automatically; if the toggle is off, nothing
   advances on its own. Blocked/paused agents never tick.

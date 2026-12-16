@@ -255,6 +255,23 @@ code {
   grid-auto-flow: row;
 }
 
+.widget-grid.auto-tile {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  align-items: stretch;
+}
+.widget-grid.auto-tile .widget.card {
+  width: auto !important;
+  height: auto !important;
+  min-height: 300px;
+}
+.widget-grid.auto-tile .widget-office { min-height: 420px; }
+
+.refresh-box .btn[aria-pressed="true"] {
+  color: var(--ink-900);
+  background: var(--brass);
+  border-color: var(--brass-bright);
+}
+
 .widget { min-width: 0; }
 
 .widget.card {

@@ -19,6 +19,8 @@
       <span class="refresh-count" id="refresh-countdown">3s</span>
       <span class="refresh-track" aria-hidden="true"><span class="refresh-bar" id="refresh-bar"></span></span>
       <span class="last-updated" id="last-updated">updated &mdash;</span>
+      <button type="button" class="btn tiny" id="tile-layout-btn" aria-pressed="false" title="Arrange sections in a responsive tiling grid">Auto tile</button>
+      <button type="button" class="btn tiny" id="fullscreen-btn" aria-pressed="false" title="Toggle dashboard full screen">Full screen</button>
       <button type="button" class="btn tiny" id="reset-layout-btn" title="Restore the default widget order and sizes">Reset layout</button>
     </div>
   </div>
@@ -151,7 +153,7 @@
     </div>
   </section>
 
-  <aside class="widget card widget-detail" data-widget="detail" id="detail" aria-label="Selected agent detail">
+  <aside class="widget card widget-detail" data-widget="detail" aria-label="Selected agent detail">
     <header class="widget-head">
       <h2>Agent detail</h2>
       <div class="widget-tools">
@@ -159,7 +161,7 @@
         <button type="button" class="collapse" title="Collapse widget" aria-label="Collapse widget">–</button>
       </div>
     </header>
-    <div class="widget-body"><!-- rendered by app.js --></div>
+    <div class="widget-body" id="detail"><!-- rendered by app.js --></div>
   </aside>
 
   <section class="widget card widget-controls" data-widget="controls" aria-label="Controls">

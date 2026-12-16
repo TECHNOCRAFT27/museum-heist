@@ -51,6 +51,18 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Dashboard full screen and automatic tiling
+
+> "Can you improve the dashboard? First of all are full screen option and second is section should it be good like hyperland similar to hyperland styling system where it can auto tie itself."
+
+**Rectified interpretation:** add a dashboard full-screen toggle and a
+Hyprland-inspired automatic widget tiling mode that lays sections out without
+overlap while preserving the existing manual widget order and sizing option.
+
+**Actions taken:** added accessible Full screen and Auto tile controls;
+automatic tiling uses a responsive CSS grid, while switching back restores
+saved manual sizes/order. Documented controls in the dashboard README.
+
 ### 2026-12-16 · Demand for visible 2.5D and dashboard overlap fix
 
 > "I don't even feel the game is 2.5D and perhaps design about the dashboard. Dashboard has been improved but it is floating section one each other. Second, why you're not working on the game improvement? What kind of improvement you have did? Can you explain me to me? And first of all to show every single thing"

@@ -15,6 +15,8 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
   into older saved state without resetting existing tasks.
 - Museum pillars now have raised bevel faces for visible faux-3D depth;
   dashboard cards are constrained to grid cells to prevent overlap.
+- Dashboard now has a browser full-screen toggle and a responsive auto-tile
+  mode that can switch back to saved manual widget sizing and order.
 - Moved the fourth display stand off the direct exit carry line; verified the
   complete museum review probe with zero failures.
 
