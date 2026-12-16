@@ -51,6 +51,22 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Demand for visible 2.5D and dashboard overlap fix
+
+> "I don't even feel the game is 2.5D and perhaps design about the dashboard. Dashboard has been improved but it is floating section one each other. Second, why you're not working on the game improvement? What kind of improvement you have did? Can you explain me to me? And first of all to show every single thing"
+
+**Rectified interpretation:** acknowledge that the earlier asset/roster pass did
+not deliver a visible 2.5D game or stop the dashboard cards from overlapping;
+explain previous work plainly; make visible depth cues in the actual game,
+prevent dashboard widgets from overflowing into neighboring sections, and log
+the full scope and verification in project files.
+
+**Actions taken:** added raised, beveled pillar faces to the museum scene and
+constrained dashboard cards to their grid cells; continued with final checks.
+Moved the fourth stand clear of the direct carry line after the active probe
+reproduced a delivery failure; the full probe then passed with zero failures.
+See project `CHANGELOG.md` and `docs/ART_DIRECTION.md` for the full record.
+
 ### 2026-12-16 · Art, gameplay, 2.5D, and dashboard polish
 
 > "Currently I don't like any assets. Can you generate a new asset? Png Think about new art style and can you fix my game also as well as my dashboard code? Currently the UI look very bad. And game also look very bad. Try to polish it very goodly and fix the bugs. And if you fail that a mechanism can be improved, improve the mechanism. There are many chances that you can fix it, the camera angle. You can add new features if you want. And perhaps you can decide where to go more. And you have to log every single thing in files, right? And secondly, focus on the games. And if you have the power and possibility, can you convert entire game in 2.5D style game? I will really like that. And try to generate new assets because currently the assets looks very bad. Generate players, generate walls, generate level assets that can fit the level. And do some analysis and make the game playable"

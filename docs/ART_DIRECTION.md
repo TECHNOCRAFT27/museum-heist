@@ -18,6 +18,11 @@ at play scale.
 - Bob and Joe use the new painted PNGs in `scripts/gameplay/coop_player.gd`.
 - `scenes/props/museum_pedestal.tscn` pairs the pedestal art with a compact
   collision footprint. It is ready to place in level scenes.
+- Museum pillars now use layered top/front polygons with warm stone caps and
+  dark extruded faces. These are visible world-space depth cues, not only a
+  texture swap.
+- The fourth gallery stand is offset from the direct delivery lane so the
+  frame can reach the exit without clipping the obstacle.
 - Existing collision shapes remain the gameplay authority. Decorative art
   must not silently change obstacle boundaries.
 

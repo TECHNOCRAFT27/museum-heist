@@ -252,19 +252,28 @@ code {
   gap: 14px;
   padding: 0 var(--pad-x) var(--space-6);
   align-items: start;
+  grid-auto-flow: row;
 }
 
 .widget { min-width: 0; }
 
 .widget.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  min-height: 180px;
   background: linear-gradient(180deg, var(--ink-800), var(--ink-800) 65%, #0d0d10);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 14px 16px 16px;
   box-shadow: var(--shadow-card);
+  overflow: hidden;
   transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
 }
 .widget.card:hover { border-color: var(--line-strong); }
+.widget.resizing { border-color: var(--brass-dim); box-shadow: 0 0 0 1px var(--brass-dim), var(--shadow-card); }
+.widget.resizing, .widget.resizing * { user-select: none; }
 
 .widget-head {
   display: flex;
@@ -316,7 +325,32 @@ code {
 .widget.collapsed .widget-head { margin-bottom: 0; padding-bottom: 0; border-bottom-color: transparent; }
 .widget.dragging { opacity: .45; outline: 1px dashed var(--brass); outline-offset: 3px; }
 
-.widget-body { min-width: 0; }
+.widget-body { flex: 1 1 auto; min-width: 0; min-height: 0; overflow: auto; }
+
+/* Corner resize handle (added by app.js): quiet until hovered or focused. */
+.resize-handle {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  color: var(--muted-dim);
+  font-size: 12px;
+  line-height: 1;
+  cursor: nwse-resize;
+  opacity: .45;
+  transition: opacity .15s var(--ease), color .15s var(--ease), background .15s var(--ease), border-color .15s var(--ease);
+}
+.resize-handle:hover,
+.resize-handle:focus-visible { opacity: 1; color: var(--brass-bright); border-color: var(--line); background: var(--ink-600); }
+.widget.resizing .resize-handle { opacity: 1; color: var(--brass); border-color: var(--brass-dim); }
 
 /* ---------- office floor ---------- */
 .office {

@@ -13,6 +13,10 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
   sprites, and a collision-backed museum pedestal prop is ready for levels.
 - Dashboard seed roster now covers all 11 agents and migrates missing agents
   into older saved state without resetting existing tasks.
+- Museum pillars now have raised bevel faces for visible faux-3D depth;
+  dashboard cards are constrained to grid cells to prevent overlap.
+- Moved the fourth display stand off the direct exit carry line; verified the
+  complete museum review probe with zero failures.
 
 - Added a modular museum prop sprite set: exhibit pedestal, velvet rope,
   gallery plaque, and security sensor.
