@@ -155,6 +155,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             except (UnicodeDecodeError, json.JSONDecodeError) as exc:
                 self._send_json({"available": False, "error": str(exc)}, 500)
                 return
+            except OSError as exc:
+                self._send_json({"available": False, "error": str(exc)}, 500)
+                return
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))

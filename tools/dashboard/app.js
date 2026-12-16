@@ -733,8 +733,15 @@ function saveSizes(sizes) {
 /* Corner resize handle: pointer drag (rAF-throttled for smoothness),
    arrow keys when focused, double-click to reset. Sizes persist. */
 function initResize(widget, sizes) {
+  const MIN_W = 280; const MIN_H = 160;
+  const clampW = (w) => Math.max(MIN_W, Math.min(window.innerWidth - 24, w));
+  const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
+
   const saved = sizes[widget.dataset.widget];
-  if (saved) { widget.style.width = `${saved.w}px`; widget.style.height = `${saved.h}px`; }
+  if (saved) {
+    widget.style.width = `${clampW(saved.w)}px`;
+    widget.style.height = `${clampH(saved.h)}px`;
+  }
 
   const handle = document.createElement('button');
   handle.type = 'button';
@@ -743,10 +750,6 @@ function initResize(widget, sizes) {
   handle.title = 'Resize (drag; focus + arrows; double-click resets)';
   handle.setAttribute('aria-label', `Resize ${widget.dataset.widget} widget`);
   widget.appendChild(handle);
-
-  const MIN_W = 280; const MIN_H = 160;
-  const clampW = (w) => Math.max(MIN_W, Math.min(window.innerWidth - 24, w));
-  const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
 
   let startW = 0; let startH = 0; let startX = 0; let startY = 0;
   let frame = 0; let pending = null;

@@ -42,8 +42,11 @@ func _camera_checks() -> void:
 	var joe: Node2D = level.get_node("Joe")
 	var shared: Camera2D = level.get_node("SharedCamera")
 	var stage: Control = rig.get_node("Stage")
+	var bob_container: SubViewportContainer = rig.get_node("Stage/BobContainer")
+	var joe_container: SubViewportContainer = rig.get_node("Stage/JoeContainer")
 	var bob_vp: SubViewport = rig.get_node("Stage/BobContainer/BobViewport")
 
+	print("INFO root_visible_rect=%s stage_size=%s" % [get_viewport().get_visible_rect().size, stage.size])
 	_check("camera: starts shared (players start 392 px apart)", rig.get_camera_mode() == "shared", rig.get_camera_mode())
 	_check("camera: Stage hidden at startup in shared mode", not stage.visible, "Stage.visible=%s" % stage.visible)
 	_check("camera: shared camera enabled at startup", shared.enabled, "enabled=%s" % shared.enabled)
@@ -61,7 +64,8 @@ func _camera_checks() -> void:
 	_check("camera: splits past split_distance", rig.get_camera_mode() == "split_vertical", rig.get_camera_mode())
 	_check("camera: Stage visible in split", stage.visible)
 	_check("camera: shared camera disabled in split", not shared.enabled)
-	_check("camera: halves laid out in split", rig.get_node("Stage/BobContainer").size.x > 0.0 and rig.get_node("Stage/JoeContainer").size.x > 0.0, "bob=%s joe=%s" % [rig.get_node("Stage/BobContainer").size, rig.get_node("Stage/JoeContainer").size])
+	print("INFO vertical bob_rect=%s joe_rect=%s vp=%s" % [bob_container.get_rect(), joe_container.get_rect(), bob_vp.size])
+	_check("camera: halves laid out in split", bob_container.size.x > 0.0 and joe_container.size.x > 0.0, "bob=%s joe=%s" % [bob_container.size, joe_container.size])
 	_check("camera: divider laid out in split", rig.get_node("Stage/Divider").size.x > 0.0, "divider=%s" % rig.get_node("Stage/Divider").size)
 
 	joe.global_position = bob.global_position + Vector2(470, 0)
@@ -71,6 +75,9 @@ func _camera_checks() -> void:
 	joe.global_position = bob.global_position + Vector2(100, 800)
 	await get_tree().process_frame
 	_check("camera: flips to stacked when vertical separation dominates", rig.get_camera_mode() == "split_horizontal", rig.get_camera_mode())
+	print("INFO horizontal bob_rect=%s joe_rect=%s vp=%s stage=%s" % [bob_container.get_rect(), joe_container.get_rect(), bob_vp.size, stage.size])
+	_check("camera: stacked halves do not overlap", bob_container.get_rect().end.y <= joe_container.get_rect().position.y, "bob=%s joe=%s" % [bob_container.get_rect(), joe_container.get_rect()])
+	_check("camera: stacked halves fill the stage", is_equal_approx(bob_container.size.y + joe_container.size.y, stage.size.y), "sum=%.1f stage=%.1f" % [bob_container.size.y + joe_container.size.y, stage.size.y])
 
 	joe.global_position = bob.global_position + Vector2(420, 0)
 	await get_tree().process_frame
@@ -152,12 +159,14 @@ func _glass_checks() -> void:
 	await _despawn(level)
 
 	# Overstretch failure: exactly one failure and it is terminal.
+	# Mute the environment detector so only the gap path can fire.
 	level = _spawn_museum()
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	glass = level.get_node("Glass")
 	var bob: Node2D = level.get_node("Bob")
 	var joe: Node2D = level.get_node("Joe")
+	level.get_node("GlassCollisionDetector").world_collision_mask = 0
 	var stretch_events := [0]
 	glass.failure.connect(func(_r: int, _g: float, _d: float, _p: Vector2) -> void: stretch_events[0] += 1)
 	joe.global_position = bob.global_position + Vector2(800, 0)
@@ -179,6 +188,7 @@ func _glass_checks() -> void:
 	glass = level.get_node("Glass")
 	bob = level.get_node("Bob")
 	joe = level.get_node("Joe")
+	level.get_node("GlassCollisionDetector").world_collision_mask = 0
 	joe.global_position = bob.global_position + Vector2(100, 0)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -194,11 +204,15 @@ func _mission_checks() -> void:
 	var mission: MissionController = level.get_node("MissionController")
 	var bob: Node2D = level.get_node("Bob")
 	var joe: Node2D = level.get_node("Joe")
+	var detector: GlassCollisionDetector = level.get_node("GlassCollisionDetector")
+	var glass: GlassFrame = level.get_node("Glass")
 	var completed := [0]
 	var failed := [0]
 	mission.mission_completed.connect(func(_elapsed: float) -> void: completed[0] += 1)
 	mission.mission_failed.connect(func(_reason: String, _elapsed: float) -> void: failed[0] += 1)
 
+	# Isolate objective logic from environment collision.
+	detector.world_collision_mask = 0
 	bob.global_position = Vector2(700, 100)
 	joe.global_position = Vector2(1090, 100)
 	await get_tree().physics_frame
@@ -212,7 +226,7 @@ func _mission_checks() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	_check("mission: no failure after completion even though glass broke", failed[0] == 0, "failed=%d" % failed[0])
+	_check("mission: no failure after completion even though glass broke", failed[0] == 0, "failed=%d glass=%s" % [failed[0], GlassFrame.CARRY_STATE_NAMES[glass.carry_state]])
 	_check("mission: exit flags update after leaving", mission.bob_in_exit == false, "bob_in_exit=%s" % mission.bob_in_exit)
 	bob.global_position = Vector2(700, 100)
 	await get_tree().physics_frame
@@ -220,12 +234,35 @@ func _mission_checks() -> void:
 	_check("mission: no second completion on re-entry", completed[0] == 1, "completed=%d" % completed[0])
 	await _despawn(level)
 
+	# Delivery path with the detector ACTIVE: what breaks the glass on the way in?
+	level = _spawn_museum()
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	mission = level.get_node("MissionController")
+	bob = level.get_node("Bob")
+	joe = level.get_node("Joe")
+	detector = level.get_node("GlassCollisionDetector")
+	glass = level.get_node("Glass")
+	bob.global_position = Vector2(700, 100)
+	joe.global_position = Vector2(1090, 100)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check("mission(detector on): carrying into the exit is not broken by scenery", glass.carry_state == GlassFrame.CarryState.CARRYING, "glass=%s reason=%s hit=%s mission=%s" % [
+		GlassFrame.CARRY_STATE_NAMES[glass.carry_state],
+		GlassFrame.FAILURE_REASON_NAMES[glass.failure_reason],
+		detector.last_hit_name,
+		MissionController.STATUS_NAMES[mission.status],
+	])
+	await _despawn(level)
+
 
 func _misc_checks() -> void:
 	# Empty NodePath semantics used by SplitPlayerCamera._resolve_targets.
 	var cam: SplitPlayerCamera = load("res://scripts/camera/split_player_camera.gd").new()
 	add_child(cam)
-	_check("misc: get_node_or_null(empty) does not resolve to self", cam.get_node_or_null(NodePath("")) != cam, str(cam.get_node_or_null(NodePath(""))))
+	var empty_resolve: Node = cam.get_node_or_null(NodePath(""))
+	_check("misc: get_node_or_null(empty) does not resolve to self", empty_resolve != cam, str(empty_resolve))
 	cam.queue_free()
 
 	# `as Vector2` on a missing property must yield ZERO, not crash.
