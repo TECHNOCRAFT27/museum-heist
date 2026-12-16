@@ -257,14 +257,25 @@ code {
 
 .widget-grid.auto-tile {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  align-items: stretch;
+  grid-auto-rows: 8px;
+  grid-auto-flow: row dense;
+  align-items: start;
 }
 .widget-grid.auto-tile .widget.card {
   width: auto !important;
   height: auto !important;
   min-height: 300px;
 }
-.widget-grid.auto-tile .widget-office { min-height: 420px; }
+.widget-grid.auto-tile .widget-office { min-height: 300px; }
+.widget-board .board { align-items: start; }
+.widget-board .column { min-width: 0; }
+.widget-board .column h3 { position: sticky; top: 0; z-index: 1; background: var(--ink-800); }
+.widget-board .task-list {
+  max-height: min(420px, 54vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
 
 .refresh-box .btn[aria-pressed="true"] {
   color: var(--ink-900);

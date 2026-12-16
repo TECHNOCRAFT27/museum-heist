@@ -17,6 +17,8 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
   dashboard cards are constrained to grid cells to prevent overlap.
 - Dashboard now has a browser full-screen toggle and a responsive auto-tile
   mode that can switch back to saved manual widget sizing and order.
+- Dashboard starts in Auto tile by default; compact panels pack into available
+  grid space, and long Task board columns scroll inside a bounded panel.
 - Moved the fourth display stand off the direct exit carry line; verified the
   complete museum review probe with zero failures.
 

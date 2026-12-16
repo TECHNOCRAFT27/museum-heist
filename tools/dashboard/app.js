@@ -756,7 +756,10 @@ function saveSizes(sizes) {
 }
 
 function isAutoTileEnabled() {
-  try { return localStorage.getItem(AUTO_TILE_KEY) === 'true'; }
+  try {
+    const saved = localStorage.getItem(AUTO_TILE_KEY);
+    return saved === null || saved === 'true';
+  }
   catch (e) { return false; }
 }
 
@@ -901,6 +904,20 @@ function initLayout() {
 
   const sizes = loadSizes();
   const tileButton = $('tile-layout-btn');
+  let tileObserver = null;
+  const packTiles = () => {
+    if (!grid.classList.contains('auto-tile')) {
+      for (const widget of widgets) widget.style.gridRowEnd = '';
+      return;
+    }
+    const gap = Number.parseFloat(getComputedStyle(grid).rowGap) || 14;
+    const row = 8 + gap;
+    for (const widget of widgets) {
+      const height = widget.getBoundingClientRect().height;
+      const span = Math.max(1, Math.ceil((height + gap) / row));
+      widget.style.gridRowEnd = `span ${span}`;
+    }
+  };
   const syncTiling = () => {
     const active = isAutoTileEnabled();
     grid.classList.toggle('auto-tile', active);
@@ -921,8 +938,13 @@ function initLayout() {
         }
       }
     }
+    requestAnimationFrame(packTiles);
   };
   syncTiling();
+  if ('ResizeObserver' in window) {
+    tileObserver = new ResizeObserver(() => requestAnimationFrame(packTiles));
+    for (const widget of widgets) tileObserver.observe(widget);
+  }
   tileButton?.addEventListener('click', () => {
     const next = !isAutoTileEnabled();
     try { localStorage.setItem(AUTO_TILE_KEY, String(next)); } catch (e) { /* keep the current page mode */ }

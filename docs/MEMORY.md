@@ -51,6 +51,20 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Screenshot-based dashboard UI fix
+
+> "ui is bad fix it"
+
+**Rectified interpretation:** use the attached dashboard screenshot as the
+visual bug report; make the long Task board stop dominating the page, improve
+the section layout, and turn automatic tiling on by default.
+
+**Actions taken:** enabled Auto tile when no preference is saved; added
+measured compact grid packing and bounded, independently scrolling task
+columns so the Task board cannot determine the height of the whole dashboard
+row. Verified JavaScript syntax and the live dashboard rendering in the
+browser; Auto tile was active and the task board remained contained.
+
 ### 2026-12-16 · Dashboard full screen and automatic tiling
 
 > "Can you improve the dashboard? First of all are full screen option and second is section should it be good like hyperland similar to hyperland styling system where it can auto tie itself."
