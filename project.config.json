@@ -16,6 +16,7 @@
     "tools": "tools/dashboard",
     "agents": "agents",
     "docs": "docs",
+    "config": "config (runtime-tunable game values)",
     "build": "build (generated, git-ignored)",
     "addons": "addons"
   },
@@ -60,12 +61,45 @@
     {
       "id": "hr",
       "role": "HR / People & Performance"
+    },
+    {
+      "id": "patch",
+      "role": "Bug Fixer"
+    },
+    {
+      "id": "scout",
+      "role": "Code Reviewer"
+    },
+    {
+      "id": "lace",
+      "role": "Dashboard UI Engineer"
+    },
+    {
+      "id": "mona",
+      "role": "Dashboard Visual Designer"
     }
   ],
   "dashboard": {
     "entry": "tools/dashboard/index.html",
     "server": "tools/dashboard/server.py",
-    "port": 8765
+    "port": 8765,
+    "endpoints": {
+      "gameTuning": "/api/game-tuning",
+      "openAIStatus": "/api/ai/status",
+      "openAIModels": "/api/ai/models",
+      "openAIIntentCompiler": "/api/ai/translate",
+      "modelRouting": "/api/model-routing",
+      "herdrDispatch": "/api/herdr/dispatch"
+    },
+    "openAI": {
+      "keyEnvironmentVariable": "OPENAI_API_KEY",
+      "defaultModelEnvironmentVariable": "OPENAI_MODEL",
+      "defaultModel": "gpt-6-luna",
+      "keyStorage": "server environment only; never browser storage or repository files"
+    },
+    "gameTuning": "config/game_tuning.json (polled by GameTuning autoload while a game is running)",
+    "gameTuningServerUrlEnvironmentVariable": "MUSEUM_DASHBOARD_URL",
+    "intentCompiler": "docs/skills/intent-compiler/SKILL.md (English/Hindi/Hinglish; user-triggered OpenAI request)"
   },
   "exports": {
     "web": {
@@ -78,7 +112,7 @@
     "workspaceLabel": "game-agents",
     "setup": "tools/herdr/setup-agents.sh",
     "panesFile": "tools/herdr/panes.json",
-    "dashboardEndpoint": "GET /api/herdr (live herdr agent list, polled every 5s)",
+    "dashboardEndpoint": "GET /api/herdr (live herdr agent list, polled every 3s)",
     "coordinatorPane": "main OpenCode pane, workspace w1 (separate from game-agents)"
   },
   "camera": {

@@ -18,20 +18,35 @@ Usage:
 """
 
 import argparse
+import ipaddress
 import json
+import os
+import re
 import shutil
 import subprocess
 import threading
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent
 STATE_FILE = ROOT / "state.json"
+PROJECT_ROOT = ROOT.parent.parent
+TUNING_FILE = PROJECT_ROOT / "config" / "game_tuning.json"
 MAX_BODY_BYTES = 1_000_000
 # Two POSTs can arrive at once (overlapping dashboard saves); serialize the
 # read-modify-replace so state.json is never written from two threads.
 STATE_WRITE_LOCK = threading.Lock()
+TUNING_DEFAULTS = {
+    "player_speed": 200.0,
+    "camera_merge_distance": 430.0,
+    "camera_split_distance": 510.0,
+    "target_distance_m": 4.0,
+    "glass_tolerance_m": 1.0,
+}
 
 
 class DashboardHandler(SimpleHTTPRequestHandler):
@@ -94,6 +109,64 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def _is_herdr_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/herdr"
+
+    def _is_local_client(self):
+        try:
+            return ipaddress.ip_address(self.client_address[0]).is_loopback
+        except ValueError:
+            return False
+
+    def _read_json_body(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > MAX_BODY_BYTES:
+            raise ValueError("invalid Content-Length")
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("body must be valid JSON") from exc
+        if not isinstance(data, dict):
+            raise ValueError("body must be a JSON object")
+        return data
+
+    def _read_tuning(self):
+        try:
+            data = json.loads(TUNING_FILE.read_text(encoding="utf-8"))
+            values = data.get("values", {})
+            if not isinstance(values, dict):
+                raise ValueError("values must be an object")
+            return {
+                "version": 1,
+                "revision": int(data.get("revision", 0)),
+                "updated_at": data.get("updated_at"),
+                "values": {key: float(values.get(key, value)) for key, value in TUNING_DEFAULTS.items()},
+            }
+        except FileNotFoundError:
+            return {"version": 1, "revision": 0, "updated_at": None, "values": TUNING_DEFAULTS.copy()}
+
+    def _openai_models(self):
+        key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not key:
+            return None, "Set OPENAI_API_KEY in the environment before starting server.py."
+        request = urllib.request.Request(
+            "https://api.openai.com/v1/models",
+            headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                payload = json.loads(response.read().decode("utf-8"))
+            excluded = ("image", "audio", "realtime", "transcribe", "tts", "whisper", "embedding", "moderation")
+            models = [item["id"] for item in payload.get("data", [])
+                      if isinstance(item, dict) and isinstance(item.get("id"), str)
+                      and re.match(r"^(gpt-|o[1-9])", item["id"], re.I)
+                      and not any(term in item["id"].lower() for term in excluded)]
+            return sorted(models), None
+        except urllib.error.HTTPError as exc:
+            return None, f"OpenAI model list returned HTTP {exc.code}. Check the key and API project access."
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+            return None, f"Could not reach OpenAI: {exc}"
 
     def _herdr_agents(self):
         """Live named Herdr agents, simplified for the dashboard.
@@ -167,6 +240,40 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if self._is_herdr_path():
             self._send_json(self._herdr_agents())
             return
+        route = urlparse(self.path).path.rstrip("/")
+        if route in ("/api/game-tuning", "/api/ai/status", "/api/ai/models", "/api/model-routing") and not self._is_local_client():
+            self._send_json({"error": "this control is available only from the local dashboard"}, 403)
+            return
+        if route == "/api/game-tuning":
+            try:
+                self._send_json(self._read_tuning())
+            except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                self._send_json({"error": f"invalid game tuning file: {exc}"}, 500)
+            return
+        if route == "/api/ai/status":
+            self._send_json({"configured": bool(os.environ.get("OPENAI_API_KEY", "").strip()),
+                             "default_model": os.environ.get("OPENAI_MODEL", "gpt-6-luna")})
+            return
+        if route == "/api/ai/models":
+            models, error = self._openai_models()
+            self._send_json({"models": models or [], "error": error})
+            return
+        if route == "/api/model-routing":
+            try:
+                registry = json.loads((PROJECT_ROOT / "agents" / "models.json").read_text(encoding="utf-8"))
+                tiers = registry.get("policy", {}).get("tiers", {})
+                models = registry.get("models", {})
+                routes = {}
+                for tier in ("light", "standard", "heavy"):
+                    ids = [mid for mid in tiers.get(tier, [])
+                           if mid in models and models[mid].get("provider") == "opencode"
+                           and models[mid].get("status") not in ("alpha", "deprecated")]
+                    routes[tier] = {"selected": ids[0] if ids else "", "options": [
+                        {"id": mid, "name": models[mid].get("name", mid)} for mid in ids]}
+                self._send_json({"routes": routes})
+            except (OSError, ValueError, TypeError) as exc:
+                self._send_json({"error": f"model registry unavailable: {exc}"}, 500)
+            return
         if self._is_state_path():
             try:
                 body = STATE_FILE.read_bytes()
@@ -192,25 +299,155 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        if not self._is_state_path():
+        route = urlparse(self.path).path.rstrip("/")
+        if route not in ("/api/state", "/api/game-tuning", "/api/ai/translate", "/api/herdr/dispatch", "/api/model-routing"):
             self._send_json({"error": "not found"}, 404)
             return
-
+        if route != "/api/state":
+            origin = self.headers.get("Origin")
+            if not self._is_local_client() or (origin and origin.split("//", 1)[-1].split("/", 1)[0] != self.headers.get("Host")):
+                self._send_json({"error": "this control is available only from the local dashboard"}, 403)
+                return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            length = 0
-        if length <= 0 or length > MAX_BODY_BYTES:
-            self._send_json({"error": "invalid Content-Length"}, 400)
+            data = self._read_json_body()
+        except ValueError as exc:
+            self._send_json({"error": str(exc)}, 400)
             return
 
-        try:
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            self._send_json({"error": "body must be valid JSON"}, 400)
+        if route == "/api/game-tuning":
+            values = data.get("values")
+            if not isinstance(values, dict) or set(values) != set(TUNING_DEFAULTS):
+                self._send_json({"error": "values must contain exactly the listed game tuning fields"}, 400)
+                return
+            limits = {
+                "player_speed": (80, 360), "camera_merge_distance": (250, 650),
+                "camera_split_distance": (300, 850), "target_distance_m": (2.5, 5.0),
+                "glass_tolerance_m": (0.2, 2.0),
+            }
+            try:
+                normalized = {key: float(values[key]) for key in TUNING_DEFAULTS}
+            except (TypeError, ValueError):
+                self._send_json({"error": "all tuning values must be numbers"}, 400)
+                return
+            for key, value in normalized.items():
+                low, high = limits[key]
+                if not low <= value <= high:
+                    self._send_json({"error": f"{key} must be between {low} and {high}"}, 400)
+                    return
+            if normalized["camera_split_distance"] <= normalized["camera_merge_distance"]:
+                self._send_json({"error": "split distance must be greater than merge distance"}, 400)
+                return
+            with STATE_WRITE_LOCK:
+                previous = self._read_tuning()
+                saved = {"version": 1, "revision": previous["revision"] + 1,
+                         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                         "values": normalized}
+                TUNING_FILE.parent.mkdir(parents=True, exist_ok=True)
+                tmp = TUNING_FILE.with_suffix(".json.tmp")
+                tmp.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
+                tmp.replace(TUNING_FILE)
+            self._send_json({"ok": True, **saved})
             return
-        if not isinstance(data, dict):
-            self._send_json({"error": "state must be a JSON object"}, 400)
+
+        if route == "/api/ai/translate":
+            prompt = data.get("prompt")
+            model = data.get("model") or os.environ.get("OPENAI_MODEL", "gpt-6-luna")
+            language = data.get("language", "match")
+            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000:
+                self._send_json({"error": "Enter a prompt between 1 and 8000 characters."}, 400)
+                return
+            if not isinstance(model, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,120}", model):
+                self._send_json({"error": "invalid model id"}, 400)
+                return
+            if language not in ("match", "en", "hi"):
+                self._send_json({"error": "language must be match, en, or hi"}, 400)
+                return
+            key = os.environ.get("OPENAI_API_KEY", "").strip()
+            if not key:
+                self._send_json({"error": "OpenAI is not connected. Set OPENAI_API_KEY before starting the dashboard server."}, 503)
+                return
+            language_rule = {"match": "Reply in the language the user used. Preserve Hindi-English code-switching when useful.",
+                             "en": "Write the result in plain, easy English.",
+                             "hi": "Write the result in simple Hindi (Devanagari), keeping common programming terms in English."}[language]
+            instructions = (
+                "You are the intent compiler for a small Godot game project called Museum Heist. "
+                "Turn casual, mixed-language ideas into a clear, reviewable software task without changing the user's intent. "
+                "Do not invent design decisions. Mark unknowns as questions or assumptions. " + language_rule + "\n\n"
+                "Return these sections: Goal; Player-facing result; Implementation instructions; "
+                "Files or systems likely involved (say 'to inspect' when uncertain); Acceptance checks; "
+                "Open questions. Use short sentences and concrete verbs. Preserve explicit constraints and distinguish suggestions from requirements."
+            )
+            request_body = json.dumps({"model": model, "instructions": instructions,
+                                       "input": prompt.strip(), "max_output_tokens": 1400}).encode("utf-8")
+            request = urllib.request.Request(
+                "https://api.openai.com/v1/responses", data=request_body,
+                headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"}, method="POST")
+            try:
+                with urllib.request.urlopen(request, timeout=75) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                output = payload.get("output_text")
+                if not output:
+                    output = "\n".join(part.get("text", "") for item in payload.get("output", [])
+                                        for part in item.get("content", []) if part.get("type") == "output_text")
+                if not output:
+                    raise ValueError("OpenAI returned no text output")
+                self._send_json({"text": output, "model": model,
+                                 "usage": payload.get("usage", {})})
+            except urllib.error.HTTPError as exc:
+                self._send_json({"error": f"OpenAI returned HTTP {exc.code}. Check model access and API usage limits."}, 502)
+            except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError, ValueError) as exc:
+                self._send_json({"error": f"OpenAI request failed: {exc}"}, 502)
+            return
+
+        if route == "/api/herdr/dispatch":
+            name, prompt = data.get("agent"), data.get("prompt")
+            live = self._herdr_agents()
+            known = {item.get("name") for item in live.get("agents", [])}
+            if not live.get("available") or name not in known:
+                self._send_json({"error": "agent is not available in the live Herdr workspace"}, 409)
+                return
+            if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000:
+                self._send_json({"error": "prompt must be between 1 and 8000 characters"}, 400)
+                return
+            try:
+                proc = subprocess.run(["herdr", "agent", "prompt", name, prompt.strip()],
+                                      capture_output=True, text=True, timeout=25)
+                if proc.returncode != 0:
+                    self._send_json({"error": (proc.stderr or proc.stdout).strip()[:500] or "Herdr rejected the dispatch"}, 502)
+                    return
+                self._send_json({"ok": True, "agent": name, "message": "Task sent to the live Herdr agent."})
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                self._send_json({"error": f"Herdr dispatch failed: {exc}"}, 502)
+            return
+
+        if route == "/api/model-routing":
+            selected = data.get("selected")
+            if not isinstance(selected, dict) or set(selected) != {"light", "standard", "heavy"}:
+                self._send_json({"error": "select one model for light, standard, and heavy work"}, 400)
+                return
+            registry_path = PROJECT_ROOT / "agents" / "models.json"
+            try:
+                with STATE_WRITE_LOCK:
+                    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+                    models = registry.get("models", {})
+                    tiers = registry.get("policy", {}).get("tiers", {})
+                    for tier, model_id in selected.items():
+                        ids = tiers.get(tier, [])
+                        if not isinstance(model_id, str) or model_id not in ids or model_id not in models:
+                            self._send_json({"error": f"{model_id!r} is not available in the {tier} tier"}, 400)
+                            return
+                        if models[model_id].get("provider") != "opencode" or models[model_id].get("status") in ("alpha", "deprecated"):
+                            self._send_json({"error": "only active OpenCode models can be selected"}, 400)
+                            return
+                    for tier, model_id in selected.items():
+                        tiers[tier] = [model_id] + [item for item in tiers[tier] if item != model_id]
+                    registry["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                    tmp = registry_path.with_suffix(".json.tmp")
+                    tmp.write_text(json.dumps(registry, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                    tmp.replace(registry_path)
+                self._send_json({"ok": True, "selected": selected})
+            except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+                self._send_json({"error": f"could not update model routing: {exc}"}, 500)
             return
 
         # Atomic-ish write: temp file in same folder, then replace. The lock

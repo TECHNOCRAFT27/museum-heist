@@ -9,6 +9,17 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Changed
 
+- Dashboard now has validated live controls for player speed, camera merge /
+  split distance, glass target and safe tolerance; a running Godot game polls
+  changes through the local GameTuning autoload.
+- Added a user-clicked Herdr task dispatch, model-priority controls for the
+  light/standard/heavy freelancer chains, and a bilingual English/Hindi prompt
+  compiler connected to the OpenAI Responses API on the local Python server.
+- The chain runner now passes its selected OpenCode model into each temporary
+  session. Added a project intent-compiler skill and researched tools shortlist
+  in `docs/TOOLS_RECOMMENDATIONS.txt`.
+- Updated project metadata, dashboard setup docs, and README for API and tuning
+  configuration.
 - Started a storybook 2.5D visual pass: Bob and Joe now use painted PNG
   sprites, and a collision-backed museum pedestal prop is ready for levels.
 - Dashboard seed roster now covers all 11 agents and migrates missing agents
@@ -17,6 +28,9 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
   dashboard cards are constrained to grid cells to prevent overlap.
 - Dashboard now has a browser full-screen toggle and a responsive auto-tile
   mode that can switch back to saved manual widget sizing and order.
+- Every dashboard widget can now be resized from any edge or corner. Edge
+  resizing supports width-only or height-only changes; corner resizing changes
+  both, and sizes persist between visits.
 - Dashboard starts in Auto tile by default; compact panels pack into available
   grid space, and long Task board columns scroll inside a bounded panel.
 - Moved the fourth display stand off the direct exit carry line; verified the

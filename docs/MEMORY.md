@@ -51,6 +51,37 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Resize every dashboard section from any direction
+
+> "Mm There should be a way I can rescale from any direction. Basically all section I'm talking about in dashboard"
+
+**Rectified interpretation:** add accessible resize grips on all four edges and all four corners of every dashboard widget, so the user can resize any section horizontally, vertically, or diagonally. Preserve the existing layout persistence, minimum sizes, and keyboard resizing behavior.
+
+**Actions taken:** added eight keyboard accessible resize handles to every
+dashboard widget. Edge and corner drags resize the corresponding dimensions;
+west/north drags keep the opposite edge anchored. Sizes and offsets persist in
+the saved layout. Starting a resize from Auto tile switches to Manual layout
+so the chosen dimensions remain usable; double-clicking a handle clears that
+widget's custom size.
+
+### 2026-12-16 · Dashboard control plane, OpenAI, and bilingual intent compiler
+
+> "You are the smartest of all model that I have. So can you improve and add more features in dashboard? Can you improve dashboard such a way that I can control each and single model and tweak the values? Secondly part, the dashboard is currently static. I cannot do much input regardless of anything. And it is just the front end. It does not have any backend also. So it does not communicate with OpenAI correctly. I want something that can connect, communicate with OpenAI simply. And second my perspective is the control panel. The control panel is just an output. I need something that I can fix and control each and every element on the game. Perhaps you can add more things. I have another request. First of all, mujhe Hindi mein samajh aata hai aur English samajh aata hai. So find skills jo Hindi mein language, English language mein zyada support kare. And the language that OpenAI is using currently is very hard to understand. So can you find skills? Okay, create a TXT file that can have a list of best skills from GitHub from internet or the internet which can be suitable for this project. And second, can you find MCP servers which can help in this project and improve our project? There might be a GitHub repository that we can use in this project. So recommend me the GitHub repositories that can help and boost up this project. Perhaps you can help me to polish my initial ideas on this game and my dashboard layout or dashboard system improvements idea or modify and improve project.config and other files for which it can improve the system. Currently idea is junk. But if you can filter out and improve my system in such a way that my models can, my OpenAI models can work very efficiently like you. Perhaps I have missed something and misinterpreted. So imagine you have a stupid kid saying yapping to you. And now you have to understand and make meaning out of it. So we need a compiler or a translator that can translate my stupid prompts into a proper code instruction like a software or pro game developer would. And second, I would really like you to work on Office Dynamics that I have created in the AI agent working together. I think they are not working properly. There might be more good way of communication. Can you help me to improve that? Perhaps if I missed something, you can ask me and please improve it. Bye"
+
+**Rectified interpretation:** make the Virtual Office a real local control plane: add curated live game-tuning controls, a clear path to dispatch work and choose models, and a bilingual Hindi/English prompt compiler that turns informal ideas into reviewable engineering tasks. Connect user-triggered prompt compilation to OpenAI through a server-side API key (never the browser), research suitable project skills/MCP servers/GitHub repositories, write a plain-text recommendation list, and improve the agent coordination workflow without claiming that simulated activity is real work. Keep the interface simple, explain actions in plain English/Hindi, and document any feature that still needs user credentials or runtime setup.
+
+**Actions taken:** added bounded live gameplay controls for player speed,
+camera thresholds, and glass target/tolerance; Godot polls the local server
+and the HUD safe band follows the same tolerance. Added explicit Herdr dispatch,
+editable model priorities for freelancer chains, server-side OpenAI Responses
+prompt compilation with English/Hindi/Hinglish modes, a project intent-compiler
+workflow, and a researched `docs/TOOLS_RECOMMENDATIONS.txt`. Verified the
+updated dashboard on port 8766, API validation and missing-key behavior, Python
+and JavaScript syntax, and a headless museum run. OpenAI calls still need the
+user's `OPENAI_API_KEY`. The old process on port 8765 served the new page but
+not the new API, so restart `server.py` before using controls at the default
+address.
+
 ### 2026-12-16 · Screenshot-based dashboard UI fix
 
 > "ui is bad fix it"

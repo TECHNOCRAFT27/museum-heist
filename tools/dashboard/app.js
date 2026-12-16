@@ -10,6 +10,7 @@ const MAX_LOG = 100;
 
 const STATUSES = ['idle', 'working', 'blocked', 'done'];
 const TASK_STATUSES = ['backlog', 'doing', 'done'];
+let compiledTaskText = '';
 
 /* Seed roster — mirrors state.json exactly (agents/tasks/status/progress). */
 const SEED_AGENTS = [
@@ -742,7 +743,9 @@ function loadSizes() {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
     const clean = {};
     for (const [id, s] of Object.entries(parsed)) {
-      if (s && Number.isFinite(s.w) && Number.isFinite(s.h)) clean[id] = { w: s.w, h: s.h };
+      if (s && Number.isFinite(s.w) && Number.isFinite(s.h)) {
+        clean[id] = { w: s.w, h: s.h, x: Number.isFinite(s.x) ? s.x : 0, y: Number.isFinite(s.y) ? s.y : 0 };
+      }
     }
     return clean;
   } catch (e) {
@@ -763,9 +766,8 @@ function isAutoTileEnabled() {
   catch (e) { return false; }
 }
 
-/* Corner resize handle: pointer drag (rAF-throttled for smoothness),
-   arrow keys when focused, double-click to reset. Sizes persist. */
-function initResize(widget, sizes) {
+/* Eight-direction resize handles; pointer and keyboard input persist per widget. */
+function initResize(widget, sizes, syncTiling) {
   const MIN_W = 280; const MIN_H = 160;
   const clampW = (w) => Math.max(MIN_W, Math.min(window.innerWidth - 24, w));
   const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
@@ -774,65 +776,96 @@ function initResize(widget, sizes) {
   if (saved && !isAutoTileEnabled()) {
     widget.style.width = `${clampW(saved.w)}px`;
     widget.style.height = `${clampH(saved.h)}px`;
+    widget.dataset.resizeX = String(saved.x || 0);
+    widget.dataset.resizeY = String(saved.y || 0);
+    widget.style.transform = saved.x || saved.y ? `translate(${saved.x}px, ${saved.y}px)` : '';
   }
 
-  const handle = document.createElement('button');
-  handle.type = 'button';
-  handle.className = 'resize-handle';
-  handle.textContent = '⤡';
-  handle.title = 'Resize (drag; focus + arrows; double-click resets)';
-  handle.setAttribute('aria-label', `Resize ${widget.dataset.widget} widget`);
-  widget.appendChild(handle);
+  const axes = [
+    ['n', 0, -1, '↕'], ['ne', 1, -1, '⤢'], ['e', 1, 0, '↔'], ['se', 1, 1, '⤡'],
+    ['s', 0, 1, '↕'], ['sw', -1, 1, '⤢'], ['w', -1, 0, '↔'], ['nw', -1, -1, '⤡'],
+  ];
+  for (const [side, sx, sy, glyph] of axes) {
+    const handle = document.createElement('button');
+    handle.type = 'button';
+    handle.className = `resize-handle resize-${side}`;
+    handle.textContent = glyph;
+    handle.title = `Resize from ${side.toUpperCase()} edge (drag or focus and use arrow keys; double-click resets)`;
+    handle.setAttribute('aria-label', `Resize ${widget.dataset.widget} section from ${side} edge`);
+    widget.appendChild(handle);
 
-  let startW = 0; let startH = 0; let startX = 0; let startY = 0;
-  let frame = 0; let pending = null;
-
-  const flush = () => {
-    frame = 0;
-    if (!pending) return;
-    widget.style.width = `${pending.w}px`;
-    widget.style.height = `${pending.h}px`;
-  };
-
-  const commit = () => {
-    sizes[widget.dataset.widget] = { w: widget.offsetWidth, h: widget.offsetHeight };
-    saveSizes(sizes);
-  };
-
-  handle.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    handle.setPointerCapture(e.pointerId);
-    widget.classList.add('resizing');
-    startW = widget.offsetWidth; startH = widget.offsetHeight;
-    startX = e.clientX; startY = e.clientY;
-  });
-  handle.addEventListener('pointermove', (e) => {
-    if (!widget.classList.contains('resizing')) return;
-    pending = { w: clampW(startW + e.clientX - startX), h: clampH(startH + e.clientY - startY) };
-    if (!frame) frame = requestAnimationFrame(flush);
-  });
-  const finish = () => {
-    if (!widget.classList.contains('resizing')) return;
-    if (frame) { cancelAnimationFrame(frame); flush(); }
-    widget.classList.remove('resizing');
-    commit();
-  };
-  handle.addEventListener('pointerup', finish);
-  handle.addEventListener('pointercancel', finish);
-  handle.addEventListener('dblclick', () => {
-    widget.style.width = ''; widget.style.height = '';
-    delete sizes[widget.dataset.widget];
-    saveSizes(sizes);
-  });
-  handle.addEventListener('keydown', (e) => {
-    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (!dir) return;
-    e.preventDefault();
-    const step = e.shiftKey ? 60 : 20;
-    widget.style.width = `${clampW(widget.offsetWidth + dir[0] * step)}px`;
-    widget.style.height = `${clampH(widget.offsetHeight + dir[1] * step)}px`;
-    commit();
-  });
+    let startW = 0; let startH = 0; let startX = 0; let startY = 0;
+    let startOffsetX = 0; let startOffsetY = 0; let frame = 0; let pending = null;
+    const flush = () => {
+      frame = 0;
+      if (!pending) return;
+      widget.style.width = `${pending.w}px`;
+      widget.style.height = `${pending.h}px`;
+      widget.style.transform = `translate(${pending.x}px, ${pending.y}px)`;
+    };
+    const commit = () => {
+      sizes[widget.dataset.widget] = {
+        w: widget.offsetWidth, h: widget.offsetHeight,
+        x: Number.parseFloat(widget.dataset.resizeX || '0'), y: Number.parseFloat(widget.dataset.resizeY || '0'),
+      };
+      saveSizes(sizes);
+    };
+    const begin = (e) => {
+      if (isAutoTileEnabled()) {
+        try { localStorage.setItem(AUTO_TILE_KEY, 'false'); } catch (err) { /* resizing still works for this session */ }
+        syncTiling();
+      }
+      e.preventDefault();
+      handle.setPointerCapture?.(e.pointerId);
+      widget.classList.add('resizing');
+      startW = widget.offsetWidth; startH = widget.offsetHeight;
+      startX = e.clientX; startY = e.clientY;
+      startOffsetX = Number.parseFloat(widget.dataset.resizeX || '0');
+      startOffsetY = Number.parseFloat(widget.dataset.resizeY || '0');
+    };
+    handle.addEventListener('pointerdown', begin);
+    handle.addEventListener('pointermove', (e) => {
+      if (!widget.classList.contains('resizing')) return;
+      const dx = (e.clientX - startX) * sx; const dy = (e.clientY - startY) * sy;
+      pending = {
+        w: sx ? clampW(startW + dx) : startW,
+        h: sy ? clampH(startH + dy) : startH,
+        x: startOffsetX + (sx < 0 ? e.clientX - startX : 0),
+        y: startOffsetY + (sy < 0 ? e.clientY - startY : 0),
+      };
+      widget.dataset.resizeX = String(pending.x); widget.dataset.resizeY = String(pending.y);
+      if (!frame) frame = requestAnimationFrame(flush);
+    });
+    const finish = () => {
+      if (!widget.classList.contains('resizing')) return;
+      if (frame) { cancelAnimationFrame(frame); flush(); }
+      widget.classList.remove('resizing');
+      commit();
+    };
+    handle.addEventListener('pointerup', finish);
+    handle.addEventListener('pointercancel', finish);
+    handle.addEventListener('dblclick', () => {
+      widget.style.width = ''; widget.style.height = ''; widget.style.transform = '';
+      delete widget.dataset.resizeX; delete widget.dataset.resizeY;
+      delete sizes[widget.dataset.widget]; saveSizes(sizes);
+      if (isAutoTileEnabled()) syncTiling();
+    });
+    handle.addEventListener('keydown', (e) => {
+      const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!dir || (!sx && dir[0]) || (!sy && dir[1])) return;
+      e.preventDefault();
+      if (isAutoTileEnabled()) { try { localStorage.setItem(AUTO_TILE_KEY, 'false'); } catch (err) { /* keep current mode */ } syncTiling(); }
+      const step = e.shiftKey ? 60 : 20;
+      const dw = dir[0] * sx * step; const dh = dir[1] * sy * step;
+      const nextX = Number.parseFloat(widget.dataset.resizeX || '0') + (sx < 0 ? dir[0] * step : 0);
+      const nextY = Number.parseFloat(widget.dataset.resizeY || '0') + (sy < 0 ? dir[1] * step : 0);
+      widget.style.width = `${clampW(widget.offsetWidth + dw)}px`;
+      widget.style.height = `${clampH(widget.offsetHeight + dh)}px`;
+      widget.dataset.resizeX = String(nextX); widget.dataset.resizeY = String(nextY);
+      widget.style.transform = `translate(${nextX}px, ${nextY}px)`;
+      commit();
+    });
+  }
 }
 
 /* Storage can be unavailable (private mode) or hold junk from an older
@@ -930,11 +963,15 @@ function initLayout() {
       if (active) {
         widget.style.width = '';
         widget.style.height = '';
+        widget.style.transform = '';
       } else {
         const saved = sizes[widget.dataset.widget];
         if (saved) {
           widget.style.width = `${Math.max(280, Math.min(window.innerWidth - 24, saved.w))}px`;
           widget.style.height = `${Math.max(160, Math.min(window.innerHeight - 24, saved.h))}px`;
+          widget.dataset.resizeX = String(saved.x || 0);
+          widget.dataset.resizeY = String(saved.y || 0);
+          widget.style.transform = saved.x || saved.y ? `translate(${saved.x}px, ${saved.y}px)` : '';
         }
       }
     }
@@ -951,7 +988,7 @@ function initLayout() {
     syncTiling();
   });
   for (const widget of widgets) {
-    initResize(widget, sizes);
+    initResize(widget, sizes, syncTiling);
     const title = widget.querySelector('.widget-head h2')?.textContent?.trim() || widget.dataset.widget;
     const grip = widget.querySelector('.grip');
     if (grip) {
@@ -1172,6 +1209,187 @@ async function pollErrorsAndProgress() {
 
 /* ---------- init ---------- */
 
+const TUNING_DEFAULTS = {
+  player_speed: 200,
+  camera_merge_distance: 430,
+  camera_split_distance: 510,
+  target_distance_m: 4,
+  glass_tolerance_m: 1,
+};
+
+const TUNING_FIELDS = {
+  player_speed: ['tuning-speed', 'tuning-speed-value', 0],
+  camera_merge_distance: ['tuning-merge', 'tuning-merge-value', 0],
+  camera_split_distance: ['tuning-split', 'tuning-split-value', 0],
+  target_distance_m: ['tuning-target', 'tuning-target-value', 1],
+  glass_tolerance_m: ['tuning-tolerance', 'tuning-tolerance-value', 1],
+};
+
+function readTuningForm() {
+  return Object.fromEntries(Object.entries(TUNING_FIELDS).map(([key, [inputId]]) =>
+    [key, Number($(inputId).value)]));
+}
+
+function setTuningForm(values) {
+  for (const [key, [inputId, outputId, digits]] of Object.entries(TUNING_FIELDS)) {
+    const value = Number(values[key] ?? TUNING_DEFAULTS[key]);
+    $(inputId).value = String(value);
+    $(outputId).value = value.toFixed(digits);
+  }
+}
+
+function initTuningControls() {
+  const status = $('tuning-status');
+  for (const [key, [inputId, outputId, digits]] of Object.entries(TUNING_FIELDS)) {
+    $(inputId).addEventListener('input', (event) => {
+      $(outputId).value = Number(event.target.value).toFixed(digits);
+    });
+  }
+  fetch('/api/game-tuning', { cache: 'no-store' }).then((response) => {
+    if (!response.ok) throw new Error('Dashboard server unavailable');
+    return response.json();
+  }).then((data) => {
+    setTuningForm(data.values || TUNING_DEFAULTS);
+    status.textContent = `Saved values loaded · revision ${data.revision}. The running game checks for changes every second.`;
+  }).catch((error) => { status.textContent = `${error.message}. Start the dashboard with server.py to save live game values.`; });
+
+  $('tuning-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const values = readTuningForm();
+    if (values.camera_split_distance <= values.camera_merge_distance) {
+      status.textContent = 'Split distance must be greater than merge distance.';
+      return;
+    }
+    status.textContent = 'Applying values…';
+    try {
+      const response = await fetch('/api/game-tuning', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ values }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save settings');
+      status.textContent = `Applied · revision ${data.revision}. An open game updates within one second.`;
+    } catch (error) { status.textContent = error.message; }
+  });
+  $('tuning-reset').addEventListener('click', () => {
+    setTuningForm(TUNING_DEFAULTS);
+    $('tuning-form').requestSubmit();
+  });
+}
+
+async function refreshOpenAIModels() {
+  const select = $('prompt-model');
+  const status = $('ai-status');
+  status.textContent = 'Checking OpenAI model access…';
+  try {
+    const response = await fetch('/api/ai/models', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok || data.error) throw new Error(data.error || 'OpenAI connection failed');
+    const selected = select.value;
+    select.innerHTML = '<option value="">Use server default</option>' +
+      data.models.map((id) => `<option value="${esc(id)}">${esc(id)}</option>`).join('');
+    if (data.models.includes(selected)) select.value = selected;
+    status.textContent = data.models.length
+      ? `${data.models.length} OpenAI model IDs available. Model list comes from your API project.`
+      : 'No text models were returned for this API project.';
+  } catch (error) { status.textContent = error.message; }
+}
+
+function initPromptCompiler() {
+  const status = $('ai-status');
+  $('prompt-input').addEventListener('input', () => {
+    compiledTaskText = '';
+    $('prompt-output').textContent = 'Your clear task will appear here.';
+    $('copy-prompt').disabled = true;
+  });
+  fetch('/api/ai/status', { cache: 'no-store' }).then((r) => r.json()).then((data) => {
+    status.textContent = data.configured
+      ? `OpenAI connected · default ${data.default_model}. Your key stays on the local server.`
+      : 'OpenAI not connected yet. Set OPENAI_API_KEY in the server environment; never paste a key here.';
+  }).catch(() => { status.textContent = 'Start the local dashboard server to connect to OpenAI.'; });
+  $('refresh-models').addEventListener('click', refreshOpenAIModels);
+  $('compile-prompt').addEventListener('click', async () => {
+    const prompt = $('prompt-input').value.trim();
+    if (!prompt) { status.textContent = 'Write your idea first, in English, Hindi, or both.'; return; }
+    status.textContent = 'Turning your idea into a clear engineering task…';
+    $('compile-prompt').disabled = true;
+    $('copy-prompt').disabled = true;
+    try {
+      const response = await fetch('/api/ai/translate', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt, model: $('prompt-model').value, language: $('prompt-language').value }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Prompt translation failed');
+      $('prompt-output').textContent = data.text;
+      compiledTaskText = data.text;
+      $('copy-prompt').disabled = false;
+      status.textContent = `Ready · ${data.model}. Review the open questions before you dispatch this task.`;
+    } catch (error) { status.textContent = error.message; }
+    finally { $('compile-prompt').disabled = false; }
+  });
+  $('copy-prompt').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('prompt-output').textContent); status.textContent = 'Copied. Review it before assigning.'; }
+    catch (_) { status.textContent = 'Clipboard access is unavailable here; select and copy the task text.'; }
+  });
+}
+
+async function initModelRouting() {
+  const status = $('model-routing-status');
+  const form = $('model-routing-form');
+  const ids = { light: 'model-light', standard: 'model-standard', heavy: 'model-heavy' };
+  try {
+    const response = await fetch('/api/model-routing', { cache: 'no-store' });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'Could not load model routes');
+    for (const [tier, id] of Object.entries(ids)) {
+      const route = data.routes[tier];
+      $(id).innerHTML = route.options.map((model) =>
+        `<option value="${esc(model.id)}">${esc(model.name)}</option>`).join('');
+      $(id).value = route.selected;
+      $(id).disabled = route.options.length === 0;
+    }
+    status.textContent = 'Model choices loaded from agents/models.json. Routes change only after the next chain starts.';
+  } catch (error) { status.textContent = error.message; }
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const selected = Object.fromEntries(Object.entries(ids).map(([tier, id]) => [tier, $(id).value]));
+    status.textContent = 'Saving model priorities…';
+    try {
+      const response = await fetch('/api/model-routing', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ selected }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not save model priorities');
+      status.textContent = 'Saved. Each selected model is launched first; configured fallback models remain available.';
+    } catch (error) { status.textContent = error.message; }
+  });
+}
+
+function initHerdrDispatch() {
+  $('dispatch-btn').addEventListener('click', async () => {
+    const agent = state.agents.find((item) => item.id === $('assign-agent').value);
+    const title = $('assign-title').value.trim();
+    const status = $('dispatch-status');
+    if (!agent || (!title && !compiledTaskText)) { status.textContent = 'Choose an agent and enter a task title or compile an idea first.'; return; }
+    const brief = compiledTaskText || `Task: ${title}`;
+    const prompt = `${brief}\n\nRead AGENTS.md and docs/MEMORY.md first. Follow your agent charter and edit only your assigned files. Report the files changed and the exact verification result. Do not commit.`;
+    status.textContent = `Sending to ${agent.name}…`;
+    $('dispatch-btn').disabled = true;
+    try {
+      const response = await fetch('/api/herdr/dispatch', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ agent: agent.name, prompt }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Herdr dispatch failed');
+      status.textContent = `Sent to ${agent.name}. Live activity appears from Herdr on the next refresh.`;
+    } catch (error) { status.textContent = error.message; }
+    finally { $('dispatch-btn').disabled = false; }
+  });
+}
+
 async function init() {
   state = await loadState();
   if (state.rosterSynced) {
@@ -1185,6 +1403,10 @@ async function init() {
   initLayout();
   initFullscreen();
   initNotes();
+  initTuningControls();
+  initPromptCompiler();
+  initModelRouting();
+  initHerdrDispatch();
   startViz();
   pollHerdr();
   pollErrorsAndProgress();

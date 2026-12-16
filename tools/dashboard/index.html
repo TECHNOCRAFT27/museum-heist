@@ -186,6 +186,11 @@
         <button type="submit" class="btn primary" id="assign-btn">Add task</button>
       </form>
 
+      <div class="control-row dispatch-row">
+        <button type="button" class="btn" id="dispatch-btn">Send task to Herdr</button>
+        <span class="hint" id="dispatch-status">Sends only when you click; requires a live Herdr agent.</span>
+      </div>
+
       <div class="control-row">
         <button type="button" class="btn" id="pause-btn">Pause</button>
         <button type="button" class="btn" id="done-btn">Mark Done</button>
@@ -196,6 +201,87 @@
         </label>
       </div>
       <p class="hint" id="controls-hint">Pause / Mark Done act on the selected agent.</p>
+    </div>
+  </section>
+
+  <section class="widget card widget-tuning" data-widget="tuning" aria-label="Live game tuning">
+    <header class="widget-head">
+      <h2>Game tuning</h2>
+      <div class="widget-tools">
+        <button type="button" class="grip" title="Drag to move" aria-label="Move widget">⠿</button>
+        <button type="button" class="collapse" title="Collapse widget" aria-label="Collapse widget">–</button>
+      </div>
+    </header>
+    <div class="widget-body">
+      <p class="hint">Adjust the live game. If the game is open, values apply within a second.</p>
+      <form id="tuning-form" class="tuning-form">
+        <label for="tuning-speed">Player speed <output id="tuning-speed-value">200</output> px/s</label>
+        <input id="tuning-speed" type="range" min="80" max="360" step="5" value="200">
+        <label for="tuning-merge">Camera merges at <output id="tuning-merge-value">430</output> px</label>
+        <input id="tuning-merge" type="range" min="250" max="650" step="10" value="430">
+        <label for="tuning-split">Camera splits at <output id="tuning-split-value">510</output> px</label>
+        <input id="tuning-split" type="range" min="300" max="850" step="10" value="510">
+        <label for="tuning-target">Glass target distance <output id="tuning-target-value">4.0</output> m</label>
+        <input id="tuning-target" type="range" min="2.5" max="5" step="0.1" value="4">
+        <label for="tuning-tolerance">Glass safe tolerance ±<output id="tuning-tolerance-value">1.0</output> m</label>
+        <input id="tuning-tolerance" type="range" min="0.2" max="2" step="0.1" value="1">
+        <div class="control-row">
+          <button type="submit" class="btn primary">Apply to game</button>
+          <button type="button" class="btn" id="tuning-reset">Reset values</button>
+        </div>
+      </form>
+      <p class="hint" id="tuning-status" role="status">Loading saved tuning…</p>
+    </div>
+  </section>
+
+  <section class="widget card widget-prompt" data-widget="prompt" aria-label="Bilingual task compiler">
+    <header class="widget-head">
+      <h2>Idea → clear task</h2>
+      <div class="widget-tools">
+        <button type="button" class="grip" title="Drag to move" aria-label="Move widget">⠿</button>
+        <button type="button" class="collapse" title="Collapse widget" aria-label="Collapse widget">–</button>
+      </div>
+    </header>
+    <div class="widget-body prompt-workshop">
+      <p class="hint">Write naturally in English, Hindi, or both. Clicking compile sends this text to OpenAI and may use API credits.</p>
+      <label for="prompt-language">Answer language</label>
+      <select id="prompt-language">
+        <option value="match">Match my language</option>
+        <option value="en">Simple English</option>
+        <option value="hi">सरल हिन्दी</option>
+      </select>
+      <label for="prompt-model">OpenAI model</label>
+      <div class="control-row model-row">
+        <select id="prompt-model" aria-label="OpenAI model"><option value="">Use server default</option></select>
+        <button type="button" class="btn" id="refresh-models">Refresh models</button>
+      </div>
+      <textarea id="prompt-input" rows="5" maxlength="8000" placeholder="Example: yaar Bob Joe ke saath frame leke exit tak jaaye, glass zyada tilt ho toh warning easy samajh aaye…"></textarea>
+      <div class="control-row">
+        <button type="button" class="btn primary" id="compile-prompt">Make this a clear task</button>
+        <button type="button" class="btn" id="copy-prompt" disabled>Copy task</button>
+      </div>
+      <p class="hint" id="ai-status" role="status">Checking OpenAI connection…</p>
+      <pre id="prompt-output" class="prompt-output" aria-live="polite">Your clear task will appear here.</pre>
+    </div>
+  </section>
+
+  <section class="widget card widget-models" data-widget="models" aria-label="Agent chain model routing">
+    <header class="widget-head">
+      <h2>Agent chain models</h2>
+      <div class="widget-tools">
+        <button type="button" class="grip" title="Drag to move" aria-label="Move widget">⠿</button>
+        <button type="button" class="collapse" title="Collapse widget" aria-label="Collapse widget">–</button>
+      </div>
+    </header>
+    <div class="widget-body">
+      <p class="hint">Choose the first model tried for each task size. Existing fallback models stay next in line. Applies to the next freelancer chain run.</p>
+      <form id="model-routing-form" class="tuning-form">
+        <label for="model-light">Small tasks</label><select id="model-light"></select>
+        <label for="model-standard">Regular tasks</label><select id="model-standard"></select>
+        <label for="model-heavy">Complex tasks</label><select id="model-heavy"></select>
+        <button type="submit" class="btn primary">Save model priorities</button>
+      </form>
+      <p class="hint" id="model-routing-status" role="status">Loading OpenCode model choices…</p>
     </div>
   </section>
 
@@ -258,7 +344,8 @@
 
 <footer class="footer">
   <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.
-  Live terminal state comes from Herdr via <code>/api/herdr</code> (workspace <code>game-agents</code>; see <code>tools/herdr/</code>).
+  Task simulation and live Herdr terminal state are shown separately; use <b>Send task to Herdr</b> for a real dispatch.
+  Game tuning is written by the local server and polled by the running game. OpenAI requests are sent only when you click compile; the API key stays on the server.
   Drag any widget by its ⠿ handle to rearrange, the layout is remembered in your browser.</p>
 </footer>
 

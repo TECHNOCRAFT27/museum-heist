@@ -13,6 +13,8 @@ A 2-player co-op carry puzzle in Godot: Bob and Joe jointly carry the glass fram
 - Three levels: Museum, Playground, and Test (`scenes/levels/`)
 - Original design board: [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md) + [`docs/gameidea.svg`](docs/gameidea.svg)
 - Godot MCP toolkit addon (`addons/godot_mcp_toolkit`) and a local project dashboard (`tools/dashboard/`)
+- Live local dashboard controls for player speed, co-op camera thresholds, and glass carry tolerance
+- Hindi/English/Hinglish idea compiler backed by a user-triggered OpenAI Responses API request
 - Web export preset (`Web` → `build/web/index.html`)
 
 ## Controls
@@ -90,6 +92,13 @@ python3 tools/dashboard/server.py
 
 Then open <http://localhost:8765> (entry point: `tools/dashboard/index.html`, port `8765`).
 The dashboard is dynamic, not static: it re-fetches live Herdr state **every 3 seconds** with a visible 3-2-1 countdown, progress bar and last-updated timestamp in the header. Each desk shows its agent's real terminal state (`herdr idle/working · w2:pN`) next to the simulated task progress. Start agent panes with `tools/herdr/setup-agents.sh --orient` from inside Herdr.
+
+To enable the prompt compiler, provide `OPENAI_API_KEY` in the environment
+that starts `server.py` (optionally set `OPENAI_MODEL`; default `gpt-6-luna`).
+The key stays on the Python server and is not saved in the browser or project.
+See [`tools/dashboard/README.md`](tools/dashboard/README.md) for live controls
+and [`docs/TOOLS_RECOMMENDATIONS.txt`](docs/TOOLS_RECOMMENDATIONS.txt) for
+skills, MCP server, and repository recommendations.
 
 ## Export (Web)
 

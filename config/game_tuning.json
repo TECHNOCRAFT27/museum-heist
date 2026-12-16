@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "revision": 0,
+  "updated_at": null,
+  "values": {
+    "player_speed": 200.0,
+    "camera_merge_distance": 430.0,
+    "camera_split_distance": 510.0,
+    "target_distance_m": 4.0,
+    "glass_tolerance_m": 1.0
+  }
+}

@@ -150,7 +150,10 @@ def run_step_herdr(step: dict, model_id: str, handoff: str, chain_id: str, dry_r
     if shell_pane is None:
         raise RuntimeError("no free shell pane in Herdr; open one or use --backend print")
     pane_id = shell_pane["pane_id"]
-    herdr("agent", "start", agent_name, "--kind", "opencode", "--pane", pane_id)
+    # Apply the selected candidate to the actual OpenCode session; choosing a
+    # model only for the report/log would create a misleading model audit.
+    herdr("agent", "start", agent_name, "--kind", "opencode", "--pane", pane_id,
+          "--", "mini", "--model", model_id)
     herdr("agent", "prompt", agent_name, prompt)
     herdr("agent", "wait", agent_name, "--timeout", str(int(step.get("timeout_s", 900)) * 1000),
           timeout=int(step.get("timeout_s", 900)) + 30)

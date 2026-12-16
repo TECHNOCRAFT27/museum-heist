@@ -49,6 +49,12 @@ func _ready() -> void:
 		name_label.add_theme_color_override("font_color", name_color)
 		name_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
 		name_label.add_theme_constant_override("outline_size", 8)
+	GameTuning.settings_changed.connect(_apply_tuning)
+	_apply_tuning(GameTuning.values)
+
+
+func _apply_tuning(values: Dictionary) -> void:
+	speed = float(values.get("player_speed", speed))
 
 
 func _physics_process(_delta: float) -> void:

@@ -66,6 +66,8 @@ var _joe_viewport: SubViewport
 func _ready() -> void:
 	_ensure_toggle_action()
 	_auto = start_in_auto_mode
+	GameTuning.settings_changed.connect(_apply_tuning)
+	_apply_tuning(GameTuning.values)
 
 	_bob = get_node_or_null(bob_path) as Node2D
 	_joe = get_node_or_null(joe_path) as Node2D
@@ -74,6 +76,7 @@ func _ready() -> void:
 		set_process(false)
 		set_process_unhandled_input(false)
 		return
+
 
 	_shared_camera = get_node_or_null(shared_camera_path) as Camera2D
 	_bob_camera = get_node("Stage/BobContainer/BobViewport/BobCamera") as Camera2D
@@ -97,7 +100,18 @@ func _ready() -> void:
 	_stage.resized.connect(_relayout)
 	# Decide the opening mode from the players' starting distance.
 	_evaluate(true)
+	# _evaluate only enforces SHARED -> split. Make the starting shared
+	# state real: hide the split stage, and fall back to split mode when
+	# there is no shared camera to merge into (otherwise no camera at all
+	# would be current at startup).
+	if _mode == Mode.SHARED:
+		_enter_shared()
 	call_deferred("_relayout")
+
+
+func _apply_tuning(values: Dictionary) -> void:
+	merge_distance = float(values.get("camera_merge_distance", merge_distance))
+	split_distance = float(values.get("camera_split_distance", split_distance))
 
 
 func _process(_delta: float) -> void:
@@ -262,10 +276,14 @@ func _set_half(container: SubViewportContainer, vp: SubViewport, rect: Rect2) ->
 	# Size the viewport first: a SubViewportContainer's minimum size comes
 	# from its viewport, so the viewport must already be the target size
 	# or the container refuses to shrink (crucial for stacked halves).
+	# With `stretch` enabled the container owns the viewport size and the
+	# engine rejects a manual assignment (the container resizes it after),
+	# so only size it manually when stretch is off.
 	# Clamp to non-negative so tiny windows cannot hand the container a
 	# negative size; the viewport itself keeps its >= 2 px floor.
 	var safe_size := Vector2(maxf(rect.size.x, 0.0), maxf(rect.size.y, 0.0))
-	vp.size = Vector2i(maxi(int(safe_size.x), 2), maxi(int(safe_size.y), 2))
+	if not container.stretch:
+		vp.size = Vector2i(maxi(int(safe_size.x), 2), maxi(int(safe_size.y), 2))
 	container.position = rect.position
 	container.size = safe_size
 

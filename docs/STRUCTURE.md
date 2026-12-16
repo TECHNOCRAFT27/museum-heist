@@ -5,6 +5,7 @@ Final layout (see `project.config.json` → `layout`):
 ```text
 scenes/{levels,ui,actors,props}
 scripts/{gameplay,ui}
+config/
 assets/{sprites,audio,shaders,models,reference}
 tools/dashboard
 agents
@@ -51,6 +52,7 @@ Main scene after the move: `res://scenes/ui/main_menu.tscn` (was `res://ui/main_
 | Agent definitions | `agents/` |
 | Documentation | `docs/` |
 | Export output | `build/` (generated — never hand-edit, never commit) |
+| Runtime-tunable game settings | `config/` (validated JSON; do not store secrets) |
 
 ## Naming
 

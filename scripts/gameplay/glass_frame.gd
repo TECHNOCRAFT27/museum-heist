@@ -105,7 +105,17 @@ func _ready() -> void:
 
 	# Optional: museum has a detector; playground/test regression scenes do not.
 	_collision_detector = get_node_or_null(collision_detector_path)
+	GameTuning.settings_changed.connect(_apply_tuning)
+	_apply_tuning(GameTuning.values)
 	_update_glass()
+
+
+func _apply_tuning(values: Dictionary) -> void:
+	target_distance_m = float(values.get("target_distance_m", target_distance_m))
+	positive_tolerance_m = float(values.get("glass_tolerance_m", positive_tolerance_m))
+	negative_tolerance_m = positive_tolerance_m
+	min_distance_m = target_distance_m - negative_tolerance_m
+	max_distance_m = target_distance_m + positive_tolerance_m
 
 
 func _physics_process(_delta: float) -> void:

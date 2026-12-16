@@ -1,0 +1,126 @@
+MUSEUM HEIST — SKILLS, MCP SERVERS, AND REPOSITORIES
+Reviewed: 2026-12-16
+
+PURPOSE
+This is a short, practical shortlist for making the game, dashboard, and AI
+agent workflow easier to maintain. Repository popularity is not a safety or
+quality guarantee; review permissions, release activity, and licenses before
+adding third-party code.
+
+BEST-FIT SKILLS
+
+1. Project-local: docs/skills/intent-compiler/SKILL.md
+   Purpose: turn English, Hindi, and Hinglish ideas into a small task brief
+   with requirements, likely files, checks, and unresolved questions. This is
+   the most relevant skill for this user's communication style.
+
+2. Existing Codex skills available in this workspace:
+   - frontend-design — improve dashboard layout and visual hierarchy.
+   - accessibility-engineering — keyboard use, contrast, and readable controls.
+   - debugging-and-error-recovery — diagnose dashboard/game failures.
+   - code-review — inspect changes for regressions before shipping.
+   - documentation-and-adrs — preserve decisions and project history.
+   - omarchy-make-game — game implementation guidance.
+   Prefer the skill descriptions already installed in this Codex workspace;
+   do not copy their files into the game repository without a reason.
+
+3. OpenAI skills source:
+   https://github.com/openai/plugins
+   Use the current plugin/skill examples and OpenAI API workflows here. The
+   older https://github.com/openai/skills catalog now labels itself deprecated
+   and points readers to the plugins repository.
+
+4. Agent Skills format:
+   https://agentskills.io/
+   Use this standard when sharing concise, reusable SKILL.md workflows across
+   coding agents. Keep project-specific rules in AGENTS.md and the memory file.
+
+MCP SERVERS / CONNECTORS
+
+1. Already in this project — Godot MCP Toolkit:
+   https://github.com/NPGameDev/godot-mcp-toolkit
+   The addon is vendored under addons/godot_mcp_toolkit/. Use it first for
+   editor/scene inspection and playtest operations. Its own docs describe a
+   read-only mode; keep that mode on during inspection and enable write tools
+   only for deliberate implementation work.
+
+2. Coding-Solo Godot MCP:
+   https://github.com/Coding-Solo/godot-mcp
+   Alternative Godot bridge for launching the editor, running projects, and
+   capturing debug output. Compare it with the installed toolkit before adding
+   a second Godot bridge; avoid overlapping tools until a missing capability
+   is identified.
+
+3. Official MCP reference servers:
+   https://github.com/modelcontextprotocol/servers
+   Useful candidates: Fetch for documentation pages; Filesystem only with this
+   repository as its allowed root; Memory if a searchable knowledge graph is
+   needed later. The project already has a simpler source of truth in
+   docs/MEMORY.md, so a memory server is optional.
+
+4. GitHub MCP server:
+   https://github.com/github/github-mcp-server
+   Useful for repository issues, PRs, and review context. Grant only the
+   repository permissions needed for the task.
+
+5. Herdr local CLI/socket:
+   https://herdr.dev/tui/docs/cli-reference/
+   This project already uses Herdr for agent panes. The dashboard has a
+   user-clicked dispatch route through the local server; Herdr status is real
+   only when a live workspace is connected.
+
+REPOSITORIES TO REUSE OR STUDY
+
+- https://github.com/openai/openai-python — official Python SDK. The dashboard
+  currently uses Python's standard library to keep setup dependency-free.
+- https://github.com/openai/plugins — current Codex plugin and skill examples.
+- https://github.com/github/github-mcp-server — GitHub workflow integration.
+- https://github.com/modelcontextprotocol/servers — maintained MCP reference
+  server implementations.
+- https://github.com/NPGameDev/godot-mcp-toolkit — already included; prefer
+  this before installing another editor bridge.
+- https://github.com/Coding-Solo/godot-mcp — compare if a toolkit feature is
+  missing.
+- https://opencode.ai/docs/models — OpenCode model configuration and model
+  selection reference. Model choices in agents/models.json must be applied by
+  the actual Herdr/OpenCode launch path before they can change a running agent.
+
+DESIGN DIRECTION TO KEEP
+
+- The dashboard should distinguish real Herdr activity from simulated task
+  progress. Never present a simulation as a model response or completed code.
+- Provide a few safe, labeled game controls (speed, camera thresholds, carry
+  tolerance) before exposing arbitrary scene properties.
+- Keep live game tuning in a validated config file and apply it to a running
+  game only through the local dashboard server.
+- Send casual ideas through the intent compiler; preserve the original
+  request, show the compiled task and open questions, and require a separate
+  user action to dispatch work.
+- OpenAI API access uses an API key in the server environment. It is separate
+  from ChatGPT plan access and must never be placed in browser JavaScript,
+  state.json, screenshots, or Git.
+
+OPENAI SETUP
+
+Linux/macOS shell example (starts the server with a key without writing the
+key into this repository):
+  OPENAI_API_KEY='your-key' python3 tools/dashboard/server.py
+
+For a persistent machine-only setup, export OPENAI_API_KEY in the shell or
+service environment that starts the server. OPENAI_MODEL is optional and
+chooses the default model; otherwise the server uses gpt-6-luna, a current
+cost-sensitive OpenAI text and vision model. Confirm it is available to your
+API project before using it.
+The dashboard can fetch model IDs visible to that key and send a prompt only
+when the user clicks "Make this a clear task".
+
+IMPLEMENTATION STATUS
+
+- Local game tuning and bilingual prompt compilation are available in the
+  dashboard when launched through tools/dashboard/server.py.
+- OpenAI requires a valid OPENAI_API_KEY with API access. A ChatGPT
+  subscription by itself does not configure an API key for this server.
+- Herdr dispatch requires a live named agent and is sent only after the user
+  presses "Send task to Herdr".
+- Agent-specific OpenCode model selection still needs to be wired to each
+  running Herdr session; a model registry alone does not switch a live model.
