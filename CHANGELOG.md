@@ -7,6 +7,15 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ## [Unreleased]
 
+### Added
+
+- Added a procedural polished-marble gallery floor shader, applied to Museum and Playground, plus seamless velvet-carpet and museum-wallpaper vector textures for room dressing.
+
+### Added
+
+- Blueprint-style dashboard workspace with freely navigable canvas, pointer-centered zoom, overview-map hover/scroll navigation, right-button panning, left-drag node placement, snap grid, connectable widget nodes, and a selected-node inspector.
+- Improved board fit scale and varied card accent colors; added live panel/link/layout context in its toolbar.
+
 ### Changed
 
 - Dashboard now has validated live controls for player speed, camera merge /

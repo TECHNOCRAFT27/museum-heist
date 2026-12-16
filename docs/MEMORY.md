@@ -46,10 +46,51 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
    replacement by a new agent; HR (`agents/hr.md`) enforces it from
    `agents/performance.json`. Employees work on a calendar
    (`agents/calendar.json`).
+9. **(2026-12-16) OpenAI/Codex project handoff.** Read this memory and
+   `AGENTS.md` before acting. Treat the user's current request as the task;
+   inspect the actual project, implement it in the project, and verify it.
+   Do not substitute a prompt, plan, or TXT handoff for implementation unless
+   the user asks for one.
+10. **(2026-12-16) Verify the interaction the user asked for.** For dashboard
+    work, reload the current UI and exercise the relevant pointer/keyboard
+    interactions at the user's current browser size. For game work, import and
+    run each touched scene. Syntax checks alone do not prove a visual feature
+    works. If a browser or network restriction blocks verification, say exactly
+    what was and was not verified.
+11. **(2026-12-16) Keep claims matched to evidence.** Distinguish implemented,
+    syntax-checked, imported, headlessly launched, and visually playtested.
+    Never call work finished when required interactions or scenes remain
+    unverified. Iterate after discovering a defect, then re-check it.
+12. **(2026-12-16) Use the user's chosen AI workflow.** This project uses
+    OpenCode as its coding agent. Do not add or require a separate OpenAI API
+    key for dashboard prompt compilation; use the configured OpenCode CLI or
+    integration and report any provider login requirement accurately.
+13. **(2026-12-16) Protect concurrent work.** Check `git status` first. Stage
+    only files owned by the task; leave pre-existing user/agent changes and
+    shared state unstaged. Keep generated import/editor artifacts out unless
+    the project explicitly tracks them.
 
 ---
 
 ## Raw prompt log (verbatim, newest first)
+
+### 2026-12-16 · OpenAI project handoff and lessons
+
+> "It was Do you have any special instruction for OpenAI as I am handing over my entire project to them? And if yes, update it into memory. And update your mistakes also that you think OpenAI should avoid it"
+
+**Rectified interpretation:** record durable instructions for OpenAI/Codex taking over the project, including concrete mistakes from the recent collaboration and safeguards to avoid repeating them.
+
+**Actions taken:** added handoff directives for implementation over placeholder plans, interaction-level verification, evidence-based completion claims, OpenCode-first AI integration, and preserving concurrent workspace edits.
+
+**Mistakes to avoid (from this collaboration):** I previously gave an OpenCode TXT instead of implementing the requested dashboard feature; then described the Blueprint board as implemented although it was still incomplete and had not been browser-verified. I also left the OpenAI API-key path in place after the user asked to use OpenCode, and modified dashboard interaction code without reloading the `file://` browser preview. Future agents must finish the requested code, test the actual behavior, and clearly disclose real blockers before claiming completion.
+
+### 2026-12-16 · Blueprint dashboard canvas interactions
+
+> "मुझे एक request है. First of all, जो तुमने outline box और overview map जैसा बनाया है, वो map में मैं है ना, कहाँ पे भी अगर cursor move करा हूँ, वहाँ पे जो अपना normal dashboard है, वहाँ पे भी वैसे ही move होना चाहिए. And second, अगर मैं outline box में scroll करता हूँ, तो zoom in होना चाहिए वहाँ से. And second, जहाँ मेरा pointer है, mouse का, वहाँ से zoom होना चाहिए instead of right side of corner. मुझे mouse के side से चाहिए. और हाँ, तुम drag and drop भी एक काम कर सकते हो कि right click से तुम है ना move कर सकते हो and left click से तुम place कर सकते हो. ऐसा कर दो, मतलब easy हो जाएगा तुम्हें. Second, तुम हर lens से तुम size बड़ा सकते हो. Second, तुमने blueprint वाला कुछ add ही नहीं किया and कुछ और भी तुमने चीज़ें नहीं बनाई. So I will really like कि अगर तुम कुछ नई चीज़ें नए से बनाते हो. listen it करना तुम भूल गए हो क्या? And try to make it in loop so you can create new things."
+
+**Rectified interpretation:** build a Blueprint-inspired dashboard canvas with pointer-centered zoom, freely movable overview viewport and minimap zoom, right-button canvas panning, left-drag widget placement, snapping, resizable/selectable widgets, and saved node connections. Iterate through syntax and interaction verification before finishing.
+
+**Actions taken:** implemented pan/zoom anchoring, minimap hover navigation and wheel zoom, right-drag panning, left-drag snapped widget placement, node selection/focus inspector, and saved connectable node wires. JavaScript syntax and diff whitespace checks pass; browser interaction verification remains to be run.
 
 ### 2026-12-16 · Resize every dashboard section from any direction
 
@@ -361,6 +402,19 @@ while restarting, attempt to switch the model. The opencode CLI has no
 so the model change is left to the user via /models in the TUI (or the
 "model" key in opencode.json).
 
+### 2026-12-16 · two-way bridge to Codex, subagents for hard work
+
+> "Where are your sub agents for it? If you want, I can install codecs as a
+> CLI tool. It will be not hard. Just ask me once or else I will install it.
+> Till then try to communicate to and fro. Don't ask me anything. It will be
+> like a two way system. You will implement it."
+
+**Rectified interpretation:** asked once: yes, install the Codex CLI. Until
+then communicate both ways through a durable file mailbox, and use the
+subagent tool for hard work. Implemented as `tools/bridge/bridge.py`
+(auto-detects the Codex CLI/Herdr pane and switches from file mailbox to
+live terminal messaging).
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.
@@ -411,3 +465,19 @@ owned next task to each of the 11 agents (including dashboard UI crew
 lace/mona and promoted patch/scout) with non-overlapping owner paths,
 record the same tasks in `agents/state.json`, keep it short/actionable,
 edit no game code or `tools/dashboard/**`, and do not git commit.
+
+### 2026-12-16 · Blueprint interactions and visual polish
+
+> "fix ui. We need to update more information here. So it will be very useful. मुझे लगता है कि हर एक एलिमेंट को तुम है ना स्पेस अपने मुताबिक दे दो कि वो एक रिलेटिव अपनी साइज से अच्छा दिखे. Because ये थोड़ा अच्छा नहीं दिख रहा. Yeah, this looks good. Can we make it more beautiful, more animation, and थोड़ा personality type कुछ हो जाए तो अच्छा लगेगा. मुझे idea कुछ नहीं है, but I will open up and you have freedom to improve it."
+
+**Rectified interpretation:** improve canvas fit and card readability according to each panel's purpose; show useful panel/link/layout context; add visual personality; ensure minimap hover navigation and minimap-wheel zoom, pointer-anchored zoom, right-button panning, left-drag placement, snapping, all-side resizing, Blueprint connection editing, and selection focus work together.
+
+**Actions taken:** implemented pointer-anchored canvas zoom, minimap hover and wheel navigation, right-button pan, snapped left-drag card placement, node connections and inspector focus. Improved fit scale and color accents, with visible panel/link/layout metadata. JavaScript syntax and whitespace checks pass; browser reload was blocked because the preview uses a local file URL, so UI interaction verification is pending.
+
+### 2026-12-16 · Game textures and environment shader
+
+> "Can you generate assets such as backgrounds, textures and everything and other things that are missing in the game? And any other assets that can fill up my game and look very good The secondary part would be can you create an entirely new shader for the game? That can enhance my game"
+
+**Rectified interpretation:** audit existing game art, fill environment gaps with cohesive background/texture assets, create a new Godot shader that materially improves the in-game presentation, apply it to relevant scenes, and verify imports and scene runs.
+
+**Actions taken:** added an animated procedural marble-and-brass gallery floor shader/material and applied it to Museum and Playground. Added seamless velvet carpet and museum wallpaper SVG textures. Godot import and headless Museum/Playground runs exited successfully; sandbox networking caused expected MCP listener warnings.

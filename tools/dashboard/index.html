@@ -19,6 +19,7 @@
       <span class="refresh-count" id="refresh-countdown">3s</span>
       <span class="refresh-track" aria-hidden="true"><span class="refresh-bar" id="refresh-bar"></span></span>
       <span class="last-updated" id="last-updated">updated &mdash;</span>
+      <button type="button" class="btn tiny" id="board-mode-btn" aria-pressed="false">Visual board</button>
       <button type="button" class="btn tiny" id="tile-layout-btn" aria-pressed="false" title="Arrange sections in a responsive tiling grid">Auto tile</button>
       <button type="button" class="btn tiny" id="fullscreen-btn" aria-pressed="false" title="Toggle dashboard full screen">Full screen</button>
       <button type="button" class="btn tiny" id="reset-layout-btn" title="Restore the default widget order and sizes">Reset layout</button>
@@ -33,7 +34,14 @@
   </dl>
 </header>
 
-<main class="widget-grid" id="widget-grid">
+<nav id="board-toolbar" class="board-toolbar" aria-label="Visual board controls" hidden>
+  <strong>Blueprint</strong><button class="btn tiny" id="board-minus" aria-label="Zoom out">−</button><output id="board-zoom">100%</output>
+  <button class="btn tiny" id="board-plus" aria-label="Zoom in">+</button><button class="btn tiny" id="board-fit">Fit board</button>
+  <label><input id="board-snap" type="checkbox" checked> Snap</label><button class="btn tiny" id="board-link" aria-pressed="false">Connect nodes</button><span id="board-info"></span><span>Right-drag canvas · drag ⠿ to place · wheel zooms at pointer</span>
+</nav>
+<canvas id="board-minimap" class="board-minimap" width="220" height="150" aria-label="Board overview; click to navigate"></canvas>
+<aside id="blueprint-inspector" class="blueprint-inspector" hidden><button id="blueprint-close" class="btn tiny">Close</button><h2 id="blueprint-title">Node</h2><p>Selected dashboard node</p><button id="blueprint-focus" class="btn tiny">Focus node</button></aside>
+<div id="board-viewport" class="board-viewport"><main class="widget-grid" id="widget-grid"><canvas id="board-connections" width="2400" height="1800" aria-hidden="true"></canvas>
 
   <section class="widget card widget-office" data-widget="office" aria-label="Virtual office floor">
     <header class="widget-head">
@@ -340,7 +348,7 @@
     </div>
   </section>
 
-</main>
+</main></div>
 
 <footer class="footer">
   <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.

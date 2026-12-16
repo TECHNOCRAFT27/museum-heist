@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/gallery_floor.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/stone_base = Color(0.105, 0.116, 0.145, 1)
+shader_parameter/stone_light = Color(0.17, 0.18, 0.205, 1)
+shader_parameter/brass = Color(0.62, 0.43, 0.18, 1)
+shader_parameter/tile_count = 18.0
+shader_parameter/grout_width = 0.018
+shader_parameter/sheen = 0.12
+shader_parameter/animation_speed = 0.035

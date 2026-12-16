@@ -1,0 +1,1 @@
+{"time": "2026-12-16T13:17:02+00:00", "from": "coordinator", "to": "codex", "text": "Hello Codex: please read AGENTS.md and docs/MEMORY.md. When you are installed, review the dashboard canvas in tools/dashboard/app.js (a subagent audit is also writing tests/REVIEW_CANVAS.md). Reply with your findings."}

@@ -1,0 +1,28 @@
+Museum Heist dashboard task — infinite board conversion
+
+Please work in this repository and read AGENTS.md and docs/MEMORY.md first. Keep existing dashboard features and backend routes working.
+
+Goal
+Convert the Virtual Office dashboard into a usable infinite canvas / whiteboard. Use a proven spatial-board interaction model (pan, zoom, select, move, resize, reset viewport) with the current visual system. Preserve each existing widget and its data and controls.
+
+Required interaction
+- Pan the canvas by dragging empty canvas space; do not start panning when interacting with a widget, input, button, resize grip, or drag handle.
+- Zoom smoothly around the pointer and provide visible + / - / reset-zoom controls and a fit-all button.
+- Keep widgets individually movable and resizable from all 8 directions. Prevent resize pointer/click/double-click events from reaching collapse or widget handlers.
+- Make touch and keyboard alternatives available; include accessible labels and focus indicators.
+- Save each widget's canvas position and dimensions plus viewport pan/zoom in localStorage. Add a reset-board action with a clear confirmation.
+- Keep narrow-screen behavior usable and avoid overlapping widgets when reset/fit-all is used.
+- Preserve fullscreen, auto-tile/manual mode, live refresh, game tuning, OpenAI compiler, model routing, and Herdr dispatch.
+
+Backend readiness audit
+Inspect tools/dashboard/server.py and README docs. Verify each API route and its validation, confirm OPENAI_API_KEY is server-only, and document what works without the key and what requires it. Do not print secrets. Do not claim OpenAI is connected if the environment has no key.
+
+Process
+1. Rectify this task and append the raw instruction plus interpretation to docs/MEMORY.md.
+2. Inspect relevant files and implement the canvas and event propagation fix.
+3. Update tools/dashboard/README.md and CHANGELOG.md.
+4. Verify JS/Python syntax and exercise the board interactions in a browser. Keep existing unrelated edits unstaged.
+5. Report files changed, verification, and backend requirements.
+6. After all work and verification, delete this temporary TXT task file and confirm it is absent.
+
+Do not deploy or expose the local server publicly. Do not alter game tuning or agent state for this task.

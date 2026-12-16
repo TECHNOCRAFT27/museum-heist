@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/result_overlay.tscn" id="8_8rhip"]
 [ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="9_camera"]
 [ext_resource type="PackedScene" path="res://scenes/camera/split_screen_rig.tscn" id="10_split"]
+[ext_resource type="Material" path="res://materials/gallery_floor.tres" id="11_floor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iur27"]
 size = Vector2(1152, 40)
@@ -70,6 +71,7 @@ shared_camera_path = NodePath("../SharedCamera")
 
 [node name="Background" type="Polygon2D" parent="." unique_id=490372945]
 z_index = -10
+material = ExtResource("11_floor")
 color = Color(0.1, 0.11, 0.13, 1)
 polygon = PackedVector2Array(0, 0, 1152, 0, 1152, 648, 0, 648)
 

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://c2aqyo7eawvi5" path="res://scenes/props/glass_frame.tscn" id="4_qgpxp"]
 [ext_resource type="PackedScene" path="res://scenes/camera/split_screen_rig.tscn" id="5_split"]
 [ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="6_cam"]
+[ext_resource type="Material" path="res://materials/gallery_floor.tres" id="7_floor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bn60o"]
 size = Vector2(1152, 40)
@@ -26,6 +27,7 @@ size = Vector2(90, 220)
 
 [node name="Background" type="Polygon2D" parent="." unique_id=2047101953]
 z_index = -10
+material = ExtResource("7_floor")
 color = Color(0.1, 0.11, 0.13, 1)
 polygon = PackedVector2Array(0, 0, 1152, 0, 1152, 648, 0, 648)
 

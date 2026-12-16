@@ -811,6 +811,7 @@ function initResize(widget, sizes, syncTiling) {
       saveSizes(sizes);
     };
     const begin = (e) => {
+      e.stopPropagation();
       if (isAutoTileEnabled()) {
         try { localStorage.setItem(AUTO_TILE_KEY, 'false'); } catch (err) { /* resizing still works for this session */ }
         syncTiling();
@@ -824,6 +825,8 @@ function initResize(widget, sizes, syncTiling) {
       startOffsetY = Number.parseFloat(widget.dataset.resizeY || '0');
     };
     handle.addEventListener('pointerdown', begin);
+    handle.addEventListener('click', (e) => e.stopPropagation());
+    handle.addEventListener('dblclick', (e) => e.stopPropagation());
     handle.addEventListener('pointermove', (e) => {
       if (!widget.classList.contains('resizing')) return;
       const dx = (e.clientX - startX) * sx; const dy = (e.clientY - startY) * sy;
@@ -937,6 +940,59 @@ function initLayout() {
 
   const sizes = loadSizes();
   const tileButton = $('tile-layout-btn');
+  const boardButton = $('board-mode-btn');
+  const viewport = $('board-viewport');
+  const boardToolbar = $('board-toolbar');
+  let board = { x: 30, y: 24, scale: 1 };
+  let wireStart=null, linkMode=false;
+  const links=(()=>{try{return JSON.parse(localStorage.getItem('vo.blueprint-links')||'[]')}catch(e){return[]}})();
+  try { board = { ...board, ...JSON.parse(localStorage.getItem('vo.board.v1') || '{}') }; } catch (e) {}
+  const boardMode = localStorage.getItem('vo.board-mode') === 'true';
+  const applyBoard = () => {
+    document.body.classList.toggle('visual-board', localStorage.getItem('vo.board-mode') === 'true');
+    boardToolbar.hidden = !document.body.classList.contains('visual-board');
+    boardButton?.setAttribute('aria-pressed', String(document.body.classList.contains('visual-board')));
+    grid.style.transform = `translate(${board.x}px,${board.y}px) scale(${board.scale})`;
+    const label = $('board-zoom'); if (label) label.textContent = `${Math.round(board.scale * 100)}%`;
+    const boardInfo=$('board-info'); if(boardInfo)boardInfo.textContent=`${widgets.length} panels · ${links.length} links · ${isAutoTileEnabled()?'Auto tile':'Free layout'}`;
+    drawBlueprint();
+    const map = $('board-minimap');
+    if (map) {
+      const ctx = map.getContext('2d'), mw = map.width, mh = map.height, worldW = 2400, worldH = 1800;
+      ctx.clearRect(0, 0, mw, mh); ctx.fillStyle = '#17171c'; ctx.fillRect(0, 0, mw, mh);
+      widgets.forEach((w, i) => { const x=Number(w.dataset.boardX)||0, y=Number(w.dataset.boardY)||0; ctx.fillStyle=['#c9a25a','#38bdf8','#a78bfa','#34d399'][i%4]; ctx.fillRect(x/worldW*mw,y/worldH*mh,Math.max(5,w.offsetWidth/worldW*mw),Math.max(4,w.offsetHeight/worldH*mh)); });
+      ctx.strokeStyle='#f5d27a'; ctx.lineWidth=2; ctx.strokeRect((-board.x/board.scale)/worldW*mw,(-board.y/board.scale)/worldH*mh,viewport.clientWidth/board.scale/worldW*mw,viewport.clientHeight/board.scale/worldH*mh);
+    }
+    try { localStorage.setItem('vo.board.v1', JSON.stringify(board)); } catch (e) {}
+  };
+  const saveBoardPositions = () => widgets.forEach((w, i) => {
+    if (!Number.isFinite(Number(w.dataset.boardX))) { w.dataset.boardX = String((i % 4) * 470); w.dataset.boardY = String(Math.floor(i / 4) * 370); }
+    w.style.left = `${w.dataset.boardX}px`; w.style.top = `${w.dataset.boardY}px`;
+  });
+  try { for (const [id, x, y] of JSON.parse(localStorage.getItem('vo.board-pos') || '[]')) { const w=byWidgetId.get(id); if(w){w.dataset.boardX=x;w.dataset.boardY=y;} } } catch(e) {}
+  saveBoardPositions(); applyBoard();
+  boardButton?.addEventListener('click', () => { localStorage.setItem('vo.board-mode', String(!document.body.classList.contains('visual-board'))); applyBoard(); });
+  const zoomAt = (cx, cy, factor) => { const r=viewport.getBoundingClientRect(), px=cx-r.left, py=cy-r.top, worldX=(px-board.x)/board.scale, worldY=(py-board.y)/board.scale; board.scale=Math.max(.25,Math.min(2.5,board.scale*factor)); board.x=px-worldX*board.scale; board.y=py-worldY*board.scale; applyBoard(); };
+  $('board-minus')?.addEventListener('click', () => zoomAt(viewport.clientWidth/2+viewport.getBoundingClientRect().left,viewport.clientHeight/2+viewport.getBoundingClientRect().top,.88));
+  $('board-plus')?.addEventListener('click', () => zoomAt(viewport.clientWidth/2+viewport.getBoundingClientRect().left,viewport.clientHeight/2+viewport.getBoundingClientRect().top,1.14));
+  $('board-fit')?.addEventListener('click', () => { board.scale = Math.max(.58, Math.min(.92, (viewport.clientWidth - 64) / 1410)); board.x = 28; board.y = 28; applyBoard(); });
+  const navigateMap = (e) => { const r=e.currentTarget.getBoundingClientRect(), wx=(e.clientX-r.left)/r.width*2400, wy=(e.clientY-r.top)/r.height*1800; board.x=viewport.clientWidth/2-wx*board.scale; board.y=viewport.clientHeight/2-wy*board.scale; applyBoard(); };
+  $('board-minimap')?.addEventListener('pointermove',navigateMap);
+  $('board-minimap')?.addEventListener('click', navigateMap);
+  $('board-minimap')?.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(viewport.getBoundingClientRect().left+viewport.clientWidth/2,viewport.getBoundingClientRect().top+viewport.clientHeight/2,e.deltaY<0?1.12:.89);},{passive:false});
+  viewport?.addEventListener('wheel', (e) => { if (!document.body.classList.contains('visual-board')) return; e.preventDefault(); zoomAt(e.clientX,e.clientY,e.deltaY<0?1.10:.91); }, { passive:false });
+  let pan = null;
+  viewport?.addEventListener('contextmenu',(e)=>{if(document.body.classList.contains('visual-board'))e.preventDefault();});
+  viewport?.addEventListener('pointerdown', (e) => { if (e.button!==2 && e.target.closest('.widget')) return; if(e.button!==2 && e.button!==1)return; pan = { x:e.clientX, y:e.clientY, bx:board.x, by:board.y }; viewport.setPointerCapture(e.pointerId); viewport.classList.add('panning'); });
+  viewport?.addEventListener('pointermove', (e) => { if (!pan) return; board.x = pan.bx + e.clientX-pan.x; board.y = pan.by + e.clientY-pan.y; applyBoard(); });
+  viewport?.addEventListener('pointerup', () => { pan = null; viewport.classList.remove('panning'); });
+  $('board-snap')?.addEventListener('change',(e)=>localStorage.setItem('vo.board-snap',String(e.target.checked)));
+  const snap=$('board-snap'); if(snap)snap.checked=localStorage.getItem('vo.board-snap')!=='false';
+  function drawBlueprint(){const c=$('board-connections');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#d7ae5b';ctx.lineWidth=3;for(const [a,b] of links){const A=byWidgetId.get(a),B=byWidgetId.get(b);if(!A||!B)continue;const x1=Number(A.dataset.boardX)+440,y1=Number(A.dataset.boardY)+180,x2=Number(B.dataset.boardX),y2=Number(B.dataset.boardY)+180;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1+90,y1,x2-90,y2,x2,y2);ctx.stroke();}}
+  $('board-link')?.addEventListener('click',(e)=>{linkMode=!linkMode;e.currentTarget.setAttribute('aria-pressed',String(linkMode));});
+  widgets.forEach(w=>{w.addEventListener('click',(e)=>{if(!document.body.classList.contains('visual-board')||e.target.closest('button,input,select,textarea'))return;if(linkMode){if(!wireStart){wireStart=w.dataset.widget;return;}if(wireStart!==w.dataset.widget)links.push([wireStart,w.dataset.widget]);wireStart=null;linkMode=false;$('board-link').setAttribute('aria-pressed','false');localStorage.setItem('vo.blueprint-links',JSON.stringify(links));drawBlueprint();return;}widgets.forEach(n=>n.classList.remove('blueprint-selected'));w.classList.add('blueprint-selected');$('blueprint-title').textContent=w.querySelector('h2')?.textContent||w.dataset.widget;$('blueprint-inspector').hidden=false;});});
+  $('blueprint-close')?.addEventListener('click',()=>{$('blueprint-inspector').hidden=true;widgets.forEach(w=>w.classList.remove('blueprint-selected'));});
+  $('blueprint-focus')?.addEventListener('click',()=>{const w=widgets.find(n=>n.classList.contains('blueprint-selected'));if(!w)return;board.scale=1.15;board.x=viewport.clientWidth/2-(Number(w.dataset.boardX)+210)*board.scale;board.y=viewport.clientHeight/2-(Number(w.dataset.boardY)+160)*board.scale;applyBoard();});
   let tileObserver = null;
   const packTiles = () => {
     if (!grid.classList.contains('auto-tile')) {
@@ -954,6 +1010,10 @@ function initLayout() {
   const syncTiling = () => {
     const active = isAutoTileEnabled();
     grid.classList.toggle('auto-tile', active);
+    if (active && document.body.classList.contains('visual-board')) {
+      widgets.forEach((w, i) => { w.dataset.boardX=String((i%4)*470); w.dataset.boardY=String(Math.floor(i/4)*370); w.style.left=`${w.dataset.boardX}px`; w.style.top=`${w.dataset.boardY}px`; });
+      try { localStorage.setItem('vo.board-pos',JSON.stringify(widgets.map(w=>[w.dataset.widget,w.dataset.boardX,w.dataset.boardY]))); } catch(e) {}
+    }
     if (tileButton) {
       tileButton.setAttribute('aria-pressed', String(active));
       tileButton.textContent = active ? 'Manual layout' : 'Auto tile';
@@ -992,6 +1052,7 @@ function initLayout() {
     const title = widget.querySelector('.widget-head h2')?.textContent?.trim() || widget.dataset.widget;
     const grip = widget.querySelector('.grip');
     if (grip) {
+      grip.addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('visual-board') || e.button!==0) return; e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); widget.classList.add('moving'); const sx=e.clientX, sy=e.clientY, ox=Number(widget.dataset.boardX), oy=Number(widget.dataset.boardY); const move=(ev)=>{ let x=ox+(ev.clientX-sx)/board.scale,y=oy+(ev.clientY-sy)/board.scale;if($('board-snap')?.checked){x=Math.round(x/24)*24;y=Math.round(y/24)*24;}widget.dataset.boardX=String(x);widget.dataset.boardY=String(y);widget.style.left=`${x}px`;widget.style.top=`${y}px`;drawBlueprint(); }; const end=()=>{ widget.classList.remove('moving'); grip.removeEventListener('pointermove',move); grip.removeEventListener('pointerup',end); try{ localStorage.setItem('vo.board-pos',JSON.stringify(widgets.map(w=>[w.dataset.widget,w.dataset.boardX,w.dataset.boardY]))); }catch(err){} }; grip.addEventListener('pointermove',move); grip.addEventListener('pointerup',end); }, {capture:true});
       grip.setAttribute('draggable', 'true');
       grip.setAttribute('aria-label', `Move ${title} widget: drag it, or press arrow keys`);
       grip.addEventListener('dragstart', (e) => {
