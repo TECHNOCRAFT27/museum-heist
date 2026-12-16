@@ -32,6 +32,11 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
+    def end_headers(self):
+        # Dashboard is live data — never let a browser cache a stale copy.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     # --- helpers ---------------------------------------------------------
     def _send_json(self, payload, status=200):
         body = json.dumps(payload).encode("utf-8")

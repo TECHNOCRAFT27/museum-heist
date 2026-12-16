@@ -220,6 +220,12 @@ select, input[type="text"] {
 .log time { color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; flex: none; }
 .log .sentiment { margin-left: auto; }
 
+.refresh-box { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 12px; color: #94a3b8; }
+.refresh-count { font-weight: 700; color: #e2e8f0; min-width: 24px; }
+.refresh-track { display: inline-block; width: 90px; height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; }
+.refresh-bar { display: block; height: 100%; width: 0%; background: #38bdf8; }
+.last-updated { color: #64748b; }
+
 .herdr-status { margin-top: 4px; font-size: 13px; color: #94a3b8; }
 .herdr-status.live { color: #34d399; }
 .herdr-chip { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px;

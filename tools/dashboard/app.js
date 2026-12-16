@@ -5,6 +5,7 @@
 
 const LS_KEY = 'virtualOfficeState.v1';
 const TICK_MS = 2000;
+const HERDR_POLL_MS = 3000; // dashboard live-refresh cycle (with on-screen countdown)
 const MAX_LOG = 100;
 
 const STATUSES = ['idle', 'working', 'blocked', 'done'];
@@ -483,8 +484,25 @@ async function pollHerdr() {
     const sig = JSON.stringify([data.available, Object.values(next).map((h) => [h.name, h.status, h.pane_id]).sort()]);
     herdrAgents = next;
     herdrAvailable = Boolean(data.available);
+    const lu = document.getElementById('last-updated');
+    if (lu) lu.textContent = `updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
     if (sig !== herdrSig) { herdrSig = sig; if (state) renderAll(); }
   } catch (e) { /* file:// or no server: simulation-only mode */ }
+}
+
+/* ---------- 3-second live-refresh countdown ---------- */
+
+let refreshCountdown = HERDR_POLL_MS / 1000;
+function tickCountdown() {
+  refreshCountdown--;
+  if (refreshCountdown <= 0) {
+    refreshCountdown = HERDR_POLL_MS / 1000;
+    pollHerdr();
+  }
+  const el = document.getElementById('refresh-countdown');
+  if (el) el.textContent = `${refreshCountdown}s`;
+  const bar = document.getElementById('refresh-bar');
+  if (bar) bar.style.width = `${((HERDR_POLL_MS / 1000 - refreshCountdown) / (HERDR_POLL_MS / 1000)) * 100}%`;
 }
 
 /* ---------- init ---------- */
@@ -497,7 +515,7 @@ async function init() {
   renderAll();
   pollHerdr();
   setInterval(tick, TICK_MS);
-  setInterval(pollHerdr, 5000);
+  setInterval(tickCountdown, 1000); // polls Herdr every HERDR_POLL_MS (3s), counting down on screen
 }
 
 init();
