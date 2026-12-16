@@ -1,0 +1,48 @@
+# Changelog
+
+All notable changes to this project are recorded here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+version numbers follow [Semantic Versioning](https://semver.org/) once
+`1.0.0` is reached — until then minor bumps may break compatibility.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-16
+
+First versioned release, published to GitHub:
+<https://github.com/TECHNOCRAFT27/museum-heist>
+
+### Added
+
+- Virtual Office dashboard (`tools/dashboard/`): top-down office with six
+  agent desks, live monitors, task board, activity log and controls
+  (assign / pause / mark done / reset day), served by a stdlib-only
+  Python server on port 8765.
+- Dashboard live refresh: Herdr state re-fetched every 3 seconds with an
+  on-screen 3-2-1 countdown, progress bar and last-updated timestamp;
+  `Cache-Control: no-store` so the UI is never a stale copy.
+- Six game-dev agents with charters, roster and shared state
+  (`agents/`): atlas (Lead), nova (Gameplay Programmer), pixel (Level
+  Designer), prism (Artist/Props), echo (UI/UX), sentinel (QA).
+- Herdr workspace `game-agents` for the agents: one named `opencode`
+  terminal pane per agent (`tools/herdr/`). Herdr is the project
+  multiplexer — tmux is not used.
+- `project.config.json`: machine-readable project/layout/game/agents/
+  dashboard/export configuration.
+- Docs: `README.md`, `docs/STRUCTURE.md`, `docs/GETTING_STARTED.md`.
+
+### Changed
+
+- Project layout cleaned up: `script/` → `scripts/{gameplay,ui}/`,
+  `level/`, `ui/`, `actors/`, `props/` → `scenes/{levels,ui,actors,props}/`,
+  `"game reference/"` → `assets/reference/`; all `res://` references
+  rewritten and verified with `godot --headless --import` and a headless run.
+- Empty placeholder folders (`asset/`, `scence/`) removed; proper
+  `assets/{sprites,audio,shaders,models,reference}/` and `tests/` created.
+
+### Infrastructure
+
+- Initial Git repository (`main` branch); GitHub remote
+  `TECHNOCRAFT27/museum-heist`.
+- `.gitignore` expanded: `.godot/` and generated `build/` output (web
+  export) are never committed.

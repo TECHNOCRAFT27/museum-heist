@@ -1,5 +1,7 @@
 # Museum Heist (test)
 
+**GitHub:** <https://github.com/TECHNOCRAFT27/museum-heist> · **Version:** 0.1.0 — see [CHANGELOG.md](CHANGELOG.md)
+
 A 2-player co-op carry puzzle in Godot: Bob and Joe jointly carry the glass frame — keep its tilt inside safe limits and reach the target distance without breaking the glass.
 
 ## Features
@@ -56,14 +58,15 @@ Machine-readable project metadata lives in [`project.config.json`](project.confi
 │   ├── gameplay/
 │   └── ui/
 └── tools/
-    └── dashboard/
+    ├── dashboard/
+    └── herdr/
 ```
 
 See [docs/STRUCTURE.md](docs/STRUCTURE.md) for where new files belong and naming rules.
 
 ## Agent team
 
-Agent definitions live in `../agents` (the `agents/` folder at the project root):
+Agent definitions live in [`agents/`](agents/README.md). Each agent also runs live as a named `opencode` pane in the Herdr workspace `game-agents` (Herdr is our multiplexer — tmux is not used; see [`tools/herdr/README.md`](tools/herdr/README.md)):
 
 | Agent | Role |
 | --- | --- |
@@ -81,11 +84,19 @@ python3 tools/dashboard/server.py
 ```
 
 Then open <http://localhost:8765> (entry point: `tools/dashboard/index.html`, port `8765`).
-Each desk also shows live Herdr state (`herdr idle/working · w2:pN`, workspace `game-agents` — Herdr is our multiplexer, tmux is not used; see `tools/herdr/README.md`).
+The dashboard is dynamic, not static: it re-fetches live Herdr state **every 3 seconds** with a visible 3-2-1 countdown, progress bar and last-updated timestamp in the header. Each desk shows its agent's real terminal state (`herdr idle/working · w2:pN`) next to the simulated task progress. Start agent panes with `tools/herdr/setup-agents.sh --orient` from inside Herdr.
 
 ## Export (Web)
 
 The `Web` preset in `export_presets.cfg` exports to `build/web/index.html`. Requires Godot export templates for 4.7 installed via the editor (**Project → Install Export Templates**), then **Project → Export → Web**.
+
+## Version control
+
+- Remote: <https://github.com/TECHNOCRAFT27/museum-heist> (`origin`, branch `main`).
+- Workflow: work on `main` in small, focused commits; push after each verified change (`git add -A && git commit -m "..." && git push` — but first check `git status` so generated files stay out).
+- Never commit generated output: `.godot/` and `build/` are git-ignored (web export artifacts live in `build/web/` locally only).
+- `tools/dashboard/state.json` is the dashboard's live state file: use **Reset day** in the dashboard (or `git checkout -- tools/dashboard/state.json`) to return it to the seeded state before committing.
+- Releases are tagged (`git tag v0.1.0 && git push origin v0.1.0`) and recorded in [CHANGELOG.md](CHANGELOG.md); keep `project.version` in `project.config.json` in sync with the tag.
 
 ## Contributing / next steps
 

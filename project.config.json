@@ -5,7 +5,9 @@
     "engineVersion": "4.7",
     "renderer": "gl_compatibility",
     "mainScene": "res://scenes/ui/main_menu.tscn",
-    "icon": "res://icon.svg"
+    "icon": "res://icon.svg",
+    "version": "0.1.0",
+    "repository": "https://github.com/TECHNOCRAFT27/museum-heist"
   },
   "layout": {
     "scenes": "scenes/{levels,ui,actors,props}",
