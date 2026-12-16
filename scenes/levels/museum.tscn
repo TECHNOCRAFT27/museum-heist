@@ -48,7 +48,7 @@ position = Vector2(576, 324)
 script = ExtResource("9_camera")
 
 [node name="SplitScreenRig" parent="." instance=ExtResource("10_split")]
-shared_camera_path = NodePath("SharedCamera")
+shared_camera_path = NodePath("../SharedCamera")
 
 [node name="Background" type="Polygon2D" parent="." unique_id=490372945]
 z_index = -10

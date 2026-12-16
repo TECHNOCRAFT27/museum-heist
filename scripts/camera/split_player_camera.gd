@@ -1,12 +1,12 @@
 class_name SplitPlayerCamera
 extends Camera2D
-## One half of the split-screen co-op view: follows a single player inside
-## its own SubViewport (both halves render the same shared world).
+## One half of the split-screen co-op view: follows its player inside its
+## own SubViewport (both halves render the same shared world).
 ##
-## The camera eases after its player with a small velocity look-ahead, stays
-## inside the room bounds, and zooms out as the two players separate so the
-## partner (and the glass frame between them) stays readable. It never
-## moves players or changes gameplay state.
+## Collaboration framing: the camera biases toward the pair midpoint and
+## zooms out so BOTH players (and the glass between them) fit in this
+## half whenever possible. It eases with smoothing + velocity look-ahead
+## and stays inside the room bounds. It never moves players/gameplay.
 
 @export_group("References")
 ## Set by SplitScreenRig at runtime (paths are camera-relative there).
@@ -18,10 +18,12 @@ extends Camera2D
 @export var room_bounds := Rect2(0.0, 0.0, 1152.0, 648.0)
 ## Zoom when the pair is together.
 @export_range(0.5, 3.0, 0.01) var max_zoom := 1.05
-## Zoom when the pair is at (or beyond) `separation_full_zoom_out` apart.
-@export_range(0.3, 2.0, 0.01) var min_zoom := 0.55
-## Player distance (world units) at which the zoom reaches `min_zoom`.
-@export var separation_full_zoom_out := 650.0
+## Absolute zoom-out limit when fitting both players into this half.
+@export_range(0.2, 2.0, 0.01) var min_zoom := 0.35
+## Padding kept around both players when fitting them into the half.
+@export var framing_padding := Vector2(150.0, 120.0)
+## 0 = centred on own player, 1 = centred on the pair midpoint.
+@export_range(0.0, 1.0, 0.05) var partner_bias := 0.45
 ## How far ahead of the target to look, scaled by its velocity.
 @export_range(0.0, 0.6, 0.01) var lookahead_time := 0.22
 
@@ -82,11 +84,16 @@ func _snap_to_target() -> void:
 
 func _desired_position() -> Vector2:
 	var result := _target.global_position
+	if _partner != null:
+		# Bias from own player toward the pair midpoint so the partner
+		# and the glass stay in this half while carrying together.
+		var midpoint := (_target.global_position + _partner.global_position) * 0.5
+		result = result.lerp(midpoint, partner_bias)
 	# Look ahead in the direction of travel so the player doesn't sit on
 	# the leading edge of their half. CharacterBody2D exposes `velocity`.
 	var velocity := _target.get("velocity") as Vector2
 	if velocity != Vector2.ZERO:
-		var ahead := velocity * lookahead_time
+		var ahead := velocity * lookahead_time * 0.5
 		if ahead.length() > 70.0:
 			ahead = ahead.normalized() * 70.0
 		result += ahead
@@ -96,15 +103,17 @@ func _desired_position() -> Vector2:
 func _desired_zoom() -> float:
 	if _partner == null:
 		return max_zoom
-	var separation := _target.global_position.distance_to(_partner.global_position)
-	var t := clampf(separation / maxf(separation_full_zoom_out, 1.0), 0.0, 1.0)
-	# Zoom out as the pair separates — but never past the point where this
-	# half's view height exceeds the room height (that only adds empty
-	# overscan above/below the room). For a vertical split the half keeps
-	# the full window height, so this floor is usually viewport_h/room_h.
-	var fit_zoom := get_viewport_rect().size.y / maxf(room_bounds.size.y, 1.0)
-	var floor_zoom := minf(fit_zoom, max_zoom)
-	return clampf(lerpf(max_zoom, min_zoom, t), floor_zoom, max_zoom)
+	# Fit BOTH players (plus padding) inside this half's viewport: zoom
+	# out as they separate so partner + glass remain visible for
+	# collaboration, stopping at max_zoom when they are close together.
+	var a := _target.global_position
+	var b := _partner.global_position
+	var content := Vector2(
+		absf(a.x - b.x) + framing_padding.x * 2.0,
+		absf(a.y - b.y) + framing_padding.y * 2.0)
+	var vp := get_viewport_rect().size
+	var fit := minf(vp.x / maxf(content.x, 1.0), vp.y / maxf(content.y, 1.0))
+	return clampf(fit, min_zoom, max_zoom)
 
 
 func _clamped_position(candidate: Vector2, zoom_value: float) -> Vector2:

@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://cxymtjjny1qyc" path="res://scripts/gameplay/joe.gd" id="3_1ues3"]
 [ext_resource type="PackedScene" uid="uid://c2aqyo7eawvi5" path="res://scenes/props/glass_frame.tscn" id="4_qgpxp"]
 [ext_resource type="PackedScene" path="res://scenes/camera/split_screen_rig.tscn" id="5_split"]
+[ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="6_cam"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bn60o"]
 size = Vector2(1152, 40)
@@ -78,7 +79,12 @@ position = Vector2(576, 300)
 color = Color(0.28, 0.3, 0.36, 1)
 polygon = PackedVector2Array(-45, -110, 45, -110, 45, 110, -45, 110)
 
+[node name="SharedCamera" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+script = ExtResource("6_cam")
+
 [node name="SplitScreenRig" parent="." instance=ExtResource("5_split")]
+shared_camera_path = NodePath("../SharedCamera")
 
 [node name="Bob" parent="." unique_id=1419870230 instance=ExtResource("1_nm44g")]
 position = Vector2(380, 520)

@@ -48,11 +48,13 @@ and `mission_controller.gd` for what is actually enforced today.
 
 - **Split POV screens:** one panel labelled "bob pov screen", one
   "joe pov screen", each showing that player's view of the room and the
-  partner. → Implemented as the split-screen camera rig
-  (`scenes/camera/split_screen_rig.tscn`, Tab toggles to the shared
-  camera). Note the mock's side labels are swapped ("joe side" over the
-  red Bob figure, "bob side" over the yellow Joe figure) — the build's
-  left half is Bob's, right half is Joe's.
+  partner. → Implemented as the dynamic camera rig
+  (`scenes/camera/split_screen_rig.tscn`: one shared view when the pair
+  is close, auto-split side-by-side or stacked when they spread, each
+  half framing both players for collaboration; Tab toggles auto mode).
+  Note the mock's side labels are swapped ("joe side" over the red Bob
+  figure, "bob side" over the yellow Joe figure) — in the build's
+  side-by-side split the left half is Bob's, right half is Joe's.
 - **Player figures:** big circle head + body stem (red Bob, yellow Joe
   in the mock; the build currently uses red/purple circles). Collision
   boxes for bob, joe and the glass frame are drawn in the `players`

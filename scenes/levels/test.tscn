@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://bmb3uliubhqvf"]
+[gd_scene format=3 uid="uid://dyl1bkao01xu4"]
 
 [ext_resource type="Script" uid="uid://m8kdngmh288k" path="res://scripts/gameplay/bob.gd" id="1_dlp0f"]
 [ext_resource type="Script" uid="uid://cxymtjjny1qyc" path="res://scripts/gameplay/joe.gd" id="2_8abgs"]

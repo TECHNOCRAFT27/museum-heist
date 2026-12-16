@@ -9,6 +9,16 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Changed
 
+- Co-op camera is now dynamic and collaboration-first: merges to the
+  shared camera when players are close (≤430 px), auto-splits past
+  510 px with the split axis (side-by-side vs stacked) following the
+  dominant separation direction, and each split half zooms out to fit
+  both players + the glass. Tab toggles auto mode / forced shared.
+  Playground gained a SharedCamera for merge mode; default clear colour
+  now matches the room background so zoom overscan blends in.
+
+### Changed
+
 - Canonical copy of the design board is now `docs/gameidea.svg`
   (transcribed in `docs/GAME_DESIGN.md`); removed the duplicate scan
   from `assets/reference/` (same artwork, only Inkscape metadata differed).

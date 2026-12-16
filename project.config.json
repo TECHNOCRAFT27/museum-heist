@@ -78,14 +78,16 @@
     "coordinatorPane": "main OpenCode pane, workspace w1 (separate from game-agents)"
   },
   "camera": {
-    "system": "Split-screen co-op (default ON in museum + playground levels)",
+    "system": "Dynamic co-op camera: shared when close, auto split-screen when far apart",
     "rigScene": "scenes/camera/split_screen_rig.tscn",
     "scripts": [
       "scripts/camera/split_screen_rig.gd",
       "scripts/camera/split_player_camera.gd"
     ],
     "sharedCamera": "scripts/gameplay/shared_camera.gd",
-    "toggleAction": "toggle_camera_mode (Tab) switches split <-> shared",
-    "notes": "Two SubViewports share the root World2D (world_2d assigned at runtime); players/glass/physics exist once. Per-player follow camera with velocity look-ahead, room-bounds clamp, separation zoom-out floored at fitting the room height in the half-viewport. Best in a landscape (16:9) window."
+    "autoBehaviour": "merge <=430px, split >510px (hysteresis); axis from dominant separation (1.25x dominance to flip)",
+    "splitFraming": "each half fits BOTH players + padding (150x120px), partner-biased midpoint, room-bounds clamped",
+    "toggleAction": "toggle_camera_mode (Tab) toggles auto mode on/off (off = always shared)",
+    "notes": "Two SubViewports share the root World2D (world_2d assigned at runtime); players/glass/physics exist once. Clear colour matches room background so zoom overscan blends. Best in a landscape (16:9) window."
   }
 }
