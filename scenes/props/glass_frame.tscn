@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://c2aqyo7eawvi5"]
+
+[ext_resource type="Script" uid="uid://dbfaleh5l0siw" path="res://scripts/gameplay/glass_frame.gd" id="1_d2ch4"]
+
+[node name="GlassFrame" type="Node2D" unique_id=1012096806]
+process_physics_priority = 1
+script = ExtResource("1_d2ch4")
+
+[node name="Panel" type="Polygon2D" parent="." unique_id=2130191127]
+z_index = -1
+color = Color(0.2, 0.9, 0.4, 0.28)
+polygon = PackedVector2Array(-100, -8, 100, -8, 100, 8, -100, 8)
+
+[node name="Outline" type="Line2D" parent="." unique_id=1873425687]
+z_index = -1
+points = PackedVector2Array(-100, -8, 100, -8, 100, 8, -100, 8, -100, -8)
+width = 2.0
+default_color = Color(0.2, 0.9, 0.4, 0.95)
+
+[node name="BobHoldPoint" type="Marker2D" parent="." unique_id=899192886]
+z_index = 2
+position = Vector2(-100, 0)
+
+[node name="Grip" type="Polygon2D" parent="BobHoldPoint" unique_id=544351837]
+color = Color(0.2, 0.9, 0.4, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="JoeHoldPoint" type="Marker2D" parent="." unique_id=1291269772]
+z_index = 2
+position = Vector2(100, 0)
+
+[node name="Grip" type="Polygon2D" parent="JoeHoldPoint" unique_id=1913802376]
+color = Color(0.2, 0.9, 0.4, 1)
+polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=839816900]
+layer = 10
+
+[node name="Readout" type="Label" parent="CanvasLayer" unique_id=1201923566]
+offset_left = 360.0
+offset_top = 44.0
+offset_right = 1132.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.2, 0.9, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "GLASS  0.00 m   SAFE   0.00 m vs 4.0 m target"

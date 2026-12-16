@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Virtual Office — Museum Heist Team</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div>
+    <h1>Virtual Office</h1>
+    <p class="subtitle">Museum Heist co-op &mdash; Bob &amp; Joe carry the glass frame</p>
+  </div>
+  <dl class="stats" id="stats" aria-label="Team stats">
+    <div class="stat"><dt>Working</dt><dd id="stat-working">0</dd></div>
+    <div class="stat"><dt>Idle</dt><dd id="stat-idle">0</dd></div>
+    <div class="stat"><dt>Blocked</dt><dd id="stat-blocked">0</dd></div>
+    <div class="stat"><dt>Done</dt><dd id="stat-done">0</dd></div>
+    <div class="stat"><dt>Tasks done</dt><dd id="stat-tasks-done">0</dd></div>
+  </dl>
+</header>
+
+<main class="layout">
+  <section class="office-panel" aria-label="Virtual office floor">
+    <div class="office" id="office">
+      <div class="room-label">Studio floor &mdash; click a desk to select that agent</div>
+      <div class="desks" id="desks"><!-- desks rendered by app.js --></div>
+    </div>
+
+    <section class="controls card" aria-label="Controls">
+      <h2>Controls</h2>
+      <form id="assign-form" class="assign-form">
+        <div class="field">
+          <label for="assign-agent">Agent</label>
+          <select id="assign-agent" name="agent" required></select>
+        </div>
+        <div class="field grow">
+          <label for="assign-title">Task title</label>
+          <input id="assign-title" name="title" type="text" required maxlength="120"
+                 placeholder="e.g. Tune glass tilt physics" autocomplete="off">
+        </div>
+        <button type="submit" class="btn primary" id="assign-btn">Add task</button>
+      </form>
+
+      <div class="control-row">
+        <button type="button" class="btn" id="pause-btn">Pause</button>
+        <button type="button" class="btn" id="done-btn">Mark Done</button>
+        <button type="button" class="btn danger" id="reset-btn">Reset day</button>
+        <label class="switch" for="simulate-toggle">
+          <input type="checkbox" id="simulate-toggle" checked>
+          <span>Simulate work</span>
+        </label>
+      </div>
+      <p class="hint" id="controls-hint">Pause / Mark Done act on the selected agent.</p>
+    </section>
+  </section>
+
+  <aside class="detail card" id="detail" aria-label="Selected agent detail">
+    <!-- rendered by app.js -->
+  </aside>
+</main>
+
+<section class="board-wrap card" aria-label="Task board">
+  <h2>Task board</h2>
+  <div class="board">
+    <section class="column" aria-labelledby="col-backlog">
+      <h3 id="col-backlog">Backlog</h3>
+      <ul class="task-list" id="board-backlog"></ul>
+    </section>
+    <section class="column" aria-labelledby="col-doing">
+      <h3 id="col-doing">Doing</h3>
+      <ul class="task-list" id="board-doing"></ul>
+    </section>
+    <section class="column" aria-labelledby="col-done">
+      <h3 id="col-done">Done</h3>
+      <ul class="task-list" id="board-done"></ul>
+    </section>
+  </div>
+</section>
+
+<section class="log-wrap card" aria-label="Activity log">
+  <h2>Activity log</h2>
+  <ol class="log" id="activity-log" aria-live="polite" aria-label="Activity log, newest first"></ol>
+</section>
+
+<footer class="footer">
+  <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+[
+  {
+    "id": "atlas",
+    "name": "Atlas",
+    "role": "Lead Developer / Coordinator",
+    "color": "#F59E0B",
+    "avatarInitials": "AT",
+    "desk": "Docs & coordination desk",
+    "responsibilities": [
+      "Coordinate the team, break work into dispatches, and resolve path ownership conflicts",
+      "Own project documentation in docs/ and project.config.json",
+      "Track assignments and handoffs across agents, keep agents/state.json consistent",
+      "Verify the main flow menu -> museum level and cross-agent acceptance criteria",
+      "Coordinate only: do not implement gameplay, level, art, or UI features directly"
+    ],
+    "ownsPaths": [
+      "docs/**",
+      "project.config.json",
+      "agents/agents.json",
+      "agents/state.json",
+      "agents/*.md"
+    ],
+    "skills": [
+      "task-breakdown",
+      "coordination",
+      "documentation",
+      "code-review",
+      "Godot project structure"
+    ],
+    "defaultTasks": [
+      "Write the final-layout migration and handoff plan in docs/",
+      "Confirm menu -> museum level flow acceptance criteria with nova, pixel, and echo",
+      "Initialise agents/state.json, assign starter tasks, and review agent handoffs"
+    ]
+  },
+  {
+    "id": "nova",
+    "name": "Nova",
+    "role": "Gameplay Programmer",
+    "color": "#3B82F6",
+    "avatarInitials": "NV",
+    "desk": "Gameplay desk — scripts/gameplay, scenes/actors",
+    "responsibilities": [
+      "Bob and Joe player controllers, movement, and local co-op input",
+      "Carry mechanic: pick up, jointly carry, and drop the glass frame",
+      "Delivery/target detection and mission state signals for the HUD",
+      "Actor scenes and gameplay scripts for Bob, Joe, and the carried frame"
+    ],
+    "ownsPaths": [
+      "scripts/gameplay/**",
+      "scenes/actors/**"
+    ],
+    "skills": [
+      "GDScript",
+      "Godot input actions",
+      "character controllers",
+      "physics/collision",
+      "gameplay signals and state machines"
+    ],
+    "defaultTasks": [
+      "Implement Bob and Joe co-op movement in scenes/actors and scripts/gameplay",
+      "Implement the joint glass-frame carry: approach, lift, carry, drop",
+      "Emit delivery detection when the carried frame reaches the target zone"
+    ]
+  },
+  {
+    "id": "pixel",
+    "name": "Pixel",
+    "role": "Level / Scene Designer",
+    "color": "#10B981",
+    "avatarInitials": "PX",
+    "desk": "Level desk — scenes/levels",
+    "responsibilities": [
+      "Museum level layout, rooms, routes, and player/frame spawn points",
+      "Placement of target zone and level markers for gameplay and art",
+      "Collision, navigation, and sightline tuning for a two-carrier route",
+      "Scene structure inside scenes/levels/ without writing gameplay logic"
+    ],
+    "ownsPaths": [
+      "scenes/levels/**"
+    ],
+    "skills": [
+      "Godot scene composition",
+      "level layout and pacing",
+      "collision and navigation setup",
+      "tile/scene instancing"
+    ],
+    "defaultTasks": [
+      "Build the museum level layout in scenes/levels with entrance, gallery, and target plinth route",
+      "Place spawn points and the target-zone marker sized for the carried glass frame",
+      "Playtest route width and collisions for Bob and Joe carrying the frame together"
+    ]
+  },
+  {
+    "id": "prism",
+    "name": "Prism",
+    "role": "Artist / Props & 2D Scene Artist",
+    "color": "#EC4899",
+    "avatarInitials": "PR",
+    "desk": "Art desk — scenes/props, assets/sprites, assets/shaders, assets/models",
+    "responsibilities": [
+      "Glass frame prop scene and museum props (plinth, pedestals, barriers)",
+      "Sprites, shaders, and models for props and 2D scene dressing",
+      "Transparent glass material/shader that reads as fragile and valuable",
+      "Visual polish of prop scenes without changing gameplay logic"
+    ],
+    "ownsPaths": [
+      "scenes/props/**",
+      "assets/sprites/**",
+      "assets/shaders/**",
+      "assets/models/**"
+    ],
+    "skills": [
+      "Godot 2D scene art",
+      "sprite production and import settings",
+      "transparent glass shaders/materials",
+      "prop modelling and scene dressing"
+    ],
+    "defaultTasks": [
+      "Create the glass frame prop in scenes/props with a transparent glass shader",
+      "Build museum props: target plinth, pedestals, and barriers",
+      "Produce placeholder-to-final sprites/models for Bob, Joe, and museum dressing"
+    ]
+  },
+  {
+    "id": "echo",
+    "name": "Echo",
+    "role": "UI/UX Designer",
+    "color": "#8B5CF6",
+    "avatarInitials": "EC",
+    "desk": "UI desk — scenes/ui, scripts/ui",
+    "responsibilities": [
+      "Main menu scene that starts the museum level",
+      "Mission HUD: objective text, carry prompts, and co-op player prompts",
+      "Pause, completion, and failure UI states wired to gameplay signals",
+      "Controller/keyboard prompts and accessible, readable HUD layout"
+    ],
+    "ownsPaths": [
+      "scenes/ui/**",
+      "scripts/ui/**"
+    ],
+    "skills": [
+      "Godot Control layout and anchors",
+      "GDScript UI scripting",
+      "UX flows and HUD design",
+      "controller/keyboard input prompts"
+    ],
+    "defaultTasks": [
+      "Build the main menu in scenes/ui that launches the museum level",
+      "Build the mission HUD in scripts/ui: carry the glass frame to the target",
+      "Add pause and mission-complete screens driven by nova's signals"
+    ]
+  },
+  {
+    "id": "sentinel",
+    "name": "Sentinel",
+    "role": "QA / Tester",
+    "color": "#EF4444",
+    "avatarInitials": "SN",
+    "desk": "QA desk — tests, build checks (read-heavy)",
+    "responsibilities": [
+      "Test plans and automated/manual checks under tests/",
+      "Verify menu -> museum level flow and Bob & Joe carry-to-target win condition",
+      "Regression checks for co-op input, collisions, and HUD states",
+      "Inspect build/ outputs read-only; report defects, never hand-edit generated build files"
+    ],
+    "ownsPaths": [
+      "tests/**",
+      "build/**"
+    ],
+    "skills": [
+      "Godot manual and automated testing",
+      "bug reproduction and reporting",
+      "export/build verification",
+      "regression and smoke-test checklists"
+    ],
+    "defaultTasks": [
+      "Write a smoke test: menu -> museum level loads with no errors",
+      "Write co-op carry test: Bob and Joe carry the glass frame to the target and trigger completion",
+      "Check the exported build in build/ and file defects with reproduction steps"
+    ]
+  }
+]

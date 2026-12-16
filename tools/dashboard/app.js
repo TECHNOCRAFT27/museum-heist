@@ -1,0 +1,460 @@
+/* Virtual Office dashboard — vanilla JS.
+   Works from file:// (embedded default + localStorage) and from server.py
+   (GET/POST /api/state -> state.json). All /api calls fail gracefully. */
+'use strict';
+
+const LS_KEY = 'virtualOfficeState.v1';
+const TICK_MS = 2000;
+const MAX_LOG = 100;
+
+const STATUSES = ['idle', 'working', 'blocked', 'done'];
+const TASK_STATUSES = ['backlog', 'doing', 'done'];
+
+/* Seed roster — mirrors state.json exactly (agents/tasks/status/progress). */
+const SEED_AGENTS = [
+  {
+    id: 'atlas', name: 'Atlas', role: 'Lead Developer / Coordinator', color: '#f59e0b',
+    status: 'working', currentTask: 'Plan sprint board', progress: 40, deskLabel: 'Desk 1',
+    tasks: [
+      { id: 'atlas-1', title: 'Plan sprint board', status: 'doing' },
+      { id: 'atlas-2', title: 'Restructure project layout', status: 'done' },
+      { id: 'atlas-3', title: 'Audit scenes/props/glass_frame.tscn', status: 'done' },
+    ],
+  },
+  {
+    id: 'nova', name: 'Nova', role: 'Gameplay Programmer', color: '#38bdf8',
+    status: 'working', currentTask: 'Tune glass tilt physics', progress: 55, deskLabel: 'Desk 2',
+    tasks: [
+      { id: 'nova-1', title: 'Tune glass tilt physics', status: 'doing' },
+      { id: 'nova-2', title: 'Wire Bob/Joe co-op carry sync', status: 'backlog' },
+      { id: 'nova-3', title: 'Glass carry prototype', status: 'done' },
+    ],
+  },
+  {
+    id: 'pixel', name: 'Pixel', role: 'Level / Scene Designer', color: '#a78bfa',
+    status: 'working', currentTask: 'Lay out Museum gallery 2', progress: 25, deskLabel: 'Desk 3',
+    tasks: [
+      { id: 'pixel-1', title: 'Lay out Museum gallery 2', status: 'doing' },
+      { id: 'pixel-2', title: 'Block out gallery 3 heist route', status: 'backlog' },
+      { id: 'pixel-3', title: 'Museum gallery 1 layout', status: 'done' },
+    ],
+  },
+  {
+    id: 'prism', name: 'Prism', role: 'Artist / Props & Scenes', color: '#f472b6',
+    status: 'idle', currentTask: '', progress: 0, deskLabel: 'Desk 4',
+    tasks: [
+      { id: 'prism-1', title: 'Polish glass_frame.tscn outline', status: 'backlog' },
+      { id: 'prism-2', title: 'Model marble plinth props', status: 'backlog' },
+      { id: 'prism-3', title: 'Glass frame material pass', status: 'done' },
+    ],
+  },
+  {
+    id: 'echo', name: 'Echo', role: 'UI/UX Designer', color: '#34d399',
+    status: 'working', currentTask: 'Mission HUD readability', progress: 70, deskLabel: 'Desk 5',
+    tasks: [
+      { id: 'echo-1', title: 'Mission HUD readability', status: 'doing' },
+      { id: 'echo-2', title: 'Evidence bag inventory icons', status: 'backlog' },
+      { id: 'echo-3', title: 'Lobby ready-up screen mock', status: 'done' },
+    ],
+  },
+  {
+    id: 'sentinel', name: 'Sentinel', role: 'QA / Tester', color: '#fb923c',
+    status: 'blocked', currentTask: 'Playtest co-op carry', progress: 10, deskLabel: 'Desk 6',
+    tasks: [
+      { id: 'sentinel-1', title: 'Playtest co-op carry', status: 'doing' },
+      { id: 'sentinel-2', title: 'Regression pass: gallery 1', status: 'backlog' },
+      { id: 'sentinel-3', title: 'Solo carry smoke test', status: 'done' },
+    ],
+  },
+];
+
+let state = null;
+let saveTimer = null;
+
+/* ---------- state helpers ---------- */
+
+function defaultState() {
+  const now = Date.now();
+  const minsAgo = (m) => new Date(now - m * 60000).toISOString();
+  return {
+    version: 1,
+    simulate: true,
+    selectedAgentId: 'atlas',
+    agents: JSON.parse(JSON.stringify(SEED_AGENTS)),
+    log: [
+      { id: 'seed-6', time: minsAgo(6), agentId: 'sentinel', agentName: 'Sentinel', color: '#fb923c', message: 'is blocked on Playtest co-op carry — waiting on a co-op build', sentiment: 'blocked' },
+      { id: 'seed-5', time: minsAgo(5), agentId: 'echo', agentName: 'Echo', color: '#34d399', message: 'started Mission HUD readability', sentiment: 'focused' },
+      { id: 'seed-4', time: minsAgo(4), agentId: 'pixel', agentName: 'Pixel', color: '#a78bfa', message: 'started Lay out Museum gallery 2', sentiment: 'focused' },
+      { id: 'seed-3', time: minsAgo(3), agentId: 'nova', agentName: 'Nova', color: '#38bdf8', message: 'started Tune glass tilt physics', sentiment: 'focused' },
+      { id: 'seed-2', time: minsAgo(2), agentId: 'atlas', agentName: 'Atlas', color: '#f59e0b', message: 'started Plan sprint board', sentiment: 'focused' },
+      { id: 'seed-1', time: minsAgo(1), agentId: 'atlas', agentName: 'Atlas', color: '#f59e0b', message: 'Day started — sprint board is up', sentiment: 'focused' },
+    ],
+  };
+}
+
+/* Light validation so a hand-edited state.json can't break rendering. */
+function normalizeState(raw) {
+  if (!raw || !Array.isArray(raw.agents) || raw.agents.length === 0) return null;
+  const agents = raw.agents.filter((a) => a && a.id && a.name).map((a) => ({
+    id: String(a.id),
+    name: String(a.name),
+    role: String(a.role || ''),
+    color: /^#[0-9a-fA-F]{6}$/.test(a.color || '') ? a.color : '#38bdf8',
+    status: STATUSES.includes(a.status) ? a.status : 'idle',
+    currentTask: String(a.currentTask || ''),
+    progress: Math.min(100, Math.max(0, Number(a.progress) || 0)),
+    deskLabel: String(a.deskLabel || ''),
+    tasks: (Array.isArray(a.tasks) ? a.tasks : [])
+      .filter((t) => t && t.title)
+      .map((t) => ({
+        id: String(t.id || `${a.id}-${Math.random().toString(36).slice(2, 8)}`),
+        title: String(t.title),
+        status: TASK_STATUSES.includes(t.status) ? t.status : 'backlog',
+      })),
+  }));
+  if (agents.length === 0) return null;
+  return {
+    version: 1,
+    simulate: raw.simulate !== false,
+    selectedAgentId: agents.some((a) => a.id === raw.selectedAgentId) ? raw.selectedAgentId : agents[0].id,
+    agents,
+    log: (Array.isArray(raw.log) ? raw.log : []).slice(0, MAX_LOG),
+  };
+}
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+const byId = (id) => state.agents.find((a) => a.id === id);
+const selectedAgent = () => byId(state.selectedAgentId) || state.agents[0];
+const doingTask = (agent) => agent.tasks.find((t) => t.status === 'doing');
+const initials = (name) => name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || '?';
+const uid = (prefix) => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+
+/* Log sentiment is derived automatically from the agent's status. */
+function sentimentFor(agent) {
+  if (!agent) return 'focused';
+  return { working: 'focused', blocked: 'blocked', done: 'satisfied', idle: 'available' }[agent.status] || 'focused';
+}
+
+function addLog(agent, message, sentiment) {
+  state.log.unshift({
+    id: uid('log'),
+    time: new Date().toISOString(),
+    agentId: agent ? agent.id : null,
+    agentName: agent ? agent.name : 'Office',
+    color: agent ? agent.color : '#38bdf8',
+    message,
+    sentiment: sentiment || sentimentFor(agent),
+  });
+  state.log = state.log.slice(0, MAX_LOG);
+}
+
+/* ---------- persistence ---------- */
+
+function saveState() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* private mode etc. */ }
+  if (!/^https?:$/.test(location.protocol)) return; // file:// — localStorage only
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    fetch('/api/state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state),
+    }).catch(() => { /* server gone — localStorage still has it */ });
+  }, 400);
+}
+
+async function loadState() {
+  if (/^https?:$/.test(location.protocol)) {
+    try {
+      const res = await fetch('/api/state');
+      if (res.ok) {
+        const loaded = normalizeState(await res.json());
+        if (loaded) return loaded;
+      }
+    } catch (e) { /* fall through to localStorage / seed */ }
+  }
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const loaded = normalizeState(JSON.parse(raw));
+      if (loaded) return loaded;
+    }
+  } catch (e) { /* corrupted LS — use seed */ }
+  return defaultState();
+}
+
+/* ---------- task operations ---------- */
+
+/* Complete the agent's doing task; auto-start the next backlog task if any. */
+function completeCurrentTask(agent) {
+  const task = doingTask(agent);
+  if (!task) return false;
+  task.status = 'done';
+  const next = agent.tasks.find((t) => t.status === 'backlog');
+  if (next) {
+    next.status = 'doing';
+    agent.status = 'working';
+    agent.currentTask = next.title;
+    agent.progress = 0;
+    addLog(agent, `completed "${task.title}" — now on ${next.title}`, 'satisfied');
+  } else {
+    agent.status = 'done';
+    agent.currentTask = task.title;
+    agent.progress = 100;
+    addLog(agent, `completed "${task.title}" — all caught up`, 'satisfied');
+  }
+  return true;
+}
+
+function assignTask(agent, title) {
+  const prev = doingTask(agent);
+  if (prev) prev.status = 'backlog';
+  agent.tasks.push({ id: uid('task'), title, status: 'doing' });
+  agent.status = 'working';
+  agent.currentTask = title;
+  agent.progress = 0;
+  addLog(agent, `was assigned "${title}"`);
+}
+
+function togglePause(agent) {
+  if (agent.status === 'working') {
+    agent.status = 'idle';
+    addLog(agent, `paused "${agent.currentTask}"`);
+    return;
+  }
+  let task = doingTask(agent);
+  if (!task) {
+    task = agent.tasks.find((t) => t.status === 'backlog');
+    if (!task) return; // nothing to resume
+    task.status = 'doing';
+    agent.currentTask = task.title;
+    agent.progress = 0;
+  }
+  agent.status = 'working';
+  addLog(agent, `resumed "${task.title}"`);
+}
+
+/* One simulation step: working agents tick up, then complete/advance. */
+function tick() {
+  if (!state.simulate) return;
+  let changed = false;
+  for (const agent of state.agents) {
+    if (agent.status !== 'working') continue;
+    agent.progress = Math.min(100, agent.progress + 2 + Math.floor(Math.random() * 6));
+    changed = true;
+    if (agent.progress >= 100) completeCurrentTask(agent);
+  }
+  if (changed) { renderAll(); saveState(); }
+}
+
+/* ---------- rendering ---------- */
+
+function monitorText(agent) {
+  if (agent.currentTask) return agent.currentTask;
+  return { idle: 'Available', blocked: 'Blocked', done: 'All done ✓', working: 'Working…' }[agent.status];
+}
+
+function renderStats() {
+  const count = (s) => state.agents.filter((a) => a.status === s).length;
+  $('stat-working').textContent = count('working');
+  $('stat-idle').textContent = count('idle');
+  $('stat-blocked').textContent = count('blocked');
+  $('stat-done').textContent = count('done');
+  $('stat-tasks-done').textContent = state.agents
+    .reduce((n, a) => n + a.tasks.filter((t) => t.status === 'done').length, 0);
+}
+
+function renderDesks() {
+  const wrap = $('desks');
+  const focusedId = document.activeElement?.dataset?.agentId;
+  wrap.innerHTML = state.agents.map((a) => `
+    <div class="desk is-${esc(a.status)}${a.id === state.selectedAgentId ? ' selected' : ''}"
+         style="--agent-color:${esc(a.color)}" tabindex="0" role="button"
+         data-agent-id="${esc(a.id)}" aria-pressed="${a.id === state.selectedAgentId}"
+         aria-label="Select ${esc(a.name)}, ${esc(a.role)}, status ${esc(a.status)}${a.currentTask ? ', current task ' + esc(a.currentTask) : ''}">
+      <span class="desk-label">${esc(a.deskLabel)}</span>
+      <div class="monitor" aria-hidden="true">
+        <span class="monitor-task">${esc(monitorText(a))}</span>
+        <span class="monitor-status">${esc(a.status)} · ${Math.round(a.progress)}%</span>
+        <span class="typing"><span></span><span></span><span></span></span>
+      </div>
+      <div class="monitor-stand" aria-hidden="true"></div>
+      <div class="avatar-row">
+        <span class="avatar" aria-hidden="true">${esc(initials(a.name))}</span>
+        <span class="status-dot status-${esc(a.status)}" title="${esc(a.status)}"></span>
+      </div>
+      <span class="desk-name">${esc(a.name)}</span>
+      <span class="desk-role">${esc(a.role)}</span>
+      <div class="desk-progress" aria-hidden="true"><div style="width:${a.progress}%"></div></div>
+    </div>`).join('');
+  // Re-rendering every tick must not steal keyboard focus from a desk.
+  if (focusedId) wrap.querySelector(`[data-agent-id="${CSS.escape(focusedId)}"]`)?.focus({ preventScroll: true });
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function renderDetail() {
+  const a = selectedAgent();
+  const mine = state.log.filter((e) => e.agentId === a.id).slice(0, 5);
+  $('detail').innerHTML = `
+    <div class="detail-head" style="--agent-color:${esc(a.color)}">
+      <span class="avatar" style="background:${esc(a.color)}" aria-hidden="true">${esc(initials(a.name))}</span>
+      <div>
+        <h2>${esc(a.name)}</h2>
+        <p class="role">${esc(a.role)} · ${esc(a.deskLabel)}</p>
+      </div>
+    </div>
+    <dl class="detail-meta">
+      <div><dt>Status</dt><dd>
+        <span class="chip"><span class="agent-dot status-${esc(a.status)}"></span>${esc(a.status)}</span>
+        <span class="chip" title="Auto-derived from status">Sentiment: ${esc(sentimentFor(a))}</span>
+      </dd></div>
+      <div><dt>Current task</dt><dd>${esc(a.currentTask || '—')}</dd></div>
+      <div><dt>Progress (${Math.round(a.progress)}%)</dt><dd>
+        <div class="progress-track" role="progressbar" aria-label="${esc(a.name)} progress"
+             aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.progress)}">
+          <div class="progress-fill" style="width:${a.progress}%;background:${esc(a.color)}"></div>
+        </div>
+      </dd></div>
+    </dl>
+    <h3>Tasks</h3>
+    <ul class="agent-task-list">
+      ${a.tasks.length ? a.tasks.map((t) => `
+        <li><span>${esc(t.title)}</span><span class="chip">${esc(t.status)}</span></li>`).join('')
+        : '<li class="empty">No tasks yet</li>'}
+    </ul>
+    <h3>Recent activity</h3>
+    <ul class="mini-activity">
+      ${mine.length ? mine.map((e) => `<li><time datetime="${esc(e.time)}">${esc(fmtTime(e.time))}</time> ${esc(e.message)}</li>`).join('')
+        : '<li class="empty">No activity yet</li>'}
+    </ul>`;
+}
+
+function renderBoard() {
+  for (const col of ['backlog', 'doing', 'done']) {
+    const items = [];
+    for (const a of state.agents) {
+      for (const t of a.tasks) {
+        if (t.status !== col) continue;
+        items.push(`<li class="task-card" style="--agent-color:${esc(a.color)}">
+          <span class="agent-chip"><span class="agent-dot"></span>${esc(a.name)}</span><br>
+          <span class="title">${esc(t.title)}</span></li>`);
+      }
+    }
+    $(`board-${col}`).innerHTML = items.length ? items.join('') : '<li class="empty">Nothing here</li>';
+  }
+}
+
+function renderLog() {
+  $('activity-log').innerHTML = state.log.length ? state.log.map((e) => `
+    <li style="--agent-color:${esc(e.color || '#38bdf8')}">
+      <time datetime="${esc(e.time)}" title="${esc(e.time)}">${esc(fmtTime(e.time))}</time>
+      <span class="agent-chip"><span class="agent-dot"></span>${esc(e.agentName || '')}</span>
+      <span>${esc(e.message)}</span>
+      ${e.sentiment ? `<span class="chip sentiment">${esc(e.sentiment)}</span>` : ''}
+    </li>`).join('')
+    : '<li class="empty">No activity yet</li>';
+}
+
+function renderControls() {
+  const a = selectedAgent();
+  $('assign-agent').value = a.id;
+  $('simulate-toggle').checked = state.simulate;
+  const hasWork = Boolean(doingTask(a) || a.tasks.some((t) => t.status === 'backlog'));
+  const pauseBtn = $('pause-btn');
+  pauseBtn.textContent = a.status === 'working' ? `Pause ${a.name}` : `Resume ${a.name}`;
+  pauseBtn.disabled = !hasWork;
+  $('done-btn').disabled = !doingTask(a);
+  $('controls-hint').textContent =
+    `${a.name} · ${a.status}${a.currentTask ? ` — ${a.currentTask}` : ''}. Pause / Mark Done act on the selected agent.`;
+}
+
+function renderAll() {
+  renderStats();
+  renderDesks();
+  renderDetail();
+  renderBoard();
+  renderLog();
+  renderControls();
+}
+
+/* ---------- events ---------- */
+
+function selectAgent(id) {
+  if (!byId(id) || state.selectedAgentId === id) { renderAll(); return; }
+  state.selectedAgentId = id;
+  renderAll();
+  saveState();
+}
+
+function bindEvents() {
+  const desks = $('desks');
+  desks.addEventListener('click', (e) => {
+    const desk = e.target.closest('.desk');
+    if (desk) selectAgent(desk.dataset.agentId);
+  });
+  desks.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const desk = e.target.closest('.desk');
+    if (!desk) return;
+    e.preventDefault(); // Space would otherwise scroll
+    selectAgent(desk.dataset.agentId);
+  });
+
+  $('assign-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const agent = byId($('assign-agent').value);
+    const title = $('assign-title').value.trim();
+    if (!agent || !title) return;
+    state.selectedAgentId = agent.id;
+    assignTask(agent, title);
+    $('assign-title').value = '';
+    renderAll();
+    saveState();
+  });
+
+  $('assign-agent').addEventListener('change', (e) => selectAgent(e.target.value));
+
+  $('pause-btn').addEventListener('click', () => {
+    togglePause(selectedAgent());
+    renderAll();
+    saveState();
+  });
+
+  $('done-btn').addEventListener('click', () => {
+    if (completeCurrentTask(selectedAgent())) { renderAll(); saveState(); }
+  });
+
+  $('reset-btn').addEventListener('click', () => {
+    state = defaultState();
+    addLog(byId('atlas'), 'reset the day');
+    renderAll();
+    saveState();
+  });
+
+  $('simulate-toggle').addEventListener('change', (e) => {
+    state.simulate = e.target.checked;
+    addLog(null, `Simulation ${state.simulate ? 'on' : 'off'}`, 'focused');
+    renderAll();
+    saveState();
+  });
+}
+
+/* ---------- init ---------- */
+
+async function init() {
+  state = await loadState();
+  $('assign-agent').innerHTML = state.agents
+    .map((a) => `<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.role)}</option>`).join('');
+  bindEvents();
+  renderAll();
+  setInterval(tick, TICK_MS);
+}
+
+init();

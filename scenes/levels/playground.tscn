@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://cram3csoax50g"]
+
+[ext_resource type="PackedScene" uid="uid://dhxv1wc0jy203" path="res://scenes/actors/player.tscn" id="1_nm44g"]
+[ext_resource type="Script" uid="uid://m8kdngmh288k" path="res://scripts/gameplay/bob.gd" id="2_qgpxp"]
+[ext_resource type="Script" uid="uid://cxymtjjny1qyc" path="res://scripts/gameplay/joe.gd" id="3_1ues3"]
+[ext_resource type="PackedScene" uid="uid://c2aqyo7eawvi5" path="res://scenes/props/glass_frame.tscn" id="4_qgpxp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bn60o"]
+size = Vector2(1152, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pja4i"]
+size = Vector2(1152, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_dxtsy"]
+size = Vector2(40, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rs7yb"]
+size = Vector2(40, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0bkgr"]
+size = Vector2(90, 220)
+
+[node name="Playground" type="Node2D" unique_id=892170275]
+
+[node name="Background" type="Polygon2D" parent="." unique_id=2047101953]
+z_index = -10
+color = Color(0.1, 0.11, 0.13, 1)
+polygon = PackedVector2Array(0, 0, 1152, 0, 1152, 648, 0, 648)
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=2775597]
+collision_mask = 0
+
+[node name="ShapeTop" type="CollisionShape2D" parent="Walls" unique_id=1069764974]
+position = Vector2(576, 20)
+shape = SubResource("RectangleShape2D_bn60o")
+
+[node name="ShapeBottom" type="CollisionShape2D" parent="Walls" unique_id=486305414]
+position = Vector2(576, 628)
+shape = SubResource("RectangleShape2D_pja4i")
+
+[node name="ShapeLeft" type="CollisionShape2D" parent="Walls" unique_id=15496376]
+position = Vector2(20, 324)
+shape = SubResource("RectangleShape2D_dxtsy")
+
+[node name="ShapeRight" type="CollisionShape2D" parent="Walls" unique_id=1352547378]
+position = Vector2(1132, 324)
+shape = SubResource("RectangleShape2D_rs7yb")
+
+[node name="ShapePillar" type="CollisionShape2D" parent="Walls" unique_id=290854473]
+position = Vector2(576, 300)
+shape = SubResource("RectangleShape2D_0bkgr")
+
+[node name="WallVisuals" type="Node2D" parent="." unique_id=449982575]
+
+[node name="Top" type="Polygon2D" parent="WallVisuals" unique_id=1359542527]
+position = Vector2(576, 20)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-576, -20, 576, -20, 576, 20, -576, 20)
+
+[node name="Bottom" type="Polygon2D" parent="WallVisuals" unique_id=28895824]
+position = Vector2(576, 628)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-576, -20, 576, -20, 576, 20, -576, 20)
+
+[node name="Left" type="Polygon2D" parent="WallVisuals" unique_id=1945196805]
+position = Vector2(20, 324)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-20, -324, 20, -324, 20, 324, -20, 324)
+
+[node name="Right" type="Polygon2D" parent="WallVisuals" unique_id=257146564]
+position = Vector2(1132, 324)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-20, -324, 20, -324, 20, 324, -20, 324)
+
+[node name="Pillar" type="Polygon2D" parent="WallVisuals" unique_id=301521497]
+position = Vector2(576, 300)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-45, -110, 45, -110, 45, 110, -45, 110)
+
+[node name="Bob" parent="." unique_id=1419870230 instance=ExtResource("1_nm44g")]
+position = Vector2(380, 520)
+script = ExtResource("2_qgpxp")
+body_color = Color(0.77, 0.2, 0.3, 1)
+
+[node name="Joe" parent="." unique_id=1002066754 instance=ExtResource("1_nm44g")]
+position = Vector2(772, 520)
+script = ExtResource("3_1ues3")
+body_color = Color(0.56, 0.2, 0.95, 1)
+
+[node name="Instructions" type="Label" parent="." unique_id=1589814020]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 700.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
+text = "Bob: WASD        Joe: Arrow keys        Keep the glass 3-5 m apart"
+
+[node name="Glass" parent="." unique_id=1012096806 instance=ExtResource("4_qgpxp")]
+position = Vector2(576, 520)

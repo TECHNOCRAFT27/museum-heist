@@ -1,0 +1,42 @@
+class_name CoopPlayer
+extends CharacterBody2D
+## Shared movement behaviour for both local co-op characters.
+## Bob and Joe differ only in action_prefix (set in their own scripts)
+## and the colour of their Body polygon (set on each level instance).
+
+const LAYER_WORLD := 1      # physics layer 1 (bit 0)
+const LAYER_PLAYERS := 2    # physics layer 2 (bit 1)
+
+@export var action_prefix: String = "bob"
+@export var player_name: String = "Player"
+@export var speed: float = 200.0
+@export var body_color: Color = Color.WHITE
+
+
+func _ready() -> void:
+	# Top-down movement: no floor/ceiling concept.
+	motion_mode = MOTION_MODE_FLOATING
+	# Players collide with the world only: not with each other, not with the glass.
+	collision_layer = LAYER_PLAYERS
+	collision_mask = LAYER_WORLD
+
+	# Visuals are optional so the old scratch scene (level/test.tscn) still runs.
+	var body := get_node_or_null("Body") as Polygon2D
+	if body:
+		body.color = body_color
+
+	var name_label := get_node_or_null("NameLabel") as Label
+	if name_label:
+		name_label.text = player_name
+
+
+func _physics_process(_delta: float) -> void:
+	var direction := Input.get_vector(
+		action_prefix + "_left",
+		action_prefix + "_right",
+		action_prefix + "_up",
+		action_prefix + "_down"
+	)
+
+	velocity = direction * speed
+	move_and_slide()

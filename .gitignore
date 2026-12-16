@@ -1,0 +1,22 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exported builds are generated — never commit them (see build/README.md)
+/build/*
+!/build/.gitignore
+!/build/.gdignore
+!/build/README.md
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
+*~
+.idea/
+.vscode/
+
+# Local dashboard runtime state is seeded in tools/dashboard/state.json;
+# per-machine agent edits to the live mirror are intentionally tracked.
+__pycache__/

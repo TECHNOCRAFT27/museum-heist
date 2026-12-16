@@ -1,0 +1,70 @@
+{
+  "project": {
+    "name": "Museum Heist (test)",
+    "engine": "Godot",
+    "engineVersion": "4.7",
+    "renderer": "gl_compatibility",
+    "mainScene": "res://scenes/ui/main_menu.tscn",
+    "icon": "res://icon.svg"
+  },
+  "layout": {
+    "scenes": "scenes/{levels,ui,actors,props}",
+    "scripts": "scripts/{gameplay,ui}",
+    "assets": "assets/{sprites,audio,shaders,models,reference}",
+    "tools": "tools/dashboard",
+    "agents": "agents",
+    "docs": "docs",
+    "build": "build (generated, git-ignored)",
+    "addons": "addons"
+  },
+  "game": {
+    "genre": "2-player co-op carry puzzle",
+    "players": [
+      "Bob (WASD)",
+      "Joe (Arrow keys)"
+    ],
+    "coreLoop": "Bob and Joe jointly carry the glass frame; keep tilt inside safe limits, reach the target distance without breaking the glass",
+    "levels": [
+      "scenes/levels/museum.tscn",
+      "scenes/levels/playground.tscn",
+      "scenes/levels/test.tscn"
+    ]
+  },
+  "agents": [
+    {
+      "id": "atlas",
+      "role": "Lead"
+    },
+    {
+      "id": "nova",
+      "role": "Gameplay Programmer"
+    },
+    {
+      "id": "pixel",
+      "role": "Level Designer"
+    },
+    {
+      "id": "prism",
+      "role": "Artist/Props"
+    },
+    {
+      "id": "echo",
+      "role": "UI/UX"
+    },
+    {
+      "id": "sentinel",
+      "role": "QA"
+    }
+  ],
+  "dashboard": {
+    "entry": "tools/dashboard/index.html",
+    "server": "tools/dashboard/server.py",
+    "port": 8765
+  },
+  "exports": {
+    "web": {
+      "preset": "Web",
+      "output": "build/web/index.html"
+    }
+  }
+}

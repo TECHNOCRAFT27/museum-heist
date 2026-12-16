@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "agents": {
+    "atlas": {
+      "status": "ready",
+      "currentTask": "Write the final-layout migration and handoff plan in docs/",
+      "progress": 0,
+      "updatedAt": null
+    },
+    "nova": {
+      "status": "ready",
+      "currentTask": "Implement Bob and Joe co-op movement in scenes/actors and scripts/gameplay",
+      "progress": 0,
+      "updatedAt": null
+    },
+    "pixel": {
+      "status": "ready",
+      "currentTask": "Build the museum level layout in scenes/levels with entrance, gallery, and target plinth route",
+      "progress": 0,
+      "updatedAt": null
+    },
+    "prism": {
+      "status": "ready",
+      "currentTask": "Create the glass frame prop in scenes/props with a transparent glass shader",
+      "progress": 0,
+      "updatedAt": null
+    },
+    "echo": {
+      "status": "ready",
+      "currentTask": "Build the main menu in scenes/ui that launches the museum level",
+      "progress": 0,
+      "updatedAt": null
+    },
+    "sentinel": {
+      "status": "ready",
+      "currentTask": "Write a smoke test: menu -> museum level loads with no errors",
+      "progress": 0,
+      "updatedAt": null
+    }
+  },
+  "activity": [
+    {
+      "agent": "atlas",
+      "message": "Team roster initialised in agents/agents.json; starter tasks assigned to all six agents",
+      "updatedAt": null
+    },
+    {
+      "agent": "atlas",
+      "message": "State mirror started from agents/state.example.json; dashboard persistence lives in tools/dashboard/state.json — keep the two consistent",
+      "updatedAt": null
+    }
+  ]
+}

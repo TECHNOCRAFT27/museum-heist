@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dhxv1wc0jy203"]
+
+[ext_resource type="Script" uid="uid://cjahydwx7a4sv" path="res://scripts/gameplay/coop_player.gd" id="1_niuxy"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_mvpqy"]
+radius = 20.0
+
+[node name="Player" type="CharacterBody2D" unique_id=1419870230]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_niuxy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=896065671]
+shape = SubResource("CircleShape2D_mvpqy")
+
+[node name="Body" type="Polygon2D" parent="." unique_id=62018804]
+polygon = PackedVector2Array(20, 0, 19.319, 5.176, 17.321, 10, 14.142, 14.142, 10, 17.321, 5.176, 19.319, 0, 20, -5.176, 19.319, -10, 17.321, -14.142, 14.142, -17.321, 10, -19.319, 5.176, -20, 0, -19.319, -5.176, -17.321, -10, -14.142, -14.142, -10, -17.321, -5.176, -19.319, 0, -20, 5.176, -19.319, 10, -17.321, 14.142, -14.142, 17.321, -10, 19.319, -5.176)
+
+[node name="NameLabel" type="Label" parent="." unique_id=1961064542]
+offset_left = -70.0
+offset_top = -52.0
+offset_right = 70.0
+offset_bottom = -26.0
+text = "Player"
+horizontal_alignment = 1
+vertical_alignment = 1

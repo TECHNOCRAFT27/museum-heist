@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://bmb3uliubhqvf"]
+
+[ext_resource type="Script" uid="uid://m8kdngmh288k" path="res://scripts/gameplay/bob.gd" id="1_dlp0f"]
+[ext_resource type="Script" uid="uid://cxymtjjny1qyc" path="res://scripts/gameplay/joe.gd" id="2_8abgs"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_amf1x"]
+size = Vector2(45, 45)
+
+[node name="test" type="Node2D" unique_id=2093037354]
+
+[node name="bob" type="CharacterBody2D" parent="." unique_id=848539947]
+position = Vector2(316, 296)
+floor_block_on_wall = false
+script = ExtResource("1_dlp0f")
+
+[node name="bob_CollisionShape2D" type="CollisionShape2D" parent="bob" unique_id=652592552]
+shape = SubResource("RectangleShape2D_amf1x")
+
+[node name="ColorRect" type="ColorRect" parent="bob" unique_id=722318120]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.76771766, 0.19675428, 0.29766092, 1)
+
+[node name="joe" type="CharacterBody2D" parent="." unique_id=463429610]
+position = Vector2(1013, 321)
+floor_block_on_wall = false
+script = ExtResource("2_8abgs")
+
+[node name="joe_CollisionShape2D" type="CollisionShape2D" parent="joe" unique_id=479688183]
+shape = SubResource("RectangleShape2D_amf1x")
+
+[node name="ColorRect" type="ColorRect" parent="joe" unique_id=2015716810]
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+color = Color(0.5647882, 0.004153684, 0.9984092, 1)

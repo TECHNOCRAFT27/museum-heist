@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Stdlib-only server for the Virtual Office dashboard.
+
+Serves this folder statically, plus a tiny JSON state API:
+
+    GET  /api/state   -> contents of state.json
+    POST /api/state   -> replace state.json with the posted JSON object
+
+Usage:
+    python3 server.py            # http://127.0.0.1:8765
+    python3 server.py 9000       # positional port override
+    python3 server.py --port 9000 --host 0.0.0.0
+"""
+
+import argparse
+import json
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+ROOT = Path(__file__).resolve().parent
+STATE_FILE = ROOT / "state.json"
+MAX_BODY_BYTES = 1_000_000
+
+
+class DashboardHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+
+    # --- helpers ---------------------------------------------------------
+    def _send_json(self, payload, status=200):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _is_state_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/state"
+
+    # --- API -------------------------------------------------------------
+    def do_GET(self):
+        if self._is_state_path():
+            try:
+                body = STATE_FILE.read_bytes()
+            except FileNotFoundError:
+                self._send_json({"error": "state.json not found"}, 404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+    def do_POST(self):
+        if not self._is_state_path():
+            self._send_json({"error": "not found"}, 404)
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError:
+            length = 0
+        if length <= 0 or length > MAX_BODY_BYTES:
+            self._send_json({"error": "invalid Content-Length"}, 400)
+            return
+
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            self._send_json({"error": "body must be valid JSON"}, 400)
+            return
+        if not isinstance(data, dict):
+            self._send_json({"error": "state must be a JSON object"}, 400)
+            return
+
+        # Atomic-ish write: temp file in same folder, then replace.
+        tmp = ROOT / ".state.json.tmp"
+        tmp.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+        tmp.replace(STATE_FILE)
+        self._send_json({"ok": True})
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Virtual Office dashboard server")
+    parser.add_argument("port_pos", nargs="?", type=int, help="port (positional override)")
+    parser.add_argument("--port", type=int, default=None, help="port (default 8765)")
+    parser.add_argument("--host", default="127.0.0.1", help="bind host (default 127.0.0.1)")
+    args = parser.parse_args()
+
+    port = args.port if args.port is not None else (args.port_pos or 8765)
+    server = ThreadingHTTPServer((args.host, port), DashboardHandler)
+    print(f"Virtual Office dashboard: http://{args.host}:{port}  (Ctrl+C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        print("\nStopped.")
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

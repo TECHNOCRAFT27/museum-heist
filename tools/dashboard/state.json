@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "simulate": true,
+  "selectedAgentId": "atlas",
+  "agents": [
+    {
+      "id": "atlas",
+      "name": "Atlas",
+      "role": "Lead Developer / Coordinator",
+      "color": "#f59e0b",
+      "status": "working",
+      "currentTask": "Plan sprint board",
+      "progress": 40,
+      "deskLabel": "Desk 1",
+      "tasks": [
+        {
+          "id": "atlas-1",
+          "title": "Plan sprint board",
+          "status": "doing"
+        },
+        {
+          "id": "atlas-2",
+          "title": "Restructure project layout",
+          "status": "done"
+        },
+        {
+          "id": "atlas-3",
+          "title": "Audit scenes/props/glass_frame.tscn",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "nova",
+      "name": "Nova",
+      "role": "Gameplay Programmer",
+      "color": "#38bdf8",
+      "status": "working",
+      "currentTask": "Tune glass tilt physics",
+      "progress": 55,
+      "deskLabel": "Desk 2",
+      "tasks": [
+        {
+          "id": "nova-1",
+          "title": "Tune glass tilt physics",
+          "status": "doing"
+        },
+        {
+          "id": "nova-2",
+          "title": "Wire Bob/Joe co-op carry sync",
+          "status": "backlog"
+        },
+        {
+          "id": "nova-3",
+          "title": "Glass carry prototype",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "pixel",
+      "name": "Pixel",
+      "role": "Level / Scene Designer",
+      "color": "#a78bfa",
+      "status": "working",
+      "currentTask": "Lay out Museum gallery 2",
+      "progress": 25,
+      "deskLabel": "Desk 3",
+      "tasks": [
+        {
+          "id": "pixel-1",
+          "title": "Lay out Museum gallery 2",
+          "status": "doing"
+        },
+        {
+          "id": "pixel-2",
+          "title": "Block out gallery 3 heist route",
+          "status": "backlog"
+        },
+        {
+          "id": "pixel-3",
+          "title": "Museum gallery 1 layout",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "prism",
+      "name": "Prism",
+      "role": "Artist / Props & Scenes",
+      "color": "#f472b6",
+      "status": "idle",
+      "currentTask": "",
+      "progress": 0,
+      "deskLabel": "Desk 4",
+      "tasks": [
+        {
+          "id": "prism-1",
+          "title": "Polish glass_frame.tscn outline",
+          "status": "backlog"
+        },
+        {
+          "id": "prism-2",
+          "title": "Model marble plinth props",
+          "status": "backlog"
+        },
+        {
+          "id": "prism-3",
+          "title": "Glass frame material pass",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Echo",
+      "role": "UI/UX Designer",
+      "color": "#34d399",
+      "status": "working",
+      "currentTask": "Mission HUD readability",
+      "progress": 70,
+      "deskLabel": "Desk 5",
+      "tasks": [
+        {
+          "id": "echo-1",
+          "title": "Mission HUD readability",
+          "status": "doing"
+        },
+        {
+          "id": "echo-2",
+          "title": "Evidence bag inventory icons",
+          "status": "backlog"
+        },
+        {
+          "id": "echo-3",
+          "title": "Lobby ready-up screen mock",
+          "status": "done"
+        }
+      ]
+    },
+    {
+      "id": "sentinel",
+      "name": "Sentinel",
+      "role": "QA / Tester",
+      "color": "#fb923c",
+      "status": "blocked",
+      "currentTask": "Playtest co-op carry",
+      "progress": 10,
+      "deskLabel": "Desk 6",
+      "tasks": [
+        {
+          "id": "sentinel-1",
+          "title": "Playtest co-op carry",
+          "status": "doing"
+        },
+        {
+          "id": "sentinel-2",
+          "title": "Regression pass: gallery 1",
+          "status": "backlog"
+        },
+        {
+          "id": "sentinel-3",
+          "title": "Solo carry smoke test",
+          "status": "done"
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "id": "seed-6",
+      "time": "2026-12-16T08:59:56.911Z",
+      "agentId": "sentinel",
+      "agentName": "Sentinel",
+      "color": "#fb923c",
+      "message": "is blocked on Playtest co-op carry — waiting on a co-op build",
+      "sentiment": "blocked"
+    },
+    {
+      "id": "seed-5",
+      "time": "2026-12-16T09:00:56.911Z",
+      "agentId": "echo",
+      "agentName": "Echo",
+      "color": "#34d399",
+      "message": "started Mission HUD readability",
+      "sentiment": "focused"
+    },
+    {
+      "id": "seed-4",
+      "time": "2026-12-16T09:01:56.911Z",
+      "agentId": "pixel",
+      "agentName": "Pixel",
+      "color": "#a78bfa",
+      "message": "started Lay out Museum gallery 2",
+      "sentiment": "focused"
+    },
+    {
+      "id": "seed-3",
+      "time": "2026-12-16T09:02:56.911Z",
+      "agentId": "nova",
+      "agentName": "Nova",
+      "color": "#38bdf8",
+      "message": "started Tune glass tilt physics",
+      "sentiment": "focused"
+    },
+    {
+      "id": "seed-2",
+      "time": "2026-12-16T09:03:56.911Z",
+      "agentId": "atlas",
+      "agentName": "Atlas",
+      "color": "#f59e0b",
+      "message": "started Plan sprint board",
+      "sentiment": "focused"
+    },
+    {
+      "id": "seed-1",
+      "time": "2026-12-16T09:04:56.911Z",
+      "agentId": "atlas",
+      "agentName": "Atlas",
+      "color": "#f59e0b",
+      "message": "Day started — sprint board is up",
+      "sentiment": "focused"
+    }
+  ]
+}

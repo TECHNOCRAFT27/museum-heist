@@ -1,0 +1,7 @@
+# Generated exports live here (build/web, museum-heist-web.zip).
+# Everything is ignored except this file, .gdignore and README.md so the
+# folder survives a fresh clone without committing ~48 MB of artifacts.
+*
+!.gitignore
+!.gdignore
+!README.md

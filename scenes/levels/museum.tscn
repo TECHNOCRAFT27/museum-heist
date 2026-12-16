@@ -1,0 +1,223 @@
+[gd_scene format=3 uid="uid://clnpmy5jeaish"]
+
+[ext_resource type="PackedScene" uid="uid://dhxv1wc0jy203" path="res://scenes/actors/player.tscn" id="1_btebk"]
+[ext_resource type="Script" uid="uid://m8kdngmh288k" path="res://scripts/gameplay/bob.gd" id="2_kimrw"]
+[ext_resource type="Script" uid="uid://cxymtjjny1qyc" path="res://scripts/gameplay/joe.gd" id="3_8rhip"]
+[ext_resource type="PackedScene" uid="uid://c2aqyo7eawvi5" path="res://scenes/props/glass_frame.tscn" id="4_m5mq5"]
+[ext_resource type="Script" uid="uid://iyqsxdvq6vp5" path="res://scripts/gameplay/mission_controller.gd" id="5_boa25"]
+[ext_resource type="PackedScene" uid="uid://vqh0e0y5vmqk" path="res://scenes/ui/mission_hud.tscn" id="6_k8kqh"]
+[ext_resource type="Script" uid="uid://bwdh6bxufv8ll" path="res://scripts/gameplay/glass_collision_detector.gd" id="7_kimrw"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_overlay.tscn" id="8_8rhip"]
+[ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="9_camera"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_iur27"]
+size = Vector2(1152, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l7tfg"]
+size = Vector2(1152, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ua14e"]
+size = Vector2(40, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lfb67"]
+size = Vector2(40, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b8gq0"]
+size = Vector2(80, 200)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_81x3i"]
+size = Vector2(80, 200)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pv756"]
+size = Vector2(70, 70)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1q1gb"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_q18gg"]
+size = Vector2(80, 80)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3e820"]
+size = Vector2(520, 120)
+
+[node name="Museum" type="Node2D" unique_id=804775336]
+
+[node name="SharedCamera" type="Camera2D" parent="."]
+position = Vector2(576, 324)
+script = ExtResource("9_camera")
+
+[node name="Background" type="Polygon2D" parent="." unique_id=490372945]
+z_index = -10
+color = Color(0.1, 0.11, 0.13, 1)
+polygon = PackedVector2Array(0, 0, 1152, 0, 1152, 648, 0, 648)
+
+[node name="StartArea" type="Polygon2D" parent="." unique_id=2131068279]
+z_index = -5
+position = Vector2(470, 550)
+color = Color(0.2, 0.85, 0.4, 0.16)
+polygon = PackedVector2Array(-290, -50, 290, -50, 290, 50, -290, 50)
+
+[node name="ExitFloor" type="Polygon2D" parent="." unique_id=296133526]
+z_index = -5
+position = Vector2(850, 100)
+color = Color(0.95, 0.75, 0.2, 0.2)
+polygon = PackedVector2Array(-260, -60, 260, -60, 260, 60, -260, 60)
+
+[node name="ExitDoor" type="Polygon2D" parent="." unique_id=1768387424]
+z_index = -4
+position = Vector2(850, 20)
+color = Color(0.95, 0.7, 0.15, 0.75)
+polygon = PackedVector2Array(-65, -20, 65, -20, 65, 20, -65, 20)
+
+[node name="StartLabel" type="Label" parent="." unique_id=1276942749]
+offset_left = 470.0
+offset_top = 550.0
+offset_right = 650.0
+offset_bottom = 586.0
+theme_override_colors/font_color = Color(0.25, 0.95, 0.45, 1)
+theme_override_font_sizes/font_size = 18
+text = "START"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ExitLabel" type="Label" parent="." unique_id=1672526786]
+offset_left = 850.0
+offset_top = 100.0
+offset_right = 1030.0
+offset_bottom = 140.0
+theme_override_colors/font_color = Color(0.98, 0.82, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "EXIT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Instructions" type="Label" parent="." unique_id=525000536]
+offset_left = 24.0
+offset_top = 12.0
+offset_right = 784.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Bob: WASD     Joe: Arrow keys     Both enter EXIT with glass intact"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Walls" type="StaticBody2D" parent="." unique_id=1830779604]
+collision_mask = 2
+
+[node name="ShapeTop" type="CollisionShape2D" parent="Walls" unique_id=91121805]
+position = Vector2(576, 20)
+shape = SubResource("RectangleShape2D_iur27")
+
+[node name="ShapeBottom" type="CollisionShape2D" parent="Walls" unique_id=772849649]
+position = Vector2(576, 628)
+shape = SubResource("RectangleShape2D_l7tfg")
+
+[node name="ShapeLeft" type="CollisionShape2D" parent="Walls" unique_id=1806444314]
+position = Vector2(20, 324)
+shape = SubResource("RectangleShape2D_ua14e")
+
+[node name="ShapeRight" type="CollisionShape2D" parent="Walls" unique_id=1015888182]
+position = Vector2(1132, 324)
+shape = SubResource("RectangleShape2D_lfb67")
+
+[node name="ShapePillarA" type="CollisionShape2D" parent="Walls" unique_id=492170471]
+position = Vector2(360, 300)
+shape = SubResource("RectangleShape2D_b8gq0")
+
+[node name="ShapePillarB" type="CollisionShape2D" parent="Walls" unique_id=1779928632]
+position = Vector2(880, 300)
+shape = SubResource("RectangleShape2D_81x3i")
+
+[node name="ShapeStandA" type="CollisionShape2D" parent="Walls" unique_id=803188675]
+position = Vector2(220, 180)
+shape = SubResource("RectangleShape2D_pv756")
+
+[node name="ShapeStandB" type="CollisionShape2D" parent="Walls" unique_id=1323618746]
+position = Vector2(620, 430)
+shape = SubResource("RectangleShape2D_1q1gb")
+
+[node name="ShapeStandC" type="CollisionShape2D" parent="Walls" unique_id=1476002801]
+position = Vector2(1030, 500)
+shape = SubResource("RectangleShape2D_q18gg")
+
+[node name="WallVisuals" type="Node2D" parent="." unique_id=308519024]
+
+[node name="Top" type="Polygon2D" parent="WallVisuals" unique_id=283271437]
+position = Vector2(576, 20)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-576, -20, 576, -20, 576, 20, -576, 20)
+
+[node name="Bottom" type="Polygon2D" parent="WallVisuals" unique_id=1746251086]
+position = Vector2(576, 628)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-576, -20, 576, -20, 576, 20, -576, 20)
+
+[node name="Left" type="Polygon2D" parent="WallVisuals" unique_id=343750367]
+position = Vector2(20, 324)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-20, -324, 20, -324, 20, 324, -20, 324)
+
+[node name="Right" type="Polygon2D" parent="WallVisuals" unique_id=1970684805]
+position = Vector2(1132, 324)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-20, -324, 20, -324, 20, 324, -20, 324)
+
+[node name="PillarA" type="Polygon2D" parent="WallVisuals" unique_id=2125408106]
+position = Vector2(360, 300)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-40, -100, 40, -100, 40, 100, -40, 100)
+
+[node name="PillarB" type="Polygon2D" parent="WallVisuals" unique_id=366815870]
+position = Vector2(880, 300)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-40, -100, 40, -100, 40, 100, -40, 100)
+
+[node name="StandA" type="Polygon2D" parent="WallVisuals" unique_id=569570594]
+position = Vector2(220, 180)
+color = Color(0.34, 0.28, 0.4, 1)
+polygon = PackedVector2Array(-35, -35, 35, -35, 35, 35, -35, 35)
+
+[node name="StandB" type="Polygon2D" parent="WallVisuals" unique_id=1856609482]
+position = Vector2(620, 430)
+color = Color(0.34, 0.28, 0.4, 1)
+polygon = PackedVector2Array(-40, -40, 40, -40, 40, 40, -40, 40)
+
+[node name="StandC" type="Polygon2D" parent="WallVisuals" unique_id=1720058350]
+position = Vector2(1030, 500)
+color = Color(0.34, 0.28, 0.4, 1)
+polygon = PackedVector2Array(-40, -40, 40, -40, 40, 40, -40, 40)
+
+[node name="Bob" parent="." unique_id=1419870230 instance=ExtResource("1_btebk")]
+position = Vector2(300, 540)
+script = ExtResource("2_kimrw")
+body_color = Color(0.77, 0.2, 0.3, 1)
+
+[node name="Joe" parent="." unique_id=624036342 instance=ExtResource("1_btebk")]
+position = Vector2(692, 540)
+script = ExtResource("3_8rhip")
+body_color = Color(0.56, 0.2, 0.95, 1)
+
+[node name="Glass" parent="." unique_id=1012096806 instance=ExtResource("4_m5mq5")]
+position = Vector2(496, 540)
+
+[node name="ExitZone" type="Area2D" parent="." unique_id=351526908]
+position = Vector2(850, 100)
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape2D" parent="ExitZone" unique_id=1911591850]
+shape = SubResource("RectangleShape2D_3e820")
+
+[node name="MissionController" type="Node" parent="." unique_id=1792082244]
+script = ExtResource("5_boa25")
+
+[node name="MissionHUD" parent="." unique_id=1436966826 instance=ExtResource("6_k8kqh")]
+
+[node name="GlassCollisionDetector" type="Node2D" parent="." unique_id=1599216673]
+script = ExtResource("7_kimrw")
+
+[node name="ResultOverlay" parent="." unique_id=1145727257 instance=ExtResource("8_8rhip")]
+
+[connection signal="mission_completed" from="MissionController" to="ResultOverlay" method="show_completion"]
+[connection signal="mission_failed" from="MissionController" to="ResultOverlay" method="show_failure"]
