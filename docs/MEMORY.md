@@ -429,6 +429,100 @@ their SKILL.md before working. Tell Codex to do the same. Hiring more agents
 is allowed if a skill needs a new owner. Implemented as
 `docs/SKILLS_TRAINING.md`.
 
+### 2026-12-16 · random levels, mobile, cutscenes, always-split camera, atmosphere
+
+> "I really like if you add two three features first about I am thinking is
+> random level generation but possible passes and second feature would be.
+> Can you make it possible that it can run on mobile? ... May furry cut
+> scenes. We can do that, right? Perhaps we need to work on a dual-split
+> camera. Currently that is missing. The current logic of dual-split camera
+> is if player is far distance away, it splits the screen. But I don't want
+> such a mechanism. I want from starting a dual-split camera where a camera
+> captures only one player's opposite side. Can you add visual elements,
+> camera shine, camera effect, lighting and every single thing that can make
+> a game vibrant? ... We can hire environment artists as an agent, at least
+> two or three. communicate with open core he will do it"
+
+**Rectified interpretation**
+- Random level generation that is guaranteed solvable (validated by the solvability check).
+- Mobile support (touch controls, stretch/viewport settings).
+- Cutscenes / polish ("furry" = character-focused mini cutscenes; kept optional and toon-styled).
+- Dual-split camera: ALWAYS split from the start, each half framing only its own player - remove the auto-merge mechanism.
+- Atmosphere: lighting, camera shine/effects, particles, vibrancy; hire 2-3 environment artists.
+
+### 2026-12-16 · gamified UI + game designer agent
+
+> "Can you work on gamify UI? Currently the main menu sucks and game logic
+> also sucks. We need a game designer agent also because the game mechanism
+> level transition and every single thing is zero. We need to improve on it
+> also."
+
+**Rectified interpretation:** hire a game-designer agent; then improve the
+gamified UI (main menu first) and the game mechanisms (level transitions,
+progression, mission flow, scoring).
+
+### 2026-12-16 · dashboard department + timestamped live section
+
+> "Show me dashboard and show me exact current progress. Create an proper new
+> section in dashboard. Or you can call it node. That visually shows what is
+> happening. And update every single element with timestamp. Because I am
+> saying dashboard is not updated every single time. Why it is no? I don't
+> know. There should be a dashboard department. And why what the heck
+> dashboard department is doing? Ask him to always every 3 seconds to update
+> information. And what is progress on GitHub? Have you updated the core on
+> GitHub? If yes?"
+
+**Rectified interpretation:** the dashboard gets a new "Live now" node
+showing current activity with a timestamp on every element, refreshing
+every 3 seconds; Lace + Mona + Codex form the dashboard department
+accountable for that; GitHub status is reported honestly.
+
+### 2026-12-16 · swarm escalation: planner-to-planner link
+
+> "Sure, go for it or tell the codecs to do it.Where is my nuclear reaction,
+> the swarm of agent working for the project and ask open code and code X to
+> create subagents to escalate work fast. Open code ask to agent code X that
+> create a planner and communicate with our planner and work on the project."
+
+**Rectified interpretation:** dashboard auto-progress from git commits is
+approved; escalate the swarm (both coordinator and Codex spawn subagents);
+Codex must create a planner subagent that coordinates with our planner
+(Design) through a shared plan file and keep working the project.
+
+### 2026-12-16 · dashboard shows both agent families identically
+
+> "GitHub, sorry, in dashboard, both agents of codecs and open code should
+> be visible and shown by identical things, uniqueness and tell me what they
+> are doing."
+
+**Rectified interpretation:** the dashboard lists OpenCode and Codex agents
+together, in one visual language: unique badges (kind, name/pane), status and
+current activity. Sent to Codex as a dashboard-department task.
+
+### 2026-12-16 · every widget must refresh with a real timestamp
+
+> "brand note, activity locks, gold dot error, game process, game controller,
+> shift timeline, HR people and performance, XP level leaderboard, office
+> floor, team plus, passes and agent brain is not being updated frequently
+> and time stand is not missing or it is fixed."
+
+**Rectified interpretation:** all widgets (brain notes, activity log, Godot
+errors, game progress, controls, shift timeline, HR panel, XP leaderboard,
+office floor, team pulse, agent brain) refresh on one 3s scheduler with a
+per-widget updated timestamp and stale indicator. Sent to Codex.
+
+### 2026-12-16 · is there a dashboard database? 5-second update API + audit
+
+> "Hey, is there in database for dashboard and can we create an API request
+> to agent about requesting updates on it every 5 seconds? Write and program
+> audit."
+
+**Rectified interpretation:** answer honestly (no database: JSON files +
+localStorage), provide a 5-second update cadence, and program an audit.
+Implemented: tools/dashboard/audit.py (checks each JSON source exists/parses/
+is fresh, roster<->performance<->state consistency and the API route contract;
+`--watch 5` re-audits every 5 seconds).
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.
@@ -537,4 +631,35 @@ overstretch failure, no win after failure) and wrote
 (2 of 4 runs), QA2-2 exit-flag asymmetry after mission end, QA2-3 very tight
 glass entry corridor into the exit chamber (legal poses exist, continuous play
 unproven), QA2-4 same-tick win/failure ordering nit. No game files touched;
+no commit.
+
+### 2026-12-16 · Automated solvability check + UI text review (Sentinel)
+
+> "You are Sentinel (QA). Read AGENTS.md, docs/MEMORY.md. Write an automated solvability check for the museum level (tests/solvability_check.gd, headless): build a grid over the room, mark cells blocked by Walls collision shapes expanded by the glass half-length for a given player span, then BFS from Bob/Joe start to ExitZone for both players carrying the glass at min/target/max spans. Report PASS/FAIL per span with the blocked corridor if FAIL, in tests/SOLVABILITY.md. Also review the current UI text on the mission HUD/menu screens for clutter and list the top text fixes for Echo. Do not fix game code, do not git commit."
+
+**Rectified interpretation**
+
+- Sentinel (QA, `tests/**`) builds a headless solvability check for the
+  museum: grid over the room, walls expanded by the glass half-length per
+  player span, BFS from Bob/Joe start to the ExitZone at min/target/max
+  spans, PASS/FAIL per span with the blocked corridor when FAIL, reported
+  in `tests/SOLVABILITY.md`.
+- Same report: a clutter review of the mission HUD and menu text with the
+  top text fixes for Echo (UI owner).
+- Constraints: diagnostics only - no game code fixes, no game file edits,
+  no git commit.
+
+**Actions taken:** added `tests/solvability_check.{gd,tscn}` - it reads the
+real museum geometry at run time and runs two checks per span: the
+prescribed conservative corridor model and an exact rigid-pair pose BFS
+(both player circles + the 16 px glass rectangle vs exact wall SAT, goal
+matching the Area2D overlap rule). Result at spans 290/360/430 px: all
+FAIL (also at 6 px / 10° resolution). The exit chamber's only opening
+(120 px at x 756-876) is staggered shut by `PillarB` + `SharpEdgeHazardB`,
+so the glass cannot be carried in - a blocker for mission completion
+(owner: Pixel + Nova). Also wrote the UI text review (HUD duplicates the
+glass readout, permanent `SAFE BAND`, raw `IN_PROGRESS` enum, inconsistent
+time formats, overlong instructions line, unpaired result titles) in
+`tests/SOLVABILITY.md`. Import + headless check run clean (no SCRIPT
+ERROR/WARNING); round-2 mission smoke still 12/12. No game files touched;
 no commit.
