@@ -9,6 +9,9 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Changed
 
+- README now links the project briefing and handoff and lists HR in the
+  agent roster.
+
 - Co-op camera is now dynamic and collaboration-first: merges to the
   shared camera when players are close (≤430 px), auto-splits past
   510 px with the split axis (side-by-side vs stacked) following the

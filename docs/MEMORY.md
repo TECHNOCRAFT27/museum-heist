@@ -51,6 +51,26 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · ChatGPT project takeover
+
+> "So basically, I have created this project. I have already set up every single thing. You have to just check it. There, I was working using OpenCode and now I'm hand overing all my project to you. Please check every single thing that you studied and continue my work. There is every single thing that you need is present in the app. If you need some help, ask me"
+
+**Rectified interpretation:** accept the Museum Heist project handoff from
+OpenCode; read the project memory, handoff, ownership rules, and current
+working state; verify the existing build; continue the active project work
+inside its documented ownership rules; ask only when a game-design decision
+cannot be resolved from the supplied project sources.
+
+**Actions taken:** read the full handoff and sprint docs; confirmed GitHub
+working tree baseline and active uncommitted review/dashboard edits; verified
+Godot import and headless runs for museum, playground, and test. Found and
+fixed two README discovery issues from `tests/QA_REPORT.md`. The remaining
+glass-tilt rule is awaiting clarification because the canonical design board
+does not specify tilt thresholds or failure behavior. The existing review
+probe ran and reported six failures plus SubViewport stretch warnings; these
+are handed to camera/gameplay owners for triage rather than silently changed
+outside their ownership.
+
 ### 2026-12-16 · latest
 
 > "perhaps you should update dashboard also and remember to update

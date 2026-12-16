@@ -31,6 +31,9 @@ Defined as input actions in `project.godot`:
 3. Run the main scene (`scenes/ui/main_menu.tscn`), e.g. with **F5** (run project) or **F6** (run current scene) after opening a level.
 
 Machine-readable project metadata lives in [`project.config.json`](project.config.json).
+For a concise project history and current handoff, see
+[`docs/CHATGPT_BRIEFING.md`](docs/CHATGPT_BRIEFING.md) and
+[`docs/CHATGPT_HANDOFF.md`](docs/CHATGPT_HANDOFF.md).
 
 ## Folder structure
 
@@ -77,6 +80,7 @@ Agent definitions live in [`agents/`](agents/README.md). Each agent also runs li
 | `prism` | Artist/Props |
 | `echo` | UI/UX |
 | `sentinel` | QA |
+| `hr` | People operations |
 
 ## Dashboard
 
