@@ -10,7 +10,7 @@
     "repository": "https://github.com/TECHNOCRAFT27/museum-heist"
   },
   "layout": {
-    "scenes": "scenes/{levels,ui,actors,props}",
+    "scenes": "scenes/{levels,ui,actors,props,camera}",
     "scripts": "scripts/{gameplay,ui}",
     "assets": "assets/{sprites,audio,shaders,models,reference}",
     "tools": "tools/dashboard",
@@ -76,5 +76,16 @@
     "panesFile": "tools/herdr/panes.json",
     "dashboardEndpoint": "GET /api/herdr (live herdr agent list, polled every 5s)",
     "coordinatorPane": "main OpenCode pane, workspace w1 (separate from game-agents)"
+  },
+  "camera": {
+    "system": "Split-screen co-op (default ON in museum + playground levels)",
+    "rigScene": "scenes/camera/split_screen_rig.tscn",
+    "scripts": [
+      "scripts/camera/split_screen_rig.gd",
+      "scripts/camera/split_player_camera.gd"
+    ],
+    "sharedCamera": "scripts/gameplay/shared_camera.gd",
+    "toggleAction": "toggle_camera_mode (Tab) switches split <-> shared",
+    "notes": "Two SubViewports share the root World2D (world_2d assigned at runtime); players/glass/physics exist once. Per-player follow camera with velocity look-ahead, room-bounds clamp, separation zoom-out floored at fitting the room height in the half-viewport. Best in a landscape (16:9) window."
   }
 }

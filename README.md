@@ -9,7 +9,7 @@ A 2-player co-op carry puzzle in Godot: Bob and Joe jointly carry the glass fram
 - 2-player local co-op on one keyboard: Bob (WASD) and Joe (Arrow keys)
 - Shared carry of a glass frame, with tilt limits and glass collision detection (`glass_frame`, `glass_collision_detector`)
 - Mission flow: main menu, mission HUD, result overlay, and a settings store
-- Shared camera for co-op play (`shared_camera`)
+- Split-screen co-op camera (`split_screen_rig`): Bob and Joe each get their own half-screen follow camera on one shared world — press **Tab** to toggle back to the shared camera that keeps both players in frame (`shared_camera`)
 - Three levels: Museum, Playground, and Test (`scenes/levels/`)
 - Godot MCP toolkit addon (`addons/godot_mcp_toolkit`) and a local project dashboard (`tools/dashboard/`)
 - Web export preset (`Web` → `build/web/index.html`)

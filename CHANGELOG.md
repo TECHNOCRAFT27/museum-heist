@@ -7,6 +7,16 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ## [Unreleased]
 
+### Added
+
+- Split-screen co-op camera (`scenes/camera/split_screen_rig.tscn`,
+  `scripts/camera/`): Bob and Joe each get a half-screen follow camera
+  (two SubViewports sharing one World2D — players, glass and physics
+  exist once). Enabled by default in the Museum and Playground levels;
+  **Tab** (`toggle_camera_mode`) switches to/from the shared camera.
+  Per-player cameras add velocity look-ahead, room-bounds clamping and
+  separation zoom-out limited so the view never overscans the room height.
+
 ## [0.1.0] - 2026-12-16
 
 First versioned release, published to GitHub:

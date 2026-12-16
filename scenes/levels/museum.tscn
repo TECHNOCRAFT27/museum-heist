@@ -9,6 +9,7 @@
 [ext_resource type="Script" uid="uid://bwdh6bxufv8ll" path="res://scripts/gameplay/glass_collision_detector.gd" id="7_kimrw"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_overlay.tscn" id="8_8rhip"]
 [ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="9_camera"]
+[ext_resource type="PackedScene" path="res://scenes/camera/split_screen_rig.tscn" id="10_split"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_iur27"]
 size = Vector2(1152, 40)
@@ -45,6 +46,9 @@ size = Vector2(520, 120)
 [node name="SharedCamera" type="Camera2D" parent="."]
 position = Vector2(576, 324)
 script = ExtResource("9_camera")
+
+[node name="SplitScreenRig" parent="." instance=ExtResource("10_split")]
+shared_camera_path = NodePath("SharedCamera")
 
 [node name="Background" type="Polygon2D" parent="." unique_id=490372945]
 z_index = -10
@@ -94,11 +98,11 @@ vertical_alignment = 1
 [node name="Instructions" type="Label" parent="." unique_id=525000536]
 offset_left = 24.0
 offset_top = 12.0
-offset_right = 784.0
+offset_right = 980.0
 offset_bottom = 40.0
 theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
 theme_override_font_sizes/font_size = 15
-text = "Bob: WASD     Joe: Arrow keys     Both enter EXIT with glass intact"
+text = "Bob: WASD     Joe: Arrow keys     Tab: split/shared camera     Both enter EXIT with glass intact"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -213,11 +217,13 @@ shape = SubResource("RectangleShape2D_3e820")
 script = ExtResource("5_boa25")
 
 [node name="MissionHUD" parent="." unique_id=1436966826 instance=ExtResource("6_k8kqh")]
+layer = 2
 
 [node name="GlassCollisionDetector" type="Node2D" parent="." unique_id=1599216673]
 script = ExtResource("7_kimrw")
 
 [node name="ResultOverlay" parent="." unique_id=1145727257 instance=ExtResource("8_8rhip")]
+layer = 3
 
 [connection signal="mission_completed" from="MissionController" to="ResultOverlay" method="show_completion"]
 [connection signal="mission_failed" from="MissionController" to="ResultOverlay" method="show_failure"]

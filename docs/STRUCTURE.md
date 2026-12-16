@@ -35,6 +35,7 @@ Main scene after the move: `res://scenes/ui/main_menu.tscn` (was `res://ui/main_
 | Kind of file | Location |
 | --- | --- |
 | Level scenes | `scenes/levels/` |
+| Camera rigs / split-screen | `scenes/camera/`, `scripts/camera/` |
 | Menu/HUD/overlay scenes | `scenes/ui/` |
 | Character/actor scenes | `scenes/actors/` |
 | Prop scenes (e.g. the glass frame) | `scenes/props/` |

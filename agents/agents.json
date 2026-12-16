@@ -39,7 +39,7 @@
     "role": "Gameplay Programmer",
     "color": "#3B82F6",
     "avatarInitials": "NV",
-    "desk": "Gameplay desk — scripts/gameplay, scenes/actors",
+    "desk": "Gameplay desk \u2014 scripts/gameplay, scenes/actors",
     "responsibilities": [
       "Bob and Joe player controllers, movement, and local co-op input",
       "Carry mechanic: pick up, jointly carry, and drop the glass frame",
@@ -48,7 +48,9 @@
     ],
     "ownsPaths": [
       "scripts/gameplay/**",
-      "scenes/actors/**"
+      "scenes/actors/**",
+      "scripts/camera/**",
+      "scenes/camera/**"
     ],
     "skills": [
       "GDScript",
@@ -69,7 +71,7 @@
     "role": "Level / Scene Designer",
     "color": "#10B981",
     "avatarInitials": "PX",
-    "desk": "Level desk — scenes/levels",
+    "desk": "Level desk \u2014 scenes/levels",
     "responsibilities": [
       "Museum level layout, rooms, routes, and player/frame spawn points",
       "Placement of target zone and level markers for gameplay and art",
@@ -97,7 +99,7 @@
     "role": "Artist / Props & 2D Scene Artist",
     "color": "#EC4899",
     "avatarInitials": "PR",
-    "desk": "Art desk — scenes/props, assets/sprites, assets/shaders, assets/models",
+    "desk": "Art desk \u2014 scenes/props, assets/sprites, assets/shaders, assets/models",
     "responsibilities": [
       "Glass frame prop scene and museum props (plinth, pedestals, barriers)",
       "Sprites, shaders, and models for props and 2D scene dressing",
@@ -128,7 +130,7 @@
     "role": "UI/UX Designer",
     "color": "#8B5CF6",
     "avatarInitials": "EC",
-    "desk": "UI desk — scenes/ui, scripts/ui",
+    "desk": "UI desk \u2014 scenes/ui, scripts/ui",
     "responsibilities": [
       "Main menu scene that starts the museum level",
       "Mission HUD: objective text, carry prompts, and co-op player prompts",
@@ -157,7 +159,7 @@
     "role": "QA / Tester",
     "color": "#EF4444",
     "avatarInitials": "SN",
-    "desk": "QA desk — tests, build checks (read-heavy)",
+    "desk": "QA desk \u2014 tests, build checks (read-heavy)",
     "responsibilities": [
       "Test plans and automated/manual checks under tests/",
       "Verify menu -> museum level flow and Bob & Joe carry-to-target win condition",
