@@ -9,8 +9,8 @@ const LAYER_PLAYERS := 2    # physics layer 2 (bit 1)
 
 ## Body sprites are pre-coloured (assets/sprites/README.md: leave modulate white).
 const BODY_TEXTURES := {
-	"bob": preload("res://assets/sprites/bob.svg"),
-	"joe": preload("res://assets/sprites/joe.svg"),
+	"bob": preload("res://assets/sprites/bob_painted.png"),
+	"joe": preload("res://assets/sprites/joe_painted.png"),
 }
 
 @export var action_prefix: String = "bob"
@@ -34,6 +34,9 @@ func _ready() -> void:
 	var sprite := get_node_or_null("Body") as Sprite2D
 	if sprite and BODY_TEXTURES.has(action_prefix):
 		sprite.texture = BODY_TEXTURES[action_prefix]
+		sprite.centered = true
+		sprite.offset = Vector2.ZERO
+		sprite.scale = Vector2(0.58, 0.58)
 	var body := get_node_or_null("Body") as Polygon2D
 	if body:
 		body.color = body_color

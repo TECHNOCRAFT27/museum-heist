@@ -9,6 +9,11 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Changed
 
+- Started a storybook 2.5D visual pass: Bob and Joe now use painted PNG
+  sprites, and a collision-backed museum pedestal prop is ready for levels.
+- Dashboard seed roster now covers all 11 agents and migrates missing agents
+  into older saved state without resetting existing tasks.
+
 - Added a modular museum prop sprite set: exhibit pedestal, velvet rope,
   gallery plaque, and security sensor.
 

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/pedestal_painted.png" id="1_pedestal"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_footprint"]
+size = Vector2(42, 24)
+
+[node name="MuseumPedestal" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Art" type="Sprite2D" parent="."]
+texture = ExtResource("1_pedestal")
+scale = Vector2(0.8, 0.8)
+
+[node name="Footprint" type="CollisionShape2D" parent="."]
+position = Vector2(0, 22)
+shape = SubResource("RectangleShape2D_footprint")

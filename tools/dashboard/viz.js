@@ -15,9 +15,9 @@ const Viz = (() => {
     mql.addEventListener('change', (e) => { reduceMotion = e.matches; });
   }
 
-  const AGENT_ORDER = ['atlas', 'nova', 'pixel', 'prism', 'echo', 'sentinel', 'hr'];
+  const AGENT_ORDER = ['atlas', 'nova', 'pixel', 'prism', 'echo', 'sentinel', 'hr', 'patch', 'scout', 'lace', 'mona'];
   const TOOLS = ['Herdr', 'Dashboard', 'Loop', 'GitHub'];
-  const NAMES = { atlas: 'Atlas', nova: 'Nova', pixel: 'Pixel', prism: 'Prism', echo: 'Echo', sentinel: 'Sentinel', hr: 'HR' };
+  const NAMES = { atlas: 'Atlas', nova: 'Nova', pixel: 'Pixel', prism: 'Prism', echo: 'Echo', sentinel: 'Sentinel', hr: 'HR', patch: 'Patch', scout: 'Scout', lace: 'Lace', mona: 'Mona' };
   const PULSE_MAX = 160; // samples kept, sampled every ~250 ms -> ~40 s window
 
   const nameOf = (id) => NAMES[id] || id.charAt(0).toUpperCase() + id.slice(1);

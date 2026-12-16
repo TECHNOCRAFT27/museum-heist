@@ -76,6 +76,16 @@ const SEED_AGENTS = [
       { id: 'hr-3', title: 'Agent onboarding pack', status: 'done' },
     ],
   },
+  ...[
+    ['patch', 'Patch', 'Bug Fixer', '#14b8a6'],
+    ['scout', 'Scout', 'Code Reviewer', '#0ea5e9'],
+    ['lace', 'Lace', 'Dashboard UI Engineer', '#06b6d4'],
+    ['mona', 'Mona', 'Dashboard Visual Designer', '#a78bfa'],
+  ].map(([id, name, role, color], i) => ({
+    id, name, role, color, status: 'idle', currentTask: '', progress: 0,
+    deskLabel: `Desk ${i + 8}`,
+    tasks: [{ id: `${id}-1`, title: 'Awaiting coordinator dispatch', status: 'backlog' }],
+  })),
 ];
 
 let state = null;
@@ -232,7 +242,7 @@ async function loadState() {
       const res = await fetch('/api/state');
       if (res.ok) {
         const loaded = normalizeState(await res.json());
-        if (loaded) return loaded;
+        if (loaded) return mergeSeedRoster(loaded);
       }
     } catch (e) { /* fall through to localStorage / seed */ }
   }
@@ -240,10 +250,24 @@ async function loadState() {
     const raw = localStorage.getItem(LS_KEY);
     if (raw) {
       const loaded = normalizeState(JSON.parse(raw));
-      if (loaded) return loaded;
+      if (loaded) return mergeSeedRoster(loaded);
     }
   } catch (e) { /* corrupted LS — use seed */ }
   return defaultState();
+}
+
+function mergeSeedRoster(loaded) {
+  const ids = new Set(loaded.agents.map((agent) => agent.id));
+  const missing = SEED_AGENTS.filter((agent) => !ids.has(agent.id));
+  if (missing.length) {
+    loaded.agents.push(...JSON.parse(JSON.stringify(missing)));
+    loaded.log.unshift({ id: uid('log'), time: new Date().toISOString(), agentId: null,
+      agentName: 'Office', color: '#c9a25a',
+      message: `roster synced — added ${missing.map((agent) => agent.name).join(', ')}`,
+      sentiment: 'focused' });
+  }
+  loaded.rosterSynced = missing.length > 0;
+  return loaded;
 }
 
 /* ---------- task operations ---------- */
@@ -1073,6 +1097,10 @@ async function pollErrorsAndProgress() {
 
 async function init() {
   state = await loadState();
+  if (state.rosterSynced) {
+    delete state.rosterSynced;
+    saveState();
+  }
   $('assign-agent').innerHTML = state.agents
     .map((a) => `<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.role)}</option>`).join('');
   bindEvents();

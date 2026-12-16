@@ -51,6 +51,21 @@ Root `AGENTS.md` instructs every agent to read this file first. Do not
 
 ## Raw prompt log (verbatim, newest first)
 
+### 2026-12-16 · Art, gameplay, 2.5D, and dashboard polish
+
+> "Currently I don't like any assets. Can you generate a new asset? Png Think about new art style and can you fix my game also as well as my dashboard code? Currently the UI look very bad. And game also look very bad. Try to polish it very goodly and fix the bugs. And if you fail that a mechanism can be improved, improve the mechanism. There are many chances that you can fix it, the camera angle. You can add new features if you want. And perhaps you can decide where to go more. And you have to log every single thing in files, right? And secondly, focus on the games. And if you have the power and possibility, can you convert entire game in 2.5D style game? I will really like that. And try to generate new assets because currently the assets looks very bad. Generate players, generate walls, generate level assets that can fit the level. And do some analysis and make the game playable"
+
+**Rectified interpretation:** establish a cohesive new visual direction; create
+PNG character and level art; improve game feel and fix verified bugs; polish
+the dashboard; explore a practical 2.5D treatment; prioritize the playable
+game loop; record decisions and progress in project files.
+
+**Actions taken:** generated and imported painted PNG character and prop art;
+integrated Bob/Joe sprites and added a collision-backed pedestal prop; began
+dashboard roster migration from 7 to 11 agents; re-ran the review probe and
+confirmed camera startup fixes while identifying one remaining museum exit
+route collision issue. See `docs/ART_DIRECTION.md` for the staged 2.5D scope.
+
 ### 2026-12-16 · Museum asset creation
 
 > "I want you to create assets for my games. Currently it is don't have any assets. So study the game and create asset and create asset in the folders as we have mentioned. You can take references from my references from documentation, a doc folder where I have an SVG game idea where I have created some assets. You can take reference on it, reference of it. And if you feel, feel free to create your own"
