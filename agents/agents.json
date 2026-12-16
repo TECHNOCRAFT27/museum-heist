@@ -269,5 +269,59 @@
       "Review the latest camera/UI/gameplay diffs for regressions",
       "Report review findings with file:line evidence to Atlas"
     ]
+  },
+  {
+    "id": "lace",
+    "name": "Lace",
+    "role": "Agent (freelancer, promoted to roster) — specialty TBC by coordinator",
+    "color": "#06B6D4",
+    "avatarInitials": "LA",
+    "desk": "Pane w2:pB — dispatched work via Atlas",
+    "responsibilities": [
+      "Execute tasks dispatched by Atlas/coordinator within the paths named in the dispatch",
+      "Verify completed work with the checks named in the dispatch and report evidence",
+      "Hand anything outside dispatched paths back to Atlas; never edit other owners' files unprompted",
+      "No XP until a dispatched task is completed and verified (HR scores from evidence)"
+    ],
+    "ownsPaths": [
+      "(assigned per dispatch by Atlas)"
+    ],
+    "skills": [
+      "dispatched-task execution",
+      "Godot headless verification",
+      "evidence reporting"
+    ],
+    "defaultTasks": [
+      "First dispatched task via Atlas (specialty/charter TBC by coordinator)",
+      "Confirm assigned paths and acceptance criteria with Atlas before editing",
+      "Report verified outcome with evidence to Atlas"
+    ]
+  },
+  {
+    "id": "mona",
+    "name": "Mona",
+    "role": "Agent (freelancer, promoted to roster) — specialty TBC by coordinator",
+    "color": "#94A3B8",
+    "avatarInitials": "MO",
+    "desk": "Pane w2:pC — dispatched work via Atlas",
+    "responsibilities": [
+      "Execute tasks dispatched by Atlas/coordinator within the paths named in the dispatch",
+      "Verify completed work with the checks named in the dispatch and report evidence",
+      "Hand anything outside dispatched paths back to Atlas; never edit other owners' files unprompted",
+      "No XP until a dispatched task is completed and verified (HR scores from evidence)"
+    ],
+    "ownsPaths": [
+      "(assigned per dispatch by Atlas)"
+    ],
+    "skills": [
+      "dispatched-task execution",
+      "Godot headless verification",
+      "evidence reporting"
+    ],
+    "defaultTasks": [
+      "First dispatched task via Atlas (specialty/charter TBC by coordinator)",
+      "Confirm assigned paths and acceptance criteria with Atlas before editing",
+      "Report verified outcome with evidence to Atlas"
+    ]
   }
 ]

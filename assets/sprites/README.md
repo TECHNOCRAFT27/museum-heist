@@ -15,9 +15,20 @@ when integrating; do not tint.
 
 | File | Texture size | Colours (source) |
 | --- | --- | --- |
-| `bob.svg` | 48×64 | Body/head `#dd4a4d` (board map Bob, `path123`; near build `body_color` `#c4334d`), accent band `#9e5042` (players layer `rect29`), black outline |
-| `joe.svg` | 48×64 | Body/head `#8f33f2` (build Joe `body_color`, `museum.tscn`), accent band `#ddc638` (board Joe yellow, players layer `rect28` / HUD `path119` `#ddd34a` family), black outline |
-| `glass_frame.svg` | 220×32 | Pale glass fill `#f5feff` @ 55% (players layer `rect25`), teal frame/grips `#308586` (level layer `rect142`), white top highlight; board slab was 211×17.16 (`rect2`), drawn 200×16 to match the existing `glass_frame.tscn` panel |
+| `bob.svg` | 48×64 | Head `#dd4a4d` (board map Bob, `path123`; near build `body_color` `#c4334d`), stem `#b53d3f` (≈18% darker shade, polish), accent band `#8c3226` (darkened from players-layer `rect29` `#9e5042` for contrast), white head gloss, black outline |
+| `joe.svg` | 48×64 | Head `#8f33f2` (build Joe `body_color`, `museum.tscn`), stem `#752ac6` (≈18% darker shade, polish), accent band `#ddc638` (board Joe yellow, players layer `rect28` / HUD `path119` `#ddd34a` family), white head gloss, black outline |
+| `glass_frame.svg` | 220×32 | Pale glass fill `#f5feff` @ 50% (players layer `rect25`), dark-teal outline `#0f4c4f` (polish-darkened from level `rect142` teal `#308586`, still used for grips/bottom shade), white top highlight; board slab was 211×17.16 (`rect2`), drawn 200×16 to match the existing `glass_frame.tscn` panel |
+
+Polish pass (readability at 40 px): every outline is now a uniform
+2 px black stroke on integer-aligned geometry, so edges land on whole
+pixels at native import size instead of greying out. The body stem is
+shaded darker than the head so head/stem stay separable when the pair
+is small on screen, and each head carries a small white gloss ellipse
+(board figures are flat — gloss is a game-scale addition). Bob's dark
+band vs Joe's bright yellow band also separates the pair in
+luminance, not just hue. Canvas sizes, silhouettes and pivots are
+**unchanged** by this pass, so actor integration done against the
+values below stays valid.
 
 Note on Joe: on the board mock Joe is yellow; the build recolours him
 purple (`docs/GAME_DESIGN.md` l.59). Per dispatch, Joe's sprite is
@@ -56,7 +67,22 @@ readings survive.
   diamonds in the sprite then sit under the existing `Grip` markers
   at the hold points. Semi-transparent fill must render over the
   players — keep the sprite above the player `Sprite2D`s or accept
-  the board's flat overlap; verify in `museum.tscn`.
+  the board's flat overlap; verify in `museum.tscn`. Optionally
+  attach `res://assets/shaders/glass_shine.gdshader` as the sprite's
+  material for a subtle travelling shine (see below).
+
+## Glass shine shader (`assets/shaders/glass_shine.gdshader`)
+
+`canvas_item` shader for the glass frame sprite only: a soft diagonal
+band sweeps slowly across the texture (`sweep_speed` 0.06 UV/s) and
+lightens pixels toward white by up to `shine_strength` (0.25),
+scaled by texture alpha so the transparent fill keeps blending over
+the players; alpha itself is unchanged. Tunables: `shine_strength`
+(0–1, lower it if the sweep distracts during carries),
+`sweep_speed`, `band_half_width`. Create a `ShaderMaterial`, set its
+shader to `glass_shine.gdshader`, and assign it to the glass
+`Sprite2D`'s `material` — no code changes needed. Do not apply it to
+`bob.svg`/`joe.svg`.
 
 Collision boxes from the board's `players` layer (dashed rects for
 Bob/Joe/glass) are gameplay data, not pixels — they intentionally do

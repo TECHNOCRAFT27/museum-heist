@@ -31,6 +31,9 @@ const PANEL_BG := Color(0.05, 0.06, 0.09, 0.92)
 const PANEL_BG_OPAQUE := Color(0.05, 0.06, 0.09, 0.97)
 const PANEL_BORDER := GOLD_BORDER
 const PANEL_BORDER_MUTED := Color(0.68, 0.55, 0.22, 0.55)
+const STATUS_BAD_BORDER := Color(0.95, 0.44, 0.38, 0.90)
+const DIM_FAILURE := Color(0.06, 0.015, 0.015, 0.72)
+const DIM_SUCCESS := Color(0.03, 0.03, 0.015, 0.68)
 
 const SECONDARY_BG := Color(0.10, 0.11, 0.15, 0.88)
 const SECONDARY_BG_HOVER := Color(0.17, 0.18, 0.23, 0.96)
@@ -51,7 +54,7 @@ const PANEL_RADIUS := 10
 const BUTTON_RADIUS := 8
 
 enum ButtonKind { PRIMARY, SECONDARY }
-enum ButtonState { NORMAL, HOVER, PRESSED, FOCUS, DISABLED }
+enum ButtonState { NORMAL, HOVER, PRESSED, FOCUS, DISABLED, HOVER_PRESSED }
 
 
 # --- Panels ------------------------------------------------------------------
@@ -79,6 +82,38 @@ static func apply_panel(panel: PanelContainer, bg: Color = PANEL_BG_OPAQUE) -> v
 	panel.add_theme_stylebox_override("panel", make_panel_style(bg))
 
 
+## Recolour an existing panel's border (e.g. result outcome) while keeping
+## its background, radius and content margins from the scene.
+static func apply_panel_border(panel: PanelContainer, border_color: Color) -> void:
+	if panel == null:
+		return
+	var current := panel.get_theme_stylebox("panel")
+	var style: StyleBoxFlat
+	if current is StyleBoxFlat:
+		style = current.duplicate() as StyleBoxFlat
+	else:
+		style = make_panel_style(PANEL_BG_OPAQUE, border_color)
+	style.border_color = border_color
+	if style.border_width_left <= 0:
+		style.set_border_width_all(1)
+	panel.add_theme_stylebox_override("panel", style)
+
+
+## Keyboard/gamepad focus ring: transparent centre, bright gold outline drawn
+## outside the control rect so it reads on gold-filled primary buttons too.
+static func focus_ring_style(radius: int = BUTTON_RADIUS) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.draw_center = false
+	style.border_color = GOLD_BRIGHT
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(radius + 4)
+	style.expand_margin_left = 4.0
+	style.expand_margin_right = 4.0
+	style.expand_margin_top = 4.0
+	style.expand_margin_bottom = 4.0
+	return style
+
+
 # --- Buttons -----------------------------------------------------------------
 
 static func button_style(kind: int, state: int) -> StyleBoxFlat:
@@ -90,10 +125,7 @@ static func button_style(kind: int, state: int) -> StyleBoxFlat:
 	style.content_margin_bottom = 8.0
 
 	if state == ButtonState.FOCUS:
-		style.draw_center = false
-		style.border_color = GOLD_BRIGHT if kind == ButtonKind.PRIMARY else GOLD_BORDER
-		style.set_border_width_all(2)
-		return style
+		return focus_ring_style()
 
 	if kind == ButtonKind.PRIMARY:
 		match state:
@@ -101,6 +133,8 @@ static func button_style(kind: int, state: int) -> StyleBoxFlat:
 				style.bg_color = GOLD_BRIGHT
 			ButtonState.PRESSED:
 				style.bg_color = GOLD_DARK
+			ButtonState.HOVER_PRESSED:
+				style.bg_color = Color(0.80, 0.64, 0.27)
 			ButtonState.DISABLED:
 				style.bg_color = Color(0.45, 0.39, 0.24, 0.70)
 			_:
@@ -115,6 +149,9 @@ static func button_style(kind: int, state: int) -> StyleBoxFlat:
 			ButtonState.PRESSED:
 				style.bg_color = SECONDARY_BG_PRESSED
 				style.border_color = GOLD_BORDER
+			ButtonState.HOVER_PRESSED:
+				style.bg_color = SECONDARY_BG_PRESSED
+				style.border_color = GOLD_BRIGHT
 			ButtonState.DISABLED:
 				style.bg_color = Color(0.08, 0.09, 0.12, 0.60)
 				style.border_color = Color(0.40, 0.38, 0.34, 0.60)
@@ -131,6 +168,7 @@ static func apply_button(button: Button, kind: int) -> void:
 	button.add_theme_stylebox_override("normal", button_style(kind, ButtonState.NORMAL))
 	button.add_theme_stylebox_override("hover", button_style(kind, ButtonState.HOVER))
 	button.add_theme_stylebox_override("pressed", button_style(kind, ButtonState.PRESSED))
+	button.add_theme_stylebox_override("hover_pressed", button_style(kind, ButtonState.HOVER_PRESSED))
 	button.add_theme_stylebox_override("focus", button_style(kind, ButtonState.FOCUS))
 	button.add_theme_stylebox_override("disabled", button_style(kind, ButtonState.DISABLED))
 	if kind == ButtonKind.PRIMARY:
@@ -155,6 +193,83 @@ static func apply_primary_button(button: Button) -> void:
 
 static func apply_secondary_button(button: Button) -> void:
 	apply_button(button, ButtonKind.SECONDARY)
+
+
+# --- Checkboxes --------------------------------------------------------------
+
+static func checkbox_style(state: int) -> StyleBoxFlat:
+	if state == ButtonState.FOCUS:
+		return focus_ring_style()
+	var style := StyleBoxFlat.new()
+	style.set_corner_radius_all(BUTTON_RADIUS)
+	style.content_margin_left = 4.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	match state:
+		ButtonState.HOVER:
+			style.bg_color = SECONDARY_BG_HOVER
+		ButtonState.PRESSED: ## Toggled on.
+			style.bg_color = Color(GOLD_BORDER, 0.16)
+		ButtonState.HOVER_PRESSED:
+			style.bg_color = Color(GOLD_BORDER, 0.28)
+		ButtonState.DISABLED:
+			style.bg_color = Color(0, 0, 0, 0)
+		_:
+			style.bg_color = Color(0, 0, 0, 0)
+	return style
+
+
+static func apply_checkbox(check_box: CheckBox) -> void:
+	if check_box == null:
+		return
+	check_box.add_theme_stylebox_override("normal", checkbox_style(ButtonState.NORMAL))
+	check_box.add_theme_stylebox_override("hover", checkbox_style(ButtonState.HOVER))
+	check_box.add_theme_stylebox_override("pressed", checkbox_style(ButtonState.PRESSED))
+	check_box.add_theme_stylebox_override("hover_pressed", checkbox_style(ButtonState.HOVER_PRESSED))
+	check_box.add_theme_stylebox_override("focus", checkbox_style(ButtonState.FOCUS))
+	check_box.add_theme_stylebox_override("disabled", checkbox_style(ButtonState.DISABLED))
+	check_box.add_theme_color_override("font_color", TEXT_PRIMARY)
+	check_box.add_theme_color_override("font_hover_color", TEXT_PRIMARY)
+	check_box.add_theme_color_override("font_pressed_color", ACCENT_GOLD)
+	check_box.add_theme_color_override("font_hover_pressed_color", GOLD_BRIGHT)
+	check_box.add_theme_color_override("font_focus_color", TEXT_PRIMARY)
+	check_box.add_theme_color_override("font_disabled_color", TEXT_SECONDARY)
+	check_box.add_theme_constant_override("h_separation", 8)
+	check_box.add_theme_icon_override("checked", _make_checkbox_icon(true, false))
+	check_box.add_theme_icon_override("unchecked", _make_checkbox_icon(false, false))
+	check_box.add_theme_icon_override("checked_disabled", _make_checkbox_icon(true, true))
+	check_box.add_theme_icon_override("unchecked_disabled", _make_checkbox_icon(false, true))
+
+
+static func _make_checkbox_icon(checked: bool, disabled: bool) -> ImageTexture:
+	var size := 22
+	var img := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var border := Color(0.55, 0.52, 0.45, 0.55) if disabled else (
+			ACCENT_GOLD if checked else Color(0.78, 0.74, 0.65))
+	var inner_fill := Color(0.30, 0.27, 0.20, 0.85) if disabled else (
+			ACCENT_GOLD if checked else Color(0.05, 0.06, 0.09, 0.90))
+	for y in size:
+		for x in size:
+			if _inside_rounded_rect(x, y, 2, 19, 5.0):
+				img.set_pixel(x, y, inner_fill if _inside_rounded_rect(x, y, 5, 16, 3.0) else border)
+	if checked:
+		var tick := Color(0.35, 0.30, 0.18, 0.85) if disabled else TEXT_ON_GOLD
+		for point in [Vector2(6, 11), Vector2(8, 13), Vector2(10, 15), Vector2(12, 12),
+				Vector2(14, 9), Vector2(16, 7)]:
+			for dy in 2:
+				for dx in 2:
+					img.set_pixel(int(point.x) + dx, int(point.y) + dy, tick)
+	return ImageTexture.create_from_image(img)
+
+
+static func _inside_rounded_rect(x: int, y: int, lo: int, hi: int, radius: float) -> bool:
+	if x < lo or x > hi or y < lo or y > hi:
+		return false
+	var cx := clampf(float(x), lo + radius, hi - radius)
+	var cy := clampf(float(y), lo + radius, hi - radius)
+	return (float(x) - cx) * (float(x) - cx) + (float(y) - cy) * (float(y) - cy) <= radius * radius
 
 
 # --- Labels ------------------------------------------------------------------

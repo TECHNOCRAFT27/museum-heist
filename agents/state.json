@@ -1,60 +1,72 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T10:29:09Z",
+  "updatedAt": "2026-12-16T10:31:45Z",
   "agents": {
     "atlas": {
-      "status": "done",
-      "currentTask": "Reconciliation: reconcile shared state and write docs/STATUS.md sprint note",
-      "progress": 100,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "status": "working",
+      "currentTask": "Supervisor: review all handoffs, reconcile agents/state.json and docs/STATUS.md, gate done vs acceptance criteria",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "nova": {
       "status": "working",
-      "currentTask": "Camera hardening for the dynamic co-op camera",
-      "progress": 25,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "Glass tilt mechanic + proximity warnings (p8) with HUD warning signals; verify dynamic camera still holds in museum route",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "pixel": {
       "status": "working",
-      "currentTask": "Museum layout in scenes/levels (museum level route, spawns, target zone)",
-      "progress": 25,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "Museum layout pass: entrance-gallery-target route, Bob/Joe/frame spawns, target zone sized for carried frame, collision/sightline check",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "prism": {
       "status": "working",
-      "currentTask": "Sprites from design board (docs/gameidea.svg / docs/GAME_DESIGN.md)",
-      "progress": 10,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "Design-board sprites: finalize Bob/Joe/glass-frame sprites and transparent glass shader, import cleanly",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "echo": {
       "status": "working",
-      "currentTask": "UI label overhaul for scenes/ui and scripts/ui",
-      "progress": 25,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "Game UI label overhaul finish: HUD/menu/pause/complete labels on UiTheme tokens, readable at play distance",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "sentinel": {
       "status": "working",
-      "currentTask": "QA report: verify menu -> museum level and carry-to-target flow",
-      "progress": 10,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "QA report: headless smoke (menu to museum), co-op carry-to-target playtest, defects filed with repro steps",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "hr": {
       "status": "working",
-      "currentTask": "Performance review + hiring authority",
-      "progress": 10,
-      "updatedAt": "2026-12-16T09:50:51Z"
+      "currentTask": "Performance review of this round's handoffs + lace/mona onboarding pack (roster/calendar/performance proposals to Atlas)",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "patch": {
       "status": "working",
-      "currentTask": "Fix Godot errors and integrate the new sprites (progress p7)",
+      "currentTask": "Fix Godot errors and integrate new sprites (p7): smallest diffs on Atlas-named files only, headless import/run evidence",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:29:09Z"
+      "updatedAt": "2026-12-16T10:31:45Z"
     },
     "scout": {
       "status": "working",
-      "currentTask": "Code review: Godot-error fixes + sprite integration (progress p7)",
+      "currentTask": "Code review of patch p7 diffs and sprite integration: file:line findings to Atlas and owner, no direct fixes",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:29:09Z"
+      "updatedAt": "2026-12-16T10:31:45Z"
+    },
+    "lace": {
+      "status": "working",
+      "currentTask": "Dashboard UI polish: index.html widget semantics/a11y and styles.css theme, responsive layout, contrast and focus states",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
+    },
+    "mona": {
+      "status": "working",
+      "currentTask": "Dashboard behaviour/widgets: app.js seed roster sync to 11 agents, viz.js AGENT_ORDER + pulse/brain/XP/timeline widgets for 11",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:31:45Z"
     }
   },
   "activity": [
@@ -77,6 +89,11 @@
       "agent": "hr",
       "message": "Onboarded patch (Bug Fixer, pane w2:p9) and scout (Code Reviewer, pane w2:pA): promoted from freelancer pool to roster at XP 0 / strikes 0; progress p7 (Godot error fixes + sprite integration)",
       "updatedAt": "2026-12-16T10:29:09Z"
+    },
+    {
+      "agent": "atlas",
+      "message": "Supervisor dispatch: assigned concrete next tasks to all 11 agents in docs/ASSIGNMENTS.md and mirrored them in agents/state.json",
+      "updatedAt": "2026-12-16T10:31:45Z"
     }
   ]
 }

@@ -600,6 +600,85 @@ function tickCountdown() {
 
 const LAYOUT_KEY = 'vo.layout.v1';
 const COLLAPSED_KEY = 'vo.layout.v1.collapsed';
+const SIZES_KEY = 'vo.layout.v1.sizes';
+
+function loadSizes() {
+  try { return JSON.parse(localStorage.getItem(SIZES_KEY)) || {}; }
+  catch (e) { return {}; }
+}
+
+function saveSizes(sizes) {
+  localStorage.setItem(SIZES_KEY, JSON.stringify(sizes));
+}
+
+/* Corner resize handle: pointer drag (rAF-throttled for smoothness),
+   arrow keys when focused, double-click to reset. Sizes persist. */
+function initResize(widget, sizes) {
+  const saved = sizes[widget.dataset.widget];
+  if (saved) { widget.style.width = `${saved.w}px`; widget.style.height = `${saved.h}px`; }
+
+  const handle = document.createElement('button');
+  handle.type = 'button';
+  handle.className = 'resize-handle';
+  handle.textContent = '⤡';
+  handle.title = 'Resize (drag; focus + arrows; double-click resets)';
+  handle.setAttribute('aria-label', `Resize ${widget.dataset.widget} widget`);
+  widget.appendChild(handle);
+
+  const MIN_W = 280; const MIN_H = 160;
+  const clampW = (w) => Math.max(MIN_W, Math.min(window.innerWidth - 24, w));
+  const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
+
+  let startW = 0; let startH = 0; let startX = 0; let startY = 0;
+  let frame = 0; let pending = null;
+
+  const flush = () => {
+    frame = 0;
+    if (!pending) return;
+    widget.style.width = `${pending.w}px`;
+    widget.style.height = `${pending.h}px`;
+  };
+
+  const commit = () => {
+    sizes[widget.dataset.widget] = { w: widget.offsetWidth, h: widget.offsetHeight };
+    saveSizes(sizes);
+  };
+
+  handle.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handle.setPointerCapture(e.pointerId);
+    widget.classList.add('resizing');
+    startW = widget.offsetWidth; startH = widget.offsetHeight;
+    startX = e.clientX; startY = e.clientY;
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!widget.classList.contains('resizing')) return;
+    pending = { w: clampW(startW + e.clientX - startX), h: clampH(startH + e.clientY - startY) };
+    if (!frame) frame = requestAnimationFrame(flush);
+  });
+  const finish = () => {
+    if (!widget.classList.contains('resizing')) return;
+    if (frame) { cancelAnimationFrame(frame); flush(); }
+    widget.classList.remove('resizing');
+    commit();
+  };
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+  handle.addEventListener('dblclick', () => {
+    widget.style.width = ''; widget.style.height = '';
+    delete sizes[widget.dataset.widget];
+    saveSizes(sizes);
+  });
+  handle.addEventListener('keydown', (e) => {
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 60 : 20;
+    widget.style.width = `${clampW(widget.offsetWidth + dir[0] * step)}px`;
+    widget.style.height = `${clampH(widget.offsetHeight + dir[1] * step)}px`;
+    commit();
+  });
+}
 
 function saveLayout() {
   const grid = $('widget-grid');
@@ -631,7 +710,9 @@ function initLayout() {
     }
   } catch (e) { /* corrupted layout: keep the default */ }
 
+  const sizes = loadSizes();
   for (const widget of grid.querySelectorAll('.widget')) {
+    initResize(widget, sizes);
     const grip = widget.querySelector('.grip');
     if (grip) {
       grip.setAttribute('draggable', 'true');
@@ -674,6 +755,7 @@ function initLayout() {
   $('reset-layout-btn')?.addEventListener('click', () => {
     localStorage.removeItem(LAYOUT_KEY);
     localStorage.removeItem(COLLAPSED_KEY);
+    localStorage.removeItem(SIZES_KEY);
     location.reload();
   });
 }

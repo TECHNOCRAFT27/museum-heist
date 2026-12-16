@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T10:29:09Z",
+  "updated_at": "2026-12-16T10:31:47Z",
   "note": "HR-owned scoring state. Written by tools/loop/loop.py from verified outcomes; the dashboard HR panel reads it via GET /api/performance. Never edit XP without appending an events[] entry.",
   "scoring": {
     "task_completed": 10,
@@ -21,10 +21,10 @@
   },
   "agents": {
     "atlas": {
-      "xp": 145,
+      "xp": 155,
       "strikes": 0,
-      "streak": 3,
-      "tasks_done": 4,
+      "streak": 4,
+      "tasks_done": 5,
       "tasks_failed": 0,
       "badges": [
         "Reliable"
@@ -97,6 +97,24 @@
       "status": "active"
     },
     "scout": {
+      "xp": 0,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "lace": {
+      "xp": 0,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "mona": {
       "xp": 0,
       "strikes": 0,
       "streak": 0,
@@ -295,6 +313,33 @@
       "agent": "scout",
       "delta": 0,
       "reason": "onboarded: promoted from freelancer pool to roster (user authorised scaling); Code Reviewer, pane w2:pA; starts XP 0 / strikes 0",
+      "kind": "onboarded",
+      "xp_after": 0,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T10:31:47Z",
+      "agent": "atlas",
+      "delta": 10,
+      "reason": "verified shipped: sprint-round documentation + memory system (AGENTS.md, docs/MEMORY.md, docs/STATUS.md) in agent-round commit 29afb2a; loop-001..005 owner rewards already recorded above, not double-counted",
+      "kind": "task_completed",
+      "xp_after": 155,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T10:31:47Z",
+      "agent": "lace",
+      "delta": 0,
+      "reason": "onboarded: promoted from freelancer pool to roster (user authorised scaling); pane w2:pB; specialty TBC by coordinator; starts XP 0 / strikes 0",
+      "kind": "onboarded",
+      "xp_after": 0,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T10:31:47Z",
+      "agent": "mona",
+      "delta": 0,
+      "reason": "onboarded: promoted from freelancer pool to roster (user authorised scaling); pane w2:pC; specialty TBC by coordinator; starts XP 0 / strikes 0",
       "kind": "onboarded",
       "xp_after": 0,
       "strikes_after": 0

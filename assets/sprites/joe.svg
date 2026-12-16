@@ -3,10 +3,15 @@
      Source figures: HUD/map-layout Joe circle-head + body-stem silhouette
      (yellow #ddd34a path119 / #d6b600 path142 on the board); main fill is the
      build's Joe purple body_color #8f33f2 (museum.tscn), yellow accent band
-     uses the board Joe yellow #ddc638 from the players layer (rect28). -->
+     uses the board Joe yellow #ddc638 from the players layer (rect28).
+     Polish pass: uniform 2px outlines on integer-aligned geometry (crisp at
+     native size), stem shaded ~18% darker (#752ac6) so it separates from the
+     head at 40px, small white head gloss. Canvas, geometry and pivot
+     unchanged; band stays bright yellow for contrast against purple. -->
 <svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64" version="1.1">
   <title>Joe</title>
-  <rect x="19" y="36" width="10" height="26" rx="5" fill="#8f33f2" stroke="#000000" stroke-width="2"/>
-  <rect x="16" y="50" width="16" height="6" rx="3" fill="#ddc638" stroke="#000000" stroke-width="1.5"/>
+  <rect x="19" y="36" width="10" height="26" rx="5" fill="#752ac6" stroke="#000000" stroke-width="2"/>
+  <rect x="16" y="50" width="16" height="6" rx="3" fill="#ddc638" stroke="#000000" stroke-width="2"/>
   <circle cx="24" cy="22" r="20" fill="#8f33f2" stroke="#000000" stroke-width="2"/>
+  <ellipse cx="17" cy="13" rx="5" ry="3" fill="#ffffff" fill-opacity="0.5" transform="rotate(-30 17 13)"/>
 </svg>

@@ -47,6 +47,18 @@ size = Vector2(300, 24)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sharpB"]
 size = Vector2(280, 24)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chamberWest"]
+size = Vector2(24, 150)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chamberSouthW"]
+size = Vector2(196, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_chamberSouthE"]
+size = Vector2(236, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_standD"]
+size = Vector2(70, 70)
+
 [node name="Museum" type="Node2D" unique_id=804775336]
 
 [node name="SharedCamera" type="Camera2D" parent="."]
@@ -66,6 +78,12 @@ z_index = -5
 position = Vector2(470, 550)
 color = Color(0.2, 0.85, 0.4, 0.16)
 polygon = PackedVector2Array(-330, -55, 330, -55, 330, 55, -330, 55)
+
+[node name="ChamberFloor" type="Polygon2D" parent="." unique_id=1612100005]
+z_index = -5
+position = Vector2(848, 103)
+color = Color(0.18, 0.2, 0.28, 1)
+polygon = PackedVector2Array(-264, -63, 264, -63, 264, 63, -264, 63)
 
 [node name="ExitFloor" type="Polygon2D" parent="." unique_id=296133526]
 z_index = -5
@@ -165,6 +183,22 @@ shape = SubResource("RectangleShape2D_sharpA")
 position = Vector2(700, 340)
 shape = SubResource("RectangleShape2D_sharpB")
 
+[node name="ShapeChamberWest" type="CollisionShape2D" parent="Walls" unique_id=1612100006]
+position = Vector2(572, 115)
+shape = SubResource("RectangleShape2D_chamberWest")
+
+[node name="ShapeChamberSouthWest" type="CollisionShape2D" parent="Walls" unique_id=1612100007]
+position = Vector2(658, 178)
+shape = SubResource("RectangleShape2D_chamberSouthW")
+
+[node name="ShapeChamberSouthEast" type="CollisionShape2D" parent="Walls" unique_id=1612100008]
+position = Vector2(994, 178)
+shape = SubResource("RectangleShape2D_chamberSouthE")
+
+[node name="ShapeStandD" type="CollisionShape2D" parent="Walls" unique_id=1612100009]
+position = Vector2(1040, 120)
+shape = SubResource("RectangleShape2D_standD")
+
 [node name="WallVisuals" type="Node2D" parent="." unique_id=308519024]
 
 [node name="Top" type="Polygon2D" parent="WallVisuals" unique_id=283271437]
@@ -221,6 +255,26 @@ polygon = PackedVector2Array(-150, -12, 150, -12, 150, 12, -150, 12)
 position = Vector2(700, 340)
 color = Color(0.9, 0.35, 0.15, 1)
 polygon = PackedVector2Array(-140, -12, 140, -12, 140, 12, -140, 12)
+
+[node name="ChamberWest" type="Polygon2D" parent="WallVisuals" unique_id=1612100010]
+position = Vector2(572, 115)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-12, -75, 12, -75, 12, 75, -12, 75)
+
+[node name="ChamberSouthWest" type="Polygon2D" parent="WallVisuals" unique_id=1612100011]
+position = Vector2(658, 178)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-98, -12, 98, -12, 98, 12, -98, 12)
+
+[node name="ChamberSouthEast" type="Polygon2D" parent="WallVisuals" unique_id=1612100012]
+position = Vector2(994, 178)
+color = Color(0.28, 0.3, 0.36, 1)
+polygon = PackedVector2Array(-118, -12, 118, -12, 118, 12, -118, 12)
+
+[node name="StandD" type="Polygon2D" parent="WallVisuals" unique_id=1612100013]
+position = Vector2(1040, 120)
+color = Color(0.34, 0.28, 0.4, 1)
+polygon = PackedVector2Array(-35, -35, 35, -35, 35, 35, -35, 35)
 
 [node name="Bob" parent="." unique_id=1419870230 instance=ExtResource("1_btebk")]
 position = Vector2(300, 540)

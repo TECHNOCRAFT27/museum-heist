@@ -288,3 +288,13 @@ code { background: #0b1220; border: 1px solid var(--line); border-radius: 5px; p
 .progress-list li.done { color:#86efac; }
 .progress-list li.now { color:#fbbf24; font-weight:600; }
 @media (prefers-reduced-motion: reduce) { .typing span, .avatar { animation: none !important; } }
+
+/* Free-form resizable widget layout (overrides the grid above) */
+.widget-grid { display:flex; flex-wrap:wrap; gap:16px; padding:0 16px 24px; align-items:flex-start; }
+.widget { flex:0 0 auto; width:min(420px, 100%); min-width:280px; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.widget > .widget-body { overflow:auto; flex:1 1 auto; }
+.widget.resizing { outline:2px solid #38bdf8; user-select:none; }
+.widget.resizing iframe, .widget.resizing canvas { pointer-events:none; }
+.resize-handle { position:absolute; right:2px; bottom:0; width:20px; height:18px; padding:0; border:none; background:transparent;
+  color:#64748b; cursor:nwse-resize; opacity:.6; font-size:13px; line-height:1; touch-action:none; }
+.resize-handle:hover, .resize-handle:focus-visible { opacity:1; color:#38bdf8; }

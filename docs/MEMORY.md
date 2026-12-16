@@ -207,6 +207,16 @@ dashboard; a supervisor (Atlas) assigns work to every agent; learn from
 skill references (skill.md / GitHub skills); hold a big-studio quality bar
 (Rockstar/Minecraft-level polish) and push past limits.
 
+### 2026-12-16 · resizable dashboard widgets
+
+> "Hey, can you just...I have a feature of resizing Windows sections in
+> dashboard so I can resize Dragon Pro Move Windows anywhere I want
+> freely. Smooth."
+
+**Rectified interpretation:** every dashboard widget must be freely
+resizable (drag the corner to any width/height), smoothly (rAF-throttled),
+with the size remembered; drag-to-move and resize must work together.
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.
@@ -246,3 +256,14 @@ skill references (skill.md / GitHub skills); hold a big-studio quality bar
   standing directives where they conflict: do not edit
   `tools/dashboard/state.json` (dashboard/loop owner syncs it) and do
   not git commit/push (coordinator commits).
+
+### 2026-12-16 · Supervisor assignment round (Atlas)
+
+> "Supervisor assignment (Atlas - you are the supervisor; user asked for real-studio workflow). Read docs/MEMORY.md, then the current dashboard files (tools/dashboard/) and docs/STATUS.md. 1) Write docs/ASSIGNMENTS.md: a table assigning every agent (atlas,nova,pixel,prism,echo,sentinel,hr,patch,scout,lace,mona) a concrete next task with owner paths, no overlaps. 2) Update agents/state.json currentTask for all of them. 3) Keep it short and actionable. Don't touch game code or tools/dashboard. No git commit."
+
+**Rectified interpretation:** Atlas acts as supervisor in a real-studio
+workflow: read MEMORY/dashboard/STATUS, then dispatch one concrete,
+owned next task to each of the 11 agents (including dashboard UI crew
+lace/mona and promoted patch/scout) with non-overlapping owner paths,
+record the same tasks in `agents/state.json`, keep it short/actionable,
+edit no game code or `tools/dashboard/**`, and do not git commit.

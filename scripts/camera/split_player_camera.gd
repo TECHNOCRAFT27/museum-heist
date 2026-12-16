@@ -90,8 +90,11 @@ func _desired_position() -> Vector2:
 		var midpoint := (_target.global_position + _partner.global_position) * 0.5
 		result = result.lerp(midpoint, partner_bias)
 	# Look ahead in the direction of travel so the player doesn't sit on
-	# the leading edge of their half. CharacterBody2D exposes `velocity`.
-	var velocity := _target.get("velocity") as Vector2
+	# the leading edge of their half. Only CharacterBody2D targets expose
+	# `velocity` — a plain Node2D target must not error here.
+	var velocity := Vector2.ZERO
+	if _target is CharacterBody2D:
+		velocity = (_target as CharacterBody2D).velocity
 	if velocity != Vector2.ZERO:
 		var ahead := velocity * lookahead_time * 0.5
 		if ahead.length() > 70.0:
