@@ -67,6 +67,15 @@ const SEED_AGENTS = [
       { id: 'sentinel-3', title: 'Solo carry smoke test', status: 'done' },
     ],
   },
+  {
+    id: 'hr', name: 'HR', role: 'HR / People & Performance', color: '#fb7185',
+    status: 'working', currentTask: 'Stand up rewards, calendar & Friday Awards', progress: 35, deskLabel: 'Desk 7',
+    tasks: [
+      { id: 'hr-1', title: 'Stand up rewards, calendar & Friday Awards', status: 'doing' },
+      { id: 'hr-2', title: 'First performance snapshot & leaderboard', status: 'backlog' },
+      { id: 'hr-3', title: 'Agent onboarding pack', status: 'done' },
+    ],
+  },
 ];
 
 let state = null;
@@ -490,6 +499,77 @@ async function pollHerdr() {
   } catch (e) { /* file:// or no server: simulation-only mode */ }
 }
 
+/* ---------- HR panel (performance + calendar) ---------- */
+
+let perfSig = '';
+async function pollHR() {
+  const [perf, cal] = await Promise.all([
+    fetch('/api/performance', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('/api/calendar', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]);
+  if (!perf || !perf.agents) {
+    const board = $('hr-leaderboard');
+    if (board) board.innerHTML = '<p class="empty">HR data unavailable — start the dashboard via server.py inside the project.</p>';
+    return;
+  }
+  const sig = JSON.stringify([perf.updated_at, Object.values(perf.agents).map((a) => [a.xp, a.strikes, a.status]), cal?.agents ? 1 : 0]);
+  if (sig === perfSig) return;
+  perfSig = sig;
+  renderHR(perf, cal);
+}
+
+function renderHR(perf, cal) {
+  const rules = perf.rules || {};
+  const perLevel = rules.xp_per_level || 100;
+  const entries = Object.entries(perf.agents).sort((a, b) => b[1].xp - a[1].xp);
+  $('hr-leaderboard').innerHTML = entries.map(([id, a], i) => {
+    const level = Math.floor(a.xp / perLevel) + 1;
+    const pct = Math.max(0, Math.min(100, a.xp % perLevel));
+    const probation = (a.strikes || 0) >= (rules.probation_strikes || 3);
+    const badges = (a.badges || []).map((b) => `<span class="hr-badge">${esc(b)}</span>`).join('')
+      + ((a.strikes || 0) > 0 ? `<span class="hr-badge warn">${a.strikes} strike${a.strikes > 1 ? 's' : ''}</span>` : '');
+    return `<div class="hr-row${probation ? ' probation' : ''}" style="--agent-color:${esc(byId(id)?.color || '#38bdf8')}">
+      <div><strong>#${i + 1} ${esc(byId(id)?.name || id)}</strong>${badges}</div>
+      <div class="chip">Lv ${level}</div>
+      <div class="hr-xp" title="${a.xp} XP"><div style="width:${pct}%"></div></div>
+      <div class="last-updated">${a.xp} XP · ${a.tasks_done || 0} done${probation ? ' · probation' : ''}</div>
+    </div>`;
+  }).join('');
+
+  const now = new Date();
+  const weekday = ((now.getDay() + 6) % 7) + 1; // Mon=1 .. Sun=7
+  const hm = now.toTimeString().slice(0, 5);
+  const calEl = $('hr-calendar');
+  if (!cal || !cal.agents) {
+    calEl.textContent = 'Calendar unavailable.';
+  } else {
+    const chips = [];
+    for (const [id, s] of Object.entries(cal.agents)) {
+      const name = byId(id)?.name || id;
+      const works = (s.workdays || []).includes(weekday);
+      if (!works) { chips.push(`<span class="cal-chip">${esc(name)} · off</span>`); continue; }
+      const shift = weekday === 6 && s.saturday_shift ? s.saturday_shift : s.shift;
+      const [start, end] = shift;
+      const onShift = hm >= start && hm < end;
+      const onBreak = onShift && hm >= (cal.week_template?.lunch?.[0] || '13:00') && hm < (cal.week_template?.lunch?.[1] || '14:00');
+      chips.push(`<span class="cal-chip ${onBreak ? 'break' : onShift ? 'on' : ''}">${esc(name)} · ${start}–${end}${onBreak ? ' · lunch' : onShift ? ' · on shift' : ''}</span>`);
+    }
+    const nextCer = (cal.ceremonies || []).find((c) => c.weekday >= weekday) || (cal.ceremonies || [])[0];
+    if (nextCer) chips.push(`<span class="cal-chip">Next: ${esc(nextCer.name)} · ${esc(nextCer.when)}</span>`);
+    calEl.innerHTML = chips.join('');
+  }
+
+  const events = (perf.events || []).slice(-30).reverse();
+  $('hr-feed').innerHTML = events.length ? events.map((e) => {
+    const positive = e.delta >= 0;
+    return `<li style="--agent-color:${esc(byId(e.agent)?.color || '#38bdf8')}">
+      <time>${e.time ? esc(fmtTime(e.time)) : 'seed'}</time>
+      <span class="agent-chip">${esc(byId(e.agent)?.name || e.agent)}</span>
+      <span>${esc(e.reason)}</span>
+      <span class="chip sentiment">${positive ? '+' : ''}${e.delta} XP</span></li>`;
+  }).join('') : '<li class="empty">No reward or penalty events yet</li>';
+}
+
 /* ---------- 3-second live-refresh countdown ---------- */
 
 let refreshCountdown = HERDR_POLL_MS / 1000;
@@ -516,6 +596,8 @@ async function init() {
   pollHerdr();
   setInterval(tick, TICK_MS);
   setInterval(tickCountdown, 1000); // polls Herdr every HERDR_POLL_MS (3s), counting down on screen
+  pollHR();
+  setInterval(pollHR, HERDR_POLL_MS); // HR panel refreshes on the same 3s cycle
 }
 
 init();

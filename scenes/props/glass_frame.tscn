@@ -2,6 +2,22 @@
 
 [ext_resource type="Script" uid="uid://dbfaleh5l0siw" path="res://scripts/gameplay/glass_frame.gd" id="1_d2ch4"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_readout"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.05, 0.06, 0.09, 0.88)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.68, 0.55, 0.22, 0.95)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="GlassFrame" type="Node2D" unique_id=1012096806]
 process_physics_priority = 1
 script = ExtResource("1_d2ch4")
@@ -36,11 +52,18 @@ polygon = PackedVector2Array(0, -9, 9, 0, 0, 9, -9, 0)
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=839816900]
 layer = 10
 
-[node name="Readout" type="Label" parent="CanvasLayer" unique_id=1201923566]
-offset_left = 360.0
-offset_top = 44.0
-offset_right = 1132.0
-offset_bottom = 76.0
+[node name="ReadoutPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1201923567]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 8.0
+offset_right = 280.0
+offset_bottom = 50.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_readout")
+
+[node name="Readout" type="Label" parent="CanvasLayer/ReadoutPanel" unique_id=1201923566]
+layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.9, 0.4, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "GLASS  0.00 m   SAFE   0.00 m vs 4.0 m target"
+horizontal_alignment = 1

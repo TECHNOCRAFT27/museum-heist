@@ -5,6 +5,8 @@ Serves this folder statically, plus a tiny JSON state API:
 
     GET  /api/state   -> contents of state.json
     POST /api/state   -> replace state.json with the posted JSON object
+    GET  /api/performance -> agents/performance.json (HR scoring state)
+    GET  /api/calendar    -> agents/calendar.json (team shifts/calendar)
     GET  /api/herdr   -> live Herdr agents (named agents only), via the
                          `herdr agent list` CLI; {"available": false, ...}
                          when Herdr is unreachable (dashboard still works)
@@ -49,6 +51,31 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _is_state_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/state"
 
+    def _agents_file(self, name):
+        return ROOT.parent.parent / "agents" / name
+
+    def _serve_agents_json(self, name):
+        try:
+            body = self._agents_file(name).read_bytes()
+            json.loads(body.decode("utf-8"))  # validate before serving
+        except FileNotFoundError:
+            self._send_json({"available": False, "error": f"{name} not found"}, 404)
+            return
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            self._send_json({"available": False, "error": str(exc)}, 500)
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _is_perf_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/performance"
+
+    def _is_calendar_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/calendar"
+
     def _is_herdr_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/herdr"
 
@@ -84,6 +111,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     # --- API -------------------------------------------------------------
     def do_GET(self):
+        if self._is_perf_path():
+            self._serve_agents_json("performance.json")
+            return
+        if self._is_calendar_path():
+            self._serve_agents_json("calendar.json")
+            return
         if self._is_herdr_path():
             self._send_json(self._herdr_agents())
             return

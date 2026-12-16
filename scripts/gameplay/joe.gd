@@ -5,4 +5,5 @@ extends CoopPlayer
 func _ready() -> void:
 	action_prefix = "joe"
 	player_name = "Joe"
+	name_color = Color(0.78, 0.66, 1.0)
 	super._ready()

@@ -56,6 +56,10 @@
     {
       "id": "sentinel",
       "role": "QA"
+    },
+    {
+      "id": "hr",
+      "role": "HR / People & Performance"
     }
   ],
   "dashboard": {
@@ -89,5 +93,17 @@
     "splitFraming": "each half fits BOTH players + padding (150x120px), partner-biased midpoint, room-bounds clamped",
     "toggleAction": "toggle_camera_mode (Tab) toggles auto mode on/off (off = always shared)",
     "notes": "Two SubViewports share the root World2D (world_2d assigned at runtime); players/glass/physics exist once. Clear colour matches room background so zoom overscan blends. Best in a landscape (16:9) window."
+  },
+  "hrSystem": {
+    "charter": "agents/hr.md",
+    "calendar": "agents/calendar.json",
+    "performance": "agents/performance.json",
+    "loopRunner": "tools/loop/loop.py",
+    "backlog": "tools/loop/backlog.json",
+    "rules": "task+verify pass +15 XP, streak bonus +5; failure -10 and a strike; timeout -5 and a strike; probation at 3 strikes (rewards halved), replacement at 5 strikes (new agent in same pane, old to alumni)",
+    "ceremonies": [
+      "Friday Awards (Fri 17:30)",
+      "Monday Planning (Mon 09:30)"
+    ]
   }
 }

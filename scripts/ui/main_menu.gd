@@ -18,6 +18,10 @@ signal quit_requested
 
 
 func _ready() -> void:
+	UiTheme.apply_primary_button(_play_button)
+	UiTheme.apply_secondary_button(_settings_button)
+	UiTheme.apply_secondary_button(_quit_button)
+	UiTheme.apply_secondary_button(_back_button)
 	_play_button.pressed.connect(_on_play_pressed)
 	_settings_button.pressed.connect(_on_settings_pressed)
 	_quit_button.pressed.connect(_on_quit_pressed)

@@ -170,19 +170,27 @@ func _evaluate(force_split_check: bool) -> void:
 func _axis_for(delta_vec: Vector2) -> Mode:
 	var adx := absf(delta_vec.x)
 	var ady := absf(delta_vec.y)
+	# No separation (players at the exact same position) or an exact tie:
+	# keep the current axis so the layout cannot flicker frame to frame.
+	# From SHARED the deterministic default is side-by-side (vertical).
+	if delta_vec == Vector2.ZERO or is_equal_approx(adx, ady):
+		return _mode if _mode != Mode.SHARED else Mode.SPLIT_VERTICAL
 	# Flip axis only when the other axis dominates by `axis_dominance`.
+	# Clamp to >= 1.0 so hysteresis holds even if set below the export range.
+	var dominance := maxf(axis_dominance, 1.0)
 	match _mode:
 		Mode.SPLIT_VERTICAL:
-			return Mode.SPLIT_HORIZONTAL if ady > adx * axis_dominance else Mode.SPLIT_VERTICAL
+			return Mode.SPLIT_HORIZONTAL if ady > adx * dominance else Mode.SPLIT_VERTICAL
 		Mode.SPLIT_HORIZONTAL:
-			return Mode.SPLIT_VERTICAL if adx > ady * axis_dominance else Mode.SPLIT_HORIZONTAL
+			return Mode.SPLIT_VERTICAL if adx > ady * dominance else Mode.SPLIT_HORIZONTAL
 		_:
 			return Mode.SPLIT_VERTICAL if adx >= ady else Mode.SPLIT_HORIZONTAL
 
 
 func _enter_shared() -> void:
 	_mode = Mode.SHARED
-	_stage.visible = false
+	if _stage != null:
+		_stage.visible = false
 	if _shared_camera != null:
 		_shared_camera.enabled = true
 		_shared_camera.make_current()
@@ -190,7 +198,8 @@ func _enter_shared() -> void:
 		# No shared camera assigned: merging is impossible, so stay split
 		# (levels should assign shared_camera_path — Museum/Playground do).
 		_mode = Mode.SPLIT_VERTICAL
-		_stage.visible = true
+		if _stage != null:
+			_stage.visible = true
 		_relayout()
 
 
@@ -198,34 +207,53 @@ func _enter_split(axis: Mode) -> void:
 	_mode = axis
 	if _shared_camera != null:
 		_shared_camera.enabled = false
-	_stage.visible = true
-	_bob_camera.make_current()
-	_joe_camera.make_current()
+	if _stage != null:
+		_stage.visible = true
+	if _bob_camera != null:
+		_bob_camera.make_current()
+	if _joe_camera != null:
+		_joe_camera.make_current()
 	_relayout()
 
 
 # --- layout ---------------------------------------------------------------
 
 func _relayout() -> void:
-	if _stage == null or _stage.size.x <= 0.0:
+	# Stage can be 0-sized during startup (before anchors settle): both
+	# axes must be checked, and the deferred/resized relayout will run
+	# once a real size arrives.
+	if _stage == null or _stage.size.x <= 0.0 or _stage.size.y <= 0.0:
 		return
-	var half := _stage.size * 0.5
-	var thickness := 4.0
+	if _bob_container == null or _joe_container == null \
+			or _bob_viewport == null or _joe_viewport == null or _divider == null:
+		return
+	var stage_size := _stage.size
+	var half := stage_size * 0.5
 	match _mode:
 		Mode.SPLIT_VERTICAL:
+			# Clamp divider + halves so tiny windows never produce
+			# negative positions/sizes.
+			var thickness := minf(4.0, stage_size.x)
+			var first_w := maxf(half.x - thickness * 0.5, 0.0)
+			var second_x := minf(half.x + thickness * 0.5, stage_size.x)
+			var second_w := maxf(stage_size.x - second_x, 0.0)
 			_set_half(_bob_container, _bob_viewport,
-				Rect2(Vector2.ZERO, Vector2(half.x - thickness * 0.5, _stage.size.y)))
+				Rect2(Vector2.ZERO, Vector2(first_w, stage_size.y)))
 			_set_half(_joe_container, _joe_viewport,
-				Rect2(Vector2(half.x + thickness * 0.5, 0), Vector2(half.x - thickness * 0.5, _stage.size.y)))
-			_divider.position = Vector2(half.x - thickness * 0.5, 0)
-			_divider.size = Vector2(thickness, _stage.size.y)
+				Rect2(Vector2(second_x, 0), Vector2(second_w, stage_size.y)))
+			_divider.position = Vector2(first_w, 0)
+			_divider.size = Vector2(thickness, stage_size.y)
 		Mode.SPLIT_HORIZONTAL:
+			var thickness := minf(4.0, stage_size.y)
+			var first_h := maxf(half.y - thickness * 0.5, 0.0)
+			var second_y := minf(half.y + thickness * 0.5, stage_size.y)
+			var second_h := maxf(stage_size.y - second_y, 0.0)
 			_set_half(_bob_container, _bob_viewport,
-				Rect2(Vector2.ZERO, Vector2(_stage.size.x, half.y - thickness * 0.5)))
+				Rect2(Vector2.ZERO, Vector2(stage_size.x, first_h)))
 			_set_half(_joe_container, _joe_viewport,
-				Rect2(Vector2(0, half.y + thickness * 0.5), Vector2(_stage.size.x, half.y - thickness * 0.5)))
-			_divider.position = Vector2(0, half.y - thickness * 0.5)
-			_divider.size = Vector2(_stage.size.x, thickness)
+				Rect2(Vector2(0, second_y), Vector2(stage_size.x, second_h)))
+			_divider.position = Vector2(0, first_h)
+			_divider.size = Vector2(stage_size.x, thickness)
 		_:
 			pass
 
@@ -234,9 +262,12 @@ func _set_half(container: SubViewportContainer, vp: SubViewport, rect: Rect2) ->
 	# Size the viewport first: a SubViewportContainer's minimum size comes
 	# from its viewport, so the viewport must already be the target size
 	# or the container refuses to shrink (crucial for stacked halves).
-	vp.size = Vector2i(maxi(int(rect.size.x), 2), maxi(int(rect.size.y), 2))
+	# Clamp to non-negative so tiny windows cannot hand the container a
+	# negative size; the viewport itself keeps its >= 2 px floor.
+	var safe_size := Vector2(maxf(rect.size.x, 0.0), maxf(rect.size.y, 0.0))
+	vp.size = Vector2i(maxi(int(safe_size.x), 2), maxi(int(safe_size.y), 2))
 	container.position = rect.position
-	container.size = rect.size
+	container.size = safe_size
 
 
 func _ensure_toggle_action() -> void:

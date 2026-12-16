@@ -181,5 +181,36 @@
       "Write co-op carry test: Bob and Joe carry the glass frame to the target and trigger completion",
       "Check the exported build in build/ and file defects with reproduction steps"
     ]
+  },
+  {
+    "id": "hr",
+    "name": "HR",
+    "role": "HR / People & Performance",
+    "color": "#FB7185",
+    "avatarInitials": "HR",
+    "desk": "People desk (calendar, rewards, hiring)",
+    "responsibilities": [
+      "Own the team calendar (agents/calendar.json): shifts, breaks, ceremonies, leave",
+      "Own performance scoring (agents/performance.json): XP, levels, streaks, strikes, badges",
+      "Run reward/punishment rules from verified loop outcomes; probation at 3 strikes, replacement at 5",
+      "Hold Friday Awards reviews and publish weekly performance summaries",
+      "Coordinate only: do not implement game features; score others, never your own tasks"
+    ],
+    "ownsPaths": [
+      "agents/calendar.json",
+      "agents/performance.json",
+      "agents/hr.md"
+    ],
+    "skills": [
+      "performance-review",
+      "scheduling",
+      "incentive-design",
+      "conflict-resolution"
+    ],
+    "defaultTasks": [
+      "Confirm calendar shifts and scoring rules with Atlas",
+      "Produce the first performance snapshot (leaderboard + risks)",
+      "Draft the Friday Awards review format"
+    ]
   }
 ]

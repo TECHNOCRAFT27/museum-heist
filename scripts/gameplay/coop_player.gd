@@ -11,6 +11,8 @@ const LAYER_PLAYERS := 2    # physics layer 2 (bit 1)
 @export var player_name: String = "Player"
 @export var speed: float = 200.0
 @export var body_color: Color = Color.WHITE
+## Colour of the floating name label (lightened body colour, set in bob.gd/joe.gd).
+@export var name_color: Color = Color.WHITE
 
 
 func _ready() -> void:
@@ -28,6 +30,11 @@ func _ready() -> void:
 	var name_label := get_node_or_null("NameLabel") as Label
 	if name_label:
 		name_label.text = player_name
+		# World-space labels sit over gameplay: bright text + strong dark
+		# outline keeps the name readable over pillars, glass and floors.
+		name_label.add_theme_color_override("font_color", name_color)
+		name_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.85))
+		name_label.add_theme_constant_override("outline_size", 8)
 
 
 func _physics_process(_delta: float) -> void:

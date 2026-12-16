@@ -1,0 +1,36 @@
+{
+  "timezone": "Asia/Kolkata",
+  "note": "Single source of truth for agent shifts. The loop runner (tools/loop/loop.py) only dispatches to agents who are on shift; the dashboard HR panel shows today's status. workdays uses ISO weekday numbers (Mon=1 .. Sun=7).",
+  "week_template": {
+    "core_hours": ["09:00", "19:00"],
+    "lunch": ["13:00", "14:00"],
+    "saturday_skeleton": ["09:00", "13:00"],
+    "sunday": "off"
+  },
+  "agents": {
+    "atlas":    { "workdays": [1, 2, 3, 4, 5], "shift": ["09:00", "19:00"], "focus": "coordination, reviews, dispatch" },
+    "nova":     { "workdays": [1, 2, 3, 4, 5], "shift": ["10:00", "19:00"], "focus": "gameplay + camera code" },
+    "pixel":    { "workdays": [1, 2, 3, 4, 5], "shift": ["10:00", "18:00"], "focus": "level/scene design" },
+    "prism":    { "workdays": [1, 2, 3, 4, 5], "shift": ["11:00", "19:00"], "focus": "art, props, sprites" },
+    "echo":     { "workdays": [1, 2, 3, 4, 5], "shift": ["10:00", "18:00"], "focus": "UI/label design" },
+    "sentinel": { "workdays": [1, 2, 3, 4, 5, 6], "shift": ["09:00", "17:00"], "focus": "QA, verification, playtests" },
+    "hr":       { "workdays": [1, 2, 3, 4, 5, 6], "shift": ["09:00", "19:00"], "focus": "performance, rewards, hiring/replacement", "saturday_shift": ["09:00", "13:00"] }
+  },
+  "ceremonies": [
+    {
+      "name": "Friday Awards",
+      "when": "Fri 17:30",
+      "weekday": 5,
+      "time": "17:30",
+      "action": "HR reviews the week: confirm bonuses/badges, decide probation or replacement, publish a short markdown summary."
+    },
+    {
+      "name": "Monday Planning",
+      "when": "Mon 09:30",
+      "weekday": 1,
+      "time": "09:30",
+      "action": "Atlas + HR review backlog and calendar, assign the week's loop tasks."
+    }
+  ],
+  "leave": {}
+}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16T09:52:34+00:00",
+  "note": "HR-owned scoring state. Written by tools/loop/loop.py from verified outcomes; the dashboard HR panel reads it via GET /api/performance. Never edit XP without appending an events[] entry.",
+  "scoring": {
+    "task_completed": 10,
+    "verify_pass": 5,
+    "qa_approved": 8,
+    "streak_bonus": 5,
+    "task_failed": -10,
+    "verify_error": -8,
+    "timeout": -5,
+    "missed_shift": -3
+  },
+  "rules": {
+    "xp_per_level": 100,
+    "probation_strikes": 3,
+    "replacement_strikes": 5,
+    "probation_reward_multiplier": 0.5,
+    "successes_to_redeem_strike": 2
+  },
+  "agents": {
+    "atlas": {
+      "xp": 120,
+      "strikes": 0,
+      "streak": 1,
+      "tasks_done": 2,
+      "tasks_failed": 0,
+      "badges": [
+        "Reliable"
+      ],
+      "status": "active"
+    },
+    "nova": {
+      "xp": 95,
+      "strikes": 0,
+      "streak": 1,
+      "tasks_done": 1,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "pixel": {
+      "xp": 60,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 1,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "prism": {
+      "xp": 45,
+      "strikes": 1,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 1,
+      "badges": [],
+      "status": "active"
+    },
+    "echo": {
+      "xp": 30,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "sentinel": {
+      "xp": 75,
+      "strikes": 0,
+      "streak": 1,
+      "tasks_done": 1,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "hr": {
+      "xp": 80,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    }
+  },
+  "events": [
+    {
+      "time": null,
+      "agent": "atlas",
+      "delta": 120,
+      "reason": "seed: project restructure led to completion",
+      "kind": "seed"
+    },
+    {
+      "time": null,
+      "agent": "nova",
+      "delta": 95,
+      "reason": "seed: camera systems implemented and verified",
+      "kind": "seed"
+    },
+    {
+      "time": null,
+      "agent": "prism",
+      "delta": -10,
+      "reason": "seed: first sprite pass missed its check (superseded by docs/gameidea.svg canonical move)",
+      "kind": "seed"
+    }
+  ],
+  "alumni": []
+}

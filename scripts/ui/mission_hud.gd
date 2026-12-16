@@ -22,10 +22,9 @@ extends CanvasLayer
 @onready var _status_label: Label = $Panel/Margin/VBox/MissionStatus
 @onready var _warning_label: Label = $Panel/Margin/VBox/Warning
 
-const COLOR_TEXT := Color(0.92, 0.94, 0.98, 1.0)
-const COLOR_GOOD := Color(0.25, 0.90, 0.45, 1.0)
-const COLOR_WARN := Color(0.98, 0.75, 0.25, 1.0)
-const COLOR_BAD := Color(1.0, 0.32, 0.32, 1.0)
+# Colours come from UiTheme: neutral readouts stay warm off-white / muted
+# secondary; status colours appear only when they carry meaning (and are
+# always paired with the label text).
 
 var _mission: MissionController
 var _glass: GlassFrame
@@ -42,6 +41,14 @@ func _ready() -> void:
 		push_error("MissionHUD: could not resolve mission controller or glass")
 		set_physics_process(false)
 		return
+	# Hierarchy: mission status + warning are emphasis; glass state is body in
+	# primary text; time/distance/gap are body in muted secondary text.
+	UiTheme.apply_label(_time_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
+	UiTheme.apply_label(_status_label, UiTheme.TYPE_EMPHASIS, UiTheme.TEXT_PRIMARY)
+	UiTheme.apply_label(_glass_label, UiTheme.TYPE_BODY, UiTheme.TEXT_PRIMARY)
+	UiTheme.apply_label(_distance_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
+	UiTheme.apply_label(_gap_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
+	UiTheme.apply_label(_warning_label, UiTheme.TYPE_EMPHASIS, UiTheme.TEXT_PRIMARY)
 	_update()
 
 
@@ -68,11 +75,11 @@ func _update() -> void:
 
 	var status_text := String(mission_state["status"])
 	_status_label.text = "MISSION  %s" % status_text
-	var status_colour := COLOR_TEXT
+	var status_colour := UiTheme.TEXT_PRIMARY
 	if status_text == "COMPLETED":
-		status_colour = COLOR_GOOD
+		status_colour = UiTheme.STATUS_GOOD
 	elif status_text == "FAILED":
-		status_colour = COLOR_BAD
+		status_colour = UiTheme.STATUS_BAD
 	_status_label.add_theme_color_override("font_color", status_colour)
 
 	_update_warning(carry_state, gap)
@@ -82,24 +89,24 @@ func _update() -> void:
 ## contradicts the actual failure rule.
 func _update_warning(carry_state: String, gap: float) -> void:
 	var warning_text := "SAFE BAND"
-	var warning_colour := COLOR_GOOD
+	var warning_colour := UiTheme.TEXT_PRIMARY
 
 	if carry_state == "BROKEN":
 		warning_text = "GLASS BROKEN"
-		warning_colour = COLOR_BAD
+		warning_colour = UiTheme.STATUS_BAD
 	elif carry_state == "DROPPED":
 		warning_text = "GLASS DROPPED"
-		warning_colour = COLOR_BAD
+		warning_colour = UiTheme.STATUS_BAD
 	else:
 		var pos_tol := maxf(_glass.positive_tolerance_m, 0.0)
 		var neg_tol := maxf(_glass.negative_tolerance_m, 0.0)
 		var margin := maxf(warning_margin_m, 0.0)
 		if gap >= pos_tol - margin - 0.0001:
 			warning_text = "LIMIT: TOO FAR"
-			warning_colour = COLOR_WARN
+			warning_colour = UiTheme.STATUS_WARN
 		elif gap <= -neg_tol + margin + 0.0001:
 			warning_text = "LIMIT: TOO CLOSE"
-			warning_colour = COLOR_WARN
+			warning_colour = UiTheme.STATUS_WARN
 
 	_warning_label.text = warning_text
 	_warning_label.add_theme_color_override("font_color", warning_colour)
@@ -108,11 +115,11 @@ func _update_warning(carry_state: String, gap: float) -> void:
 func _carry_colour(carry_state: String) -> Color:
 	match carry_state:
 		"OVERSTRETCHED", "COMPRESSED":
-			return COLOR_WARN
+			return UiTheme.STATUS_WARN
 		"DROPPED", "BROKEN":
-			return COLOR_BAD
+			return UiTheme.STATUS_BAD
 		_:
-			return COLOR_GOOD
+			return UiTheme.TEXT_PRIMARY
 
 
 func _format_time(seconds: float) -> String:

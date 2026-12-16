@@ -41,6 +41,12 @@ size = Vector2(80, 80)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3e820"]
 size = Vector2(520, 120)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sharpA"]
+size = Vector2(300, 24)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sharpB"]
+size = Vector2(280, 24)
+
 [node name="Museum" type="Node2D" unique_id=804775336]
 
 [node name="SharedCamera" type="Camera2D" parent="."]
@@ -59,7 +65,7 @@ polygon = PackedVector2Array(0, 0, 1152, 0, 1152, 648, 0, 648)
 z_index = -5
 position = Vector2(470, 550)
 color = Color(0.2, 0.85, 0.4, 0.16)
-polygon = PackedVector2Array(-290, -50, 290, -50, 290, 50, -290, 50)
+polygon = PackedVector2Array(-330, -55, 330, -55, 330, 55, -330, 55)
 
 [node name="ExitFloor" type="Polygon2D" parent="." unique_id=296133526]
 z_index = -5
@@ -78,8 +84,10 @@ offset_left = 470.0
 offset_top = 550.0
 offset_right = 650.0
 offset_bottom = 586.0
-theme_override_colors/font_color = Color(0.25, 0.95, 0.45, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.45, 1.0, 0.62, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
 text = "START"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -89,8 +97,10 @@ offset_left = 850.0
 offset_top = 100.0
 offset_right = 1030.0
 offset_bottom = 140.0
-theme_override_colors/font_color = Color(0.98, 0.82, 0.3, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1.0, 0.86, 0.4, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 22
 text = "EXIT"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -100,9 +110,11 @@ offset_left = 24.0
 offset_top = 12.0
 offset_right = 980.0
 offset_bottom = 40.0
-theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
-theme_override_font_sizes/font_size = 15
-text = "Bob: WASD     Joe: Arrow keys     Tab: split/shared camera     Both enter EXIT with glass intact"
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
+text = "Bob: WASD     Joe: Arrow keys     Tab: auto camera     Both enter EXIT with glass intact"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -144,6 +156,14 @@ shape = SubResource("RectangleShape2D_1q1gb")
 [node name="ShapeStandC" type="CollisionShape2D" parent="Walls" unique_id=1476002801]
 position = Vector2(1030, 500)
 shape = SubResource("RectangleShape2D_q18gg")
+
+[node name="ShapeSharpEdgeHazardA" type="CollisionShape2D" parent="Walls" unique_id=1612100001]
+position = Vector2(550, 240)
+shape = SubResource("RectangleShape2D_sharpA")
+
+[node name="ShapeSharpEdgeHazardB" type="CollisionShape2D" parent="Walls" unique_id=1612100002]
+position = Vector2(700, 340)
+shape = SubResource("RectangleShape2D_sharpB")
 
 [node name="WallVisuals" type="Node2D" parent="." unique_id=308519024]
 
@@ -191,6 +211,16 @@ polygon = PackedVector2Array(-40, -40, 40, -40, 40, 40, -40, 40)
 position = Vector2(1030, 500)
 color = Color(0.34, 0.28, 0.4, 1)
 polygon = PackedVector2Array(-40, -40, 40, -40, 40, 40, -40, 40)
+
+[node name="SharpEdgeHazardA" type="Polygon2D" parent="WallVisuals" unique_id=1612100003]
+position = Vector2(550, 240)
+color = Color(0.9, 0.35, 0.15, 1)
+polygon = PackedVector2Array(-150, -12, 150, -12, 150, 12, -150, 12)
+
+[node name="SharpEdgeHazardB" type="Polygon2D" parent="WallVisuals" unique_id=1612100004]
+position = Vector2(700, 340)
+color = Color(0.9, 0.35, 0.15, 1)
+polygon = PackedVector2Array(-140, -12, 140, -12, 140, 12, -140, 12)
 
 [node name="Bob" parent="." unique_id=1419870230 instance=ExtResource("1_btebk")]
 position = Vector2(300, 540)

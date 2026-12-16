@@ -88,7 +88,7 @@ var _collision_detector: Node
 @onready var _joe_hold: Marker2D = $JoeHoldPoint
 @onready var _bob_grip: Polygon2D = $BobHoldPoint/Grip
 @onready var _joe_grip: Polygon2D = $JoeHoldPoint/Grip
-@onready var _readout: Label = $CanvasLayer/Readout
+@onready var _readout: Label = $CanvasLayer/ReadoutPanel/Readout
 
 
 func _ready() -> void:

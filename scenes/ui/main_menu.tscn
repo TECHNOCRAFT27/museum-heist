@@ -3,16 +3,16 @@
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.05, 0.06, 0.09, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.68, 0.55, 0.22, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+bg_color = Color(0.05, 0.06, 0.09, 0.97)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.55, 0.22, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 content_margin_left = 28.0
 content_margin_top = 26.0
 content_margin_right = 28.0
@@ -20,7 +20,15 @@ content_margin_bottom = 26.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings"]
 bg_color = Color(0.10, 0.11, 0.15, 1)
-border_color = Color(0.36, 0.38, 0.46, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.68, 0.55, 0.22, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 content_margin_left = 16.0
 content_margin_top = 14.0
 content_margin_right = 16.0
@@ -66,14 +74,14 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.82, 0.3, 1)
+theme_override_colors/font_color = Color(0.85, 0.68, 0.3, 1)
 theme_override_font_sizes/font_size = 40
 text = "MUSEUM HEIST"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="Center/Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.76, 0.84, 1)
+theme_override_colors/font_color = Color(0.85, 0.82, 0.74, 1)
 theme_override_font_sizes/font_size = 16
 text = "Carry the glass. Do not let it touch the museum."
 horizontal_alignment = 1
@@ -82,18 +90,30 @@ autowrap_mode = 3
 [node name="Play" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.1, 0.03, 1)
+theme_override_colors/font_hover_color = Color(0.13, 0.1, 0.03, 1)
+theme_override_colors/font_pressed_color = Color(0.13, 0.1, 0.03, 1)
+theme_override_colors/font_focus_color = Color(0.13, 0.1, 0.03, 1)
 theme_override_font_sizes/font_size = 18
 text = "Play"
 
 [node name="Settings" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(0.85, 0.68, 0.3, 1)
+theme_override_colors/font_focus_color = Color(0.96, 0.93, 0.86, 1)
 theme_override_font_sizes/font_size = 18
 text = "Settings"
 
 [node name="Quit" type="Button" parent="Center/Panel/Margin/VBox"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.93, 0.86, 1)
+theme_override_colors/font_pressed_color = Color(0.85, 0.68, 0.3, 1)
+theme_override_colors/font_focus_color = Color(0.96, 0.93, 0.86, 1)
 theme_override_font_sizes/font_size = 18
 text = "Quit"
 
@@ -115,6 +135,7 @@ theme_override_constants/separation = 10
 
 [node name="HintsCheck" type="CheckBox" parent="Center/Panel/Margin/VBox/SettingsPanel/SettingsMargin/SettingsVBox"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.93, 0.86, 1)
 theme_override_font_sizes/font_size = 16
 text = "Show control hints"
 button_pressed = true

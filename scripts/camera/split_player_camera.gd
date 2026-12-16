@@ -108,10 +108,18 @@ func _desired_zoom() -> float:
 	# collaboration, stopping at max_zoom when they are close together.
 	var a := _target.global_position
 	var b := _partner.global_position
+	# Coincident players: one deterministic framing (no fit computation
+	# that could jitter frame to frame as they overlap).
+	if a == b:
+		return max_zoom
+	var vp := get_viewport_rect().size
+	# Unknown/zero viewport (e.g. SubViewport not sized yet at startup):
+	# keep max_zoom instead of collapsing to min_zoom, then easing back.
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return max_zoom
 	var content := Vector2(
 		absf(a.x - b.x) + framing_padding.x * 2.0,
 		absf(a.y - b.y) + framing_padding.y * 2.0)
-	var vp := get_viewport_rect().size
 	var fit := minf(vp.x / maxf(content.x, 1.0), vp.y / maxf(content.y, 1.0))
 	return clampf(fit, min_zoom, max_zoom)
 
@@ -119,11 +127,19 @@ func _desired_zoom() -> float:
 func _clamped_position(candidate: Vector2, zoom_value: float) -> Vector2:
 	# NOTE: get_viewport_rect() is this camera's own SubViewport (one half),
 	# not the full window — that is exactly what split-screen needs.
-	var half_view := get_viewport_rect().size * 0.5 / maxf(zoom_value, 0.01)
+	var viewport_size := get_viewport_rect().size
+	# Tiny/zero viewport (e.g. SubViewport not sized yet at startup) or a
+	# degenerate room: centre on the room rather than clamp against a
+	# meaningless range.
+	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0 \
+			or room_bounds.size.x <= 0.0 or room_bounds.size.y <= 0.0:
+		return room_bounds.get_center()
+	var half_view := viewport_size * 0.5 / maxf(zoom_value, 0.01)
 	var min_position := room_bounds.position + half_view
 	var max_position := room_bounds.end - half_view
 
 	var clamped := candidate
+	# View wider than the room on this axis: centre on the room.
 	if min_position.x > max_position.x:
 		clamped.x = room_bounds.get_center().x
 	else:

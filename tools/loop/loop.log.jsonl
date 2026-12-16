@@ -1,0 +1,5 @@
+{"kind": "task_done", "task": "loop-001", "agent": "sentinel", "verified": true, "score": {"agent": "sentinel", "delta": 10, "xp": 80, "strikes": 1, "status": "active", "level": 1}, "time": "2026-12-16T09:52:34+00:00"}
+{"kind": "task_done", "task": "loop-002", "agent": "nova", "verified": true, "score": {"agent": "nova", "delta": 10, "xp": 110, "strikes": 1, "status": "active", "level": 2}, "time": "2026-12-16T09:52:34+00:00"}
+{"kind": "task_done", "task": "loop-003", "agent": "pixel", "verified": true, "score": {"agent": "pixel", "delta": 10, "xp": 75, "strikes": 1, "status": "active", "level": 1}, "time": "2026-12-16T09:52:34+00:00"}
+{"kind": "task_done", "task": "loop-004", "agent": "prism", "verified": true, "score": {"agent": "prism", "delta": 10, "xp": 60, "strikes": 2, "status": "active", "level": 1}, "time": "2026-12-16T09:52:34+00:00"}
+{"kind": "task_done", "task": "loop-005", "agent": "echo", "verified": true, "score": {"agent": "echo", "delta": 10, "xp": 45, "strikes": 1, "status": "active", "level": 1}, "time": "2026-12-16T09:52:34+00:00"}

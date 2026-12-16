@@ -1,0 +1,203 @@
+# MEMORY — the user's long-term context
+
+**How this file works.** This is the durable memory for the Museum Heist
+project. Every agent reads it at the start of a session and updates it,
+never deletes history:
+
+1. The user's raw words are kept **verbatim** under *Raw prompt log*
+   (typos included — they are the user's actual thinking).
+2. Each raw prompt is followed by a **rectified interpretation** (what
+   it means as clear game-dev instructions) and what was done about it.
+3. Confirmed decisions become **standing directives** (numbered, with
+   a date) so they never have to be repeated again.
+
+Root `AGENTS.md` instructs every agent to read this file first. Do not
+"forget my context" by dropping entries: append, amend, never wipe.
+
+---
+
+## Standing directives (apply always)
+
+1. **(2026-12-16) Update the dashboard every time.** Any change to team
+   state (agents, tasks, rewards, shifts) must be reflected in the
+   Virtual Office dashboard (`tools/dashboard/`) or its state files
+   before the change is considered done. The dashboard must stay
+   dynamic: it re-fetches every 3 seconds with a visible countdown.
+2. **(2026-12-16) Herdr is the multiplexer; tmux is not used.** Agent
+   terminals live in the Herdr workspace `game-agents`
+   (`tools/herdr/`).
+3. **(2026-12-16) Work in loops, don't stop early.** For open-ended work
+   (UI polish, rewards, HR) run plan → implement → verify → commit and
+   keep iterating until the goal is met or a real blocker needs the
+   user.
+4. **(2026-12-16) Rectify my prompt, then act.** The user may speak
+   casually; interpret it as a game developer would, restate the clear
+   instruction, and only ask when the meaning is genuinely ambiguous.
+5. **(2026-12-16) Version control is GitHub, always pushed.**
+   `origin` = https://github.com/TECHNOCRAFT27/museum-heist. Commit
+   small changes with clear messages and push; keep README/CHANGELOG
+   current.
+6. **(2026-12-16) Keep the folder structure clean** (`docs/STRUCTURE.md`)
+   and commit generated output never (`.godot/`, `build/`).
+7. **(2026-12-16) The design board is `docs/gameidea.svg`** (canonical
+   copy) transcribed in `docs/GAME_DESIGN.md`.
+8. **(2026-12-16) The team uses rewards and punishment.** Agents who do
+   good work earn XP/rewards, bad work earns strikes and possibly
+   replacement by a new agent; HR (`agents/hr.md`) enforces it from
+   `agents/performance.json`. Employees work on a calendar
+   (`agents/calendar.json`).
+
+---
+
+## Raw prompt log (verbatim, newest first)
+
+### 2026-12-16 · latest
+
+> "perhaps you should update dashboard also and remember to update
+> dashboard every time please note it down somewhereThe usual fix the
+> problem of holding long-term memory. If you forget my context, it
+> will be very bad for you. So, create something that can hold my
+> prompt, my thinking for long-term. Second, I will translate it where
+> I can speak something and you can understand, you know, you can
+> comprehend and understand some sense that you can, like a game
+> developer, speak.So, rectify my prompt efficiently and then use it as
+> instructions."
+
+**Rectified interpretation**
+
+- *Problem:* agents lose context between sessions ("long-term memory").
+  *Fix:* a durable memory file (`docs/MEMORY.md`) that stores the
+  user's raw prompts and thinking permanently, loaded by every agent
+  via root `AGENTS.md`.
+- *Problem:* the user speaks casually; the intent can be unclear.
+  *Fix:* every message is "rectified": I restate it as precise,
+  game-developer-sense instructions, save both versions to memory, and
+  then use the rectified version as the working instruction. If a
+  reading is ambiguous I ask one short question instead of guessing.
+- *Rule:* "update dashboard every time" → standing directive 1.
+
+**Actions taken:** created `docs/MEMORY.md` (this file) and root
+`AGENTS.md` with the read-first rule; dashboard updated for HR
+(Desk 7) and its 3-second live refresh; the loop runner keeps the
+dashboard state in sync after every task outcome.
+
+### Earlier prompts (summarised, originals in git history / conversation)
+
+- 2026-12-16 · *"format or structure my folder … create project.config
+  file … dashboard connected with the control panel … more than 5
+  agents … use azimuth/herdr/tmux terminals … every single thing
+  parallel"* → folder restructure, `project.config.json`, 6-agent
+  roster, Herdr workspaces, 3-second dashboard. (tmux later replaced by
+  Herdr on the user's follow-up.)
+- 2026-12-16 · *"we are used herdr use as tmux for multiple terminal"*
+  → Herdr is the multiplexer (directive 2).
+- 2026-12-16 · *"open a GitHub repository … maintain version control
+  update readme files and every single thing … open the app of GitHub
+  … open the app of Go[dot]"* → GitHub repo created + pushed, README/
+  CHANGELOG, apps opened (directive 5).
+- 2026-12-16 · *"I have add gameidea.svg inside doc folder"* → canonical
+  design board in `docs/`, transcription in `docs/GAME_DESIGN.md`
+  (directive 7).
+- 2026-12-16 · *"chatgpt openside, can explain all concept to him"* →
+  `docs/CHATGPT_BRIEFING.md`, pasted-ready briefing.
+- 2026-12-16 · *"camera angle doesn't suit … split screen … dynamic …
+  zoom a bit"* → dynamic collaboration camera (auto-merge, dynamic
+  split axis, fit-both framing).
+- 2026-12-16 · *"work in loop … UI of the label design is very bad …
+  reward based system … punishment … replaced by a new agent … HR
+  agent … employees working primarily like calendar"* → HR agent,
+  `agents/calendar.json`, `agents/performance.json`, loop runner,
+  UI label overhaul (Echo on the UI scenes, coordinator on world
+  labels).
+
+---
+
+### 2026-12-16 · agents idle + HR must actively judge
+
+> "And why my all agents are not doing something. Planner, give them some
+> work and what the heck HR is doing. It works should be to seek whether
+> everyone is working goodly or not and reward them, punish them
+> accordingly."
+
+**Rectified interpretation:** agents were only *oriented*, so they looked
+idle. Dispatch concrete scoped tasks to every agent in parallel (Herdr
+panes) and have HR actively review each agent's work right now, appending
+rewards/punishments to `agents/performance.json` (and calendar updates if
+needed) instead of waiting. Going forward the loop runner does this
+automatically.
+
+### 2026-12-16 · HR may scale the team
+
+> "HR if you need some more agents higher rate increase agent as much as
+> you want but just get work done."
+
+**Rectified interpretation:** the user authorises HR to hire additional
+agents (more Herdr panes) whenever the workload needs more hands. HR has
+full authority to grow the team; the goal is completed work, not a fixed
+headcount. Dispatch real work to every idle agent right away.
+
+### 2026-12-16 · model routing + chain-reaction agents
+
+> "If you fail your token has been exhausted by a model then try to replace
+> my model by another model that is currently available to you.Can you pick
+> a good model based on the level of intensity of the bug and the critical
+> need of the model? If you feel that it doesn't require high level of uses,
+> use low level of model. Remember, model must be used from slash model
+> available once.Remember to before running any model or anything check its
+> cookbook or you can say benchmark whether it is good or not.How about you
+> create chain reaction like chain reaction like concept in agents? Whether
+> you create chain of agents as much as you required but in end its work is
+> over you derived it from the work. Like temporary freelancers."
+
+**Rectified interpretation**
+- *Model routing:* every dispatched step gets a model chosen by severity
+  (trivial = light model, normal = standard, blocker/architecture = heavy),
+  chosen only from models that are actually available, after checking the
+  model's notes/benchmark in the registry. If a model fails or runs out of
+  tokens, retry the step on the next model in the fallback order.
+- *Chain reaction:* complex work is decomposed into a chain of temporary
+  agent steps (researcher -> implementer -> verifier ...). Each link is a
+  short-lived freelancer; the chain's final output is what survives, then
+  the temporary agents are dissolved.
+- Implemented as `agents/models.json` (registry + policy) and
+  `tools/loop/chain.py` (chain runner); loop.py uses the same policy.
+
+## Project snapshot (keep short, update when it changes)
+
+- Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.
+- Levels: museum (full mission), playground (sandbox), test (scratch).
+- Camera: dynamic co-op rig (shared when close, split when apart).
+- Team: atlas, nova, pixel, prism, echo, sentinel + **hr**.
+- Tools: dashboard (8765), Herdr `game-agents`, loop runner
+  (`tools/loop/loop.py`).
+- Open loops: UI label overhaul in progress; loop runner finishing;
+  real art/audio still pending.
+
+### 2026-12-16 · Atlas reconciliation sprint round
+
+> "Read AGENTS.md and docs/MEMORY.md first (they hold the user's standing rules). You are one of seven agents (charters in agents/<id>.md). Only edit the paths you own. Never edit tools/dashboard/state.json, agents/performance.json, agents/calendar.json or other agents' files. Do NOT git commit; the coordinator commits. Finish with a short bullet summary of files changed + verification.
+> TASK (Atlas - coordination): reconcile shared state and write a sprint note.
+> 1) Read agents/agents.json and agents/state.json. Update each agent's entry in agents/state.json (status, currentTask, progress, updatedAt=now ISO) to reflect this round: nova=camera hardening, pixel=museum layout, prism=sprites from design board, echo=UI label overhaul, sentinel=QA report, hr=performance review + hiring authority, atlas=this reconciliation. Keep the JSON valid.
+> 2) Write docs/STATUS.md: current sprint table (agent | task | owner paths | status), open loops, and risks.
+> 3) Verify: python3 -m json.tool agents/state.json and check docs/STATUS.md renders (plain markdown).
+> You own agents/agents.json, agents/state.json, docs/**. Do not touch game code."
+
+**Rectified interpretation**
+
+- Atlas (coordinator, owns `docs/**`, `project.config.json`,
+  `agents/agents.json`, `agents/state.json`, `agents/*.md`) reconciles
+  shared team state for this sprint round and publishes a sprint note;
+  no game code, scenes, assets, or other agents' files are touched.
+- `agents/state.json`: set every agent's `status` / `currentTask` /
+  `progress` / `updatedAt` (now, ISO-8601) — nova camera hardening,
+  pixel museum layout, prism sprites from the design board
+  (`docs/gameidea.svg` / `docs/GAME_DESIGN.md`), echo UI label overhaul,
+  sentinel QA report, hr performance review + hiring authority,
+  atlas this reconciliation. Keep JSON valid and append `activity[]`.
+- `docs/STATUS.md`: sprint table (agent | task | owner paths | status
+  from `agents/agents.json` / `agents/state.json`), open loops, risks.
+- Verify with `python3 -m json.tool agents/state.json` and a plain
+  markdown check of `docs/STATUS.md`. Explicit task constraints override
+  standing directives where they conflict: do not edit
+  `tools/dashboard/state.json` (dashboard/loop owner syncs it) and do
+  not git commit/push (coordinator commits).

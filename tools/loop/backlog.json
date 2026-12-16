@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "note": "Queue read by tools/loop/loop.py. Each task is dispatched to an agent in its Herdr pane, then verified with the shell commands in `verify`. Append tasks at the end; the loop always runs tasks[0] first.",
+  "tasks": [
+    {
+      "id": "loop-001",
+      "agent": "sentinel",
+      "title": "QA report for all three levels",
+      "prompt": "You are Sentinel (QA). Read AGENTS.md and docs/MEMORY.md first. Run godot --headless --path . --import, then each level with --quit-after 120, then write tests/QA_REPORT.md (commands, PASS/FAIL per check, severity-tagged errors, recommendations). Do not fix code, do not git commit.",
+      "verify": [
+        "python3 -m json.tool project.config.json > /dev/null",
+        "ls tests/QA_REPORT.md"
+      ],
+      "timeout_s": 900,
+      "created": "2026-12-16"
+    },
+    {
+      "id": "loop-002",
+      "agent": "nova",
+      "title": "Camera edge cases: tiny viewport + equal player position",
+      "prompt": "You are Nova (gameplay/camera programmer). Read AGENTS.md and docs/MEMORY.md first. Harden scripts/camera/split_player_camera.gd for tiny/zero viewports and identical player positions, and scripts/camera/split_screen_rig.gd for Stage size 0 during startup. Behaviour stays: shared when close, auto split with fit-both framing, Tab toggles auto. Verify with godot --headless --import and a headless museum + playground run. Do not touch other owners' paths, do not git commit.",
+      "verify": [
+        "godot --headless --path . --import 2>&1 | grep -qiE 'SCRIPT ERROR' && exit 1 || exit 0"
+      ],
+      "timeout_s": 1200,
+      "created": "2026-12-16"
+    },
+    {
+      "id": "loop-003",
+      "agent": "pixel",
+      "title": "Museum level: sharp-edge hazards + wider start area",
+      "prompt": "You are Pixel (level designer). Read AGENTS.md, docs/MEMORY.md and docs/GAME_DESIGN.md first. Edit scenes/levels/museum.tscn only: widen the start area slightly, add two thin sharp-edge hazard wall segments along the carry route, keep EXIT reachable, keep all node names intact. Verify with a headless museum run. Do not git commit.",
+      "verify": [
+        "godot --headless --path . res://scenes/levels/museum.tscn --quit-after 120 2>&1 | grep -qi 'SCRIPT ERROR' && exit 1 || exit 0"
+      ],
+      "timeout_s": 1200,
+      "created": "2026-12-16"
+    },
+    {
+      "id": "loop-004",
+      "agent": "prism",
+      "title": "Extract bob/joe/glass sprites from the design board",
+      "prompt": "You are Prism (artist). Read AGENTS.md and docs/MEMORY.md first. docs/gameidea.svg has the character design (layer 'players'). Create standalone assets/sprites/bob.svg, joe.svg, glass_frame.svg (do not modify docs/gameidea.svg), reimport (godot --headless --import), and write assets/sprites/README.md (size, pivot, intended usage) for Nova to integrate later. Do not touch scenes/actors, do not git commit.",
+      "verify": [
+        "ls assets/sprites/bob.svg assets/sprites/joe.svg assets/sprites/glass_frame.svg assets/sprites/README.md"
+      ],
+      "timeout_s": 1200,
+      "created": "2026-12-16"
+    },
+    {
+      "id": "loop-005",
+      "agent": "echo",
+      "title": "UI label overhaul with UiTheme design tokens",
+      "prompt": "You are Echo (UI/UX). Read AGENTS.md and docs/MEMORY.md first, then finish the UI label overhaul: scripts/ui/ui_theme.gd design tokens, restyled mission_hud (hierarchy, no rainbow text, same node paths), main_menu themed buttons, result_overlay outcome title colours. Verify with godot --headless --import and a headless main_menu run. Do not touch scenes/levels or scripts/gameplay, do not git commit.",
+      "verify": [
+        "godot --headless --path . --import 2>&1 | grep -qi 'SCRIPT ERROR' && exit 1 || exit 0",
+        "godot --headless --path . res://scenes/ui/main_menu.tscn --quit-after 120 2>&1 | grep -qi 'SCRIPT ERROR' && exit 1 || exit 0"
+      ],
+      "timeout_s": 1500,
+      "created": "2026-12-16"
+    }
+  ]
+}

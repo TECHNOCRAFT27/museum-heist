@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Joe sprite extracted from docs/gameidea.svg (design board, unmodified).
+     Source figures: HUD/map-layout Joe circle-head + body-stem silhouette
+     (yellow #ddd34a path119 / #d6b600 path142 on the board); main fill is the
+     build's Joe purple body_color #8f33f2 (museum.tscn), yellow accent band
+     uses the board Joe yellow #ddc638 from the players layer (rect28). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="64" viewBox="0 0 48 64" version="1.1">
+  <title>Joe</title>
+  <rect x="19" y="36" width="10" height="26" rx="5" fill="#8f33f2" stroke="#000000" stroke-width="2"/>
+  <rect x="16" y="50" width="16" height="6" rx="3" fill="#ddc638" stroke="#000000" stroke-width="1.5"/>
+  <circle cx="24" cy="22" r="20" fill="#8f33f2" stroke="#000000" stroke-width="2"/>
+</svg>

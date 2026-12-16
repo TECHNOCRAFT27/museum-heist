@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Glass frame sprite extracted from docs/gameidea.svg (design board, unmodified).
+     Source: players-layer glass slab (rect2, 211x17.16, fill #fafbfb) between the
+     Bob/Joe figures, glass collision fill #f5feff (rect25), and the level-layer
+     teal glass bar #308586 (rect142). Bar is 200x16 to match the existing
+     scenes/props/glass_frame.tscn Panel (-100..100 x -8..8) and hold points. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="32" viewBox="0 0 220 32" version="1.1">
+  <title>Glass frame</title>
+  <rect x="10" y="8" width="200" height="16" fill="#f5feff" fill-opacity="0.55" stroke="#308586" stroke-width="2"/>
+  <rect x="14" y="11" width="192" height="3" fill="#ffffff" fill-opacity="0.85"/>
+  <polygon points="10,9 17,16 10,23 3,16" fill="#308586" stroke="#000000" stroke-width="1.5"/>
+  <polygon points="210,9 217,16 210,23 203,16" fill="#308586" stroke="#000000" stroke-width="1.5"/>
+</svg>

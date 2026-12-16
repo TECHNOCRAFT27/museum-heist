@@ -1,42 +1,48 @@
 {
   "version": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-16T09:50:51Z",
   "agents": {
     "atlas": {
-      "status": "ready",
-      "currentTask": "Write the final-layout migration and handoff plan in docs/",
-      "progress": 0,
-      "updatedAt": null
+      "status": "done",
+      "currentTask": "Reconciliation: reconcile shared state and write docs/STATUS.md sprint note",
+      "progress": 100,
+      "updatedAt": "2026-12-16T09:50:51Z"
     },
     "nova": {
-      "status": "ready",
-      "currentTask": "Implement Bob and Joe co-op movement in scenes/actors and scripts/gameplay",
-      "progress": 0,
-      "updatedAt": null
+      "status": "working",
+      "currentTask": "Camera hardening for the dynamic co-op camera",
+      "progress": 25,
+      "updatedAt": "2026-12-16T09:50:51Z"
     },
     "pixel": {
-      "status": "ready",
-      "currentTask": "Build the museum level layout in scenes/levels with entrance, gallery, and target plinth route",
-      "progress": 0,
-      "updatedAt": null
+      "status": "working",
+      "currentTask": "Museum layout in scenes/levels (museum level route, spawns, target zone)",
+      "progress": 25,
+      "updatedAt": "2026-12-16T09:50:51Z"
     },
     "prism": {
-      "status": "ready",
-      "currentTask": "Create the glass frame prop in scenes/props with a transparent glass shader",
-      "progress": 0,
-      "updatedAt": null
+      "status": "working",
+      "currentTask": "Sprites from design board (docs/gameidea.svg / docs/GAME_DESIGN.md)",
+      "progress": 10,
+      "updatedAt": "2026-12-16T09:50:51Z"
     },
     "echo": {
-      "status": "ready",
-      "currentTask": "Build the main menu in scenes/ui that launches the museum level",
-      "progress": 0,
-      "updatedAt": null
+      "status": "working",
+      "currentTask": "UI label overhaul for scenes/ui and scripts/ui",
+      "progress": 25,
+      "updatedAt": "2026-12-16T09:50:51Z"
     },
     "sentinel": {
-      "status": "ready",
-      "currentTask": "Write a smoke test: menu -> museum level loads with no errors",
-      "progress": 0,
-      "updatedAt": null
+      "status": "working",
+      "currentTask": "QA report: verify menu -> museum level and carry-to-target flow",
+      "progress": 10,
+      "updatedAt": "2026-12-16T09:50:51Z"
+    },
+    "hr": {
+      "status": "working",
+      "currentTask": "Performance review + hiring authority",
+      "progress": 10,
+      "updatedAt": "2026-12-16T09:50:51Z"
     }
   },
   "activity": [
@@ -47,8 +53,13 @@
     },
     {
       "agent": "atlas",
-      "message": "State mirror started from agents/state.example.json; dashboard persistence lives in tools/dashboard/state.json — keep the two consistent",
+      "message": "State mirror started from agents/state.example.json; dashboard persistence lives in tools/dashboard/state.json \u2014 keep the two consistent",
       "updatedAt": null
+    },
+    {
+      "agent": "atlas",
+      "message": "Reconciled shared state for this sprint round in agents/state.json and wrote the sprint note in docs/STATUS.md",
+      "updatedAt": "2026-12-16T09:50:51Z"
     }
   ]
 }

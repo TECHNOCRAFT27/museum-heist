@@ -101,8 +101,11 @@ offset_left = 24.0
 offset_top = 12.0
 offset_right = 700.0
 offset_bottom = 40.0
-theme_override_colors/font_color = Color(0.85, 0.87, 0.92, 1)
-text = "Bob: WASD        Joe: Arrow keys        Tab: split/shared camera        Keep the glass 3-5 m apart"
+theme_override_colors/font_color = Color(0.95, 0.92, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 16
+text = "Bob: WASD        Joe: Arrow keys        Tab: auto camera        Keep the glass 3-5 m apart"
 
 [node name="Glass" parent="." unique_id=1012096806 instance=ExtResource("4_qgpxp")]
 position = Vector2(576, 520)
