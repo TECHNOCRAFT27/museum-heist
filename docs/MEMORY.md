@@ -177,6 +177,36 @@ headcount. Dispatch real work to every idle agent right away.
 - *Never route to local models* (ollama/qwen on this PC): excluded from
   routing regardless of tier; cloud models only.
 
+### 2026-12-16 · godot errors on dashboard + hire fixers + show progress
+
+> "Gives there are many errors I've seen in Go.Can you show all errors
+> happening in Dashboard also and hire an agent for fixing it. An HR can
+> you give more agents so the work can get fast and eventually tell me on
+> Dashboard what progress you have made in the game. so I can play test it."
+
+**Rectified interpretation:** (1) Godot runtime/import errors must be
+visible on the dashboard (errors widget fed by a collector script), (2)
+hire extra agents to fix them and speed the team up (HR may scale), (3)
+the dashboard must show game progress so the user knows when it is worth
+playtesting.
+
+### 2026-12-16 · dashboard UI crew + supervisor + studio quality
+
+> "Hey, I just want to notice that dashboard looking currently way as you
+> need more UI designer specifically dedicated for dashboard improvements.
+> So, higher mode UI developers and higher Vinsense of create more UI
+> developers only dedicated for dashboard and read dashboard and fix the
+> problems that everyone has. Supervisor, these assigned roles and assign
+> walk to every single model, agents and fix it every single thing. And you
+> can find scales from GitHub and scale.md related to your field and
+> learnage.Work like Real Studio, Game Studio, you are. Take reference from
+> Rockstar, Minecraft and other big studios and push past your limit."
+
+**Rectified interpretation:** hire UI developers dedicated to the
+dashboard; a supervisor (Atlas) assigns work to every agent; learn from
+skill references (skill.md / GitHub skills); hold a big-studio quality bar
+(Rockstar/Minecraft-level polish) and push past limits.
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.

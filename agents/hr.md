@@ -124,3 +124,48 @@ no hiring this round — all specialists are on dispatched work, in-flight
 results are unverified, and `agents/agents.json`/`agents/state.json` are
 being edited by Atlas. Revisit hiring (audio, extra art) if Prism's
 queue or Sentinel's QA backlog persists at the Friday Awards.
+
+## Onboarded 2026-12-16 — patch & scout (freelancer promotion)
+
+Per the freelancer policy (`agents/freelancers.json`): a freelancer
+(cmd `record_freelancer`) is `hired` when a chain step succeeds with no
+fallbacks, or `on_break` (released quietly, no strikes) when it does
+not. HR may promote a well-performing freelancer into the roster when
+the role is needed permanently. On the user's authorisation to scale:
+
+- **patch** — Bug Fixer, pane `w2:p9`, working on progress p7 (fix
+  Godot errors + integrate sprites). Roster/performance/calendar/
+  state entries added at XP 0, strikes 0, status active.
+- **scout** — Code Reviewer, pane `w2:pA`, working on p7 review.
+  Roster/performance/calendar/state entries added at XP 0, strikes 0,
+  status active.
+
+## Friday Awards prep — next ceremony Fri 2026-12-18, 17:30
+
+Current standings (restored in `performance.json` from the 09:51Z
+first review plus verified loop tasks `loop-001`–`005` in
+`tools/loop/loop.log.jsonl` — the loop runner's 09:52Z rewrite had
+reverted the file to seed values):
+
+| Agent | XP | Strikes | Note |
+| --- | --- | --- | --- |
+| atlas | 145 | 0 | Leader, Reliable |
+| nova | 110 | 1 | Reliable; loop-002 camera verified |
+| sentinel | 80 | 1 | loop-001 QA report verified |
+| pixel | 75 | 1 | loop-003 verified |
+| prism | 60 | 2 | One strike from probation — watch |
+| echo | 45 | 1 | loop-005 UI overhaul verified |
+| hr | 80 | 0 | Scored by coordinator |
+| patch | 0 | 0 | New — first outcomes due at Awards |
+| scout | 0 | 0 | New — first outcomes due at Awards |
+
+Agenda checklist for 2026-12-18:
+
+1. Collect verified loop outcomes for p7 (Patch fixes, Scout review)
+   — no XP without an `events[]` entry and verification evidence.
+2. Confirm badges/streak bonuses; check Prism: any new strike →
+   probation (positive XP halved); two verified successes redeem one.
+3. Decide Patch/Scout: keep on roster, or return to freelancer pool
+   (`on_break` = released quietly, no strikes while freelancing).
+4. Publish the Awards summary in the format above; flag audio
+   (progress p9) staffing if still unowned.

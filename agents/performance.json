@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T09:52:34+00:00",
+  "updated_at": "2026-12-16T10:29:09Z",
   "note": "HR-owned scoring state. Written by tools/loop/loop.py from verified outcomes; the dashboard HR panel reads it via GET /api/performance. Never edit XP without appending an events[] entry.",
   "scoring": {
     "task_completed": 10,
@@ -21,10 +21,10 @@
   },
   "agents": {
     "atlas": {
-      "xp": 120,
+      "xp": 145,
       "strikes": 0,
-      "streak": 1,
-      "tasks_done": 2,
+      "streak": 3,
+      "tasks_done": 4,
       "tasks_failed": 0,
       "badges": [
         "Reliable"
@@ -32,52 +32,72 @@
       "status": "active"
     },
     "nova": {
-      "xp": 95,
-      "strikes": 0,
+      "xp": 110,
+      "strikes": 1,
       "streak": 1,
-      "tasks_done": 1,
+      "tasks_done": 3,
       "tasks_failed": 0,
-      "badges": [],
+      "badges": [
+        "Reliable"
+      ],
       "status": "active"
     },
     "pixel": {
-      "xp": 60,
-      "strikes": 0,
-      "streak": 0,
-      "tasks_done": 1,
+      "xp": 75,
+      "strikes": 1,
+      "streak": 1,
+      "tasks_done": 3,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "prism": {
-      "xp": 45,
-      "strikes": 1,
-      "streak": 0,
-      "tasks_done": 0,
+      "xp": 60,
+      "strikes": 2,
+      "streak": 1,
+      "tasks_done": 2,
       "tasks_failed": 1,
       "badges": [],
       "status": "active"
     },
     "echo": {
-      "xp": 30,
-      "strikes": 0,
-      "streak": 0,
-      "tasks_done": 0,
+      "xp": 45,
+      "strikes": 1,
+      "streak": 1,
+      "tasks_done": 2,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "sentinel": {
-      "xp": 75,
-      "strikes": 0,
+      "xp": 80,
+      "strikes": 1,
       "streak": 1,
-      "tasks_done": 1,
+      "tasks_done": 2,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "hr": {
       "xp": 80,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "patch": {
+      "xp": 0,
+      "strikes": 0,
+      "streak": 0,
+      "tasks_done": 0,
+      "tasks_failed": 0,
+      "badges": [],
+      "status": "active"
+    },
+    "scout": {
+      "xp": 0,
       "strikes": 0,
       "streak": 0,
       "tasks_done": 0,
@@ -107,6 +127,177 @@
       "delta": -10,
       "reason": "seed: first sprite pass missed its check (superseded by docs/gameidea.svg canonical move)",
       "kind": "seed"
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "atlas",
+      "delta": 10,
+      "reason": "verified shipped: project restructure + agent team led (f4f2cec); GitHub v0.1.0 + docs/design-board/briefing push (b94c863, 6d03760, 5d66c17)",
+      "kind": "task_completed",
+      "xp_after": 130,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "atlas",
+      "delta": 10,
+      "reason": "verified shipped: Herdr workspace + live dashboard bridge (bf88ab4); dashboard 3-second live refresh (94d5f55)",
+      "kind": "task_completed",
+      "xp_after": 140,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "atlas",
+      "delta": 5,
+      "reason": "streak bonus: 3-task success streak reached (streak 1 -> 3)",
+      "kind": "streak_bonus",
+      "xp_after": 145,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "nova",
+      "delta": 10,
+      "reason": "verified shipped: split-screen + dynamic collaboration camera (8dc4114, e48aa7c; scripts/camera, scenes/camera)",
+      "kind": "task_completed",
+      "xp_after": 105,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "nova",
+      "delta": -5,
+      "reason": "timeout/inaction: idle after orientation, no dispatched task completed until concrete tasks assigned 2026-12-16; +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 100,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "pixel",
+      "delta": 10,
+      "reason": "verified shipped: museum/playground/test level scenes in project restructure (f4f2fec; scenes/levels)",
+      "kind": "task_completed",
+      "xp_after": 70,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "pixel",
+      "delta": -5,
+      "reason": "timeout/inaction: idle after orientation, no dispatched task completed until concrete tasks assigned 2026-12-16; +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 65,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "prism",
+      "delta": 10,
+      "reason": "verified shipped: glass frame prop scene in project restructure (f4f2cec; scenes/props)",
+      "kind": "task_completed",
+      "xp_after": 55,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "prism",
+      "delta": -5,
+      "reason": "timeout/inaction: idle after orientation, no dispatched task completed until concrete tasks assigned 2026-12-16; +1 strike (now 2, one from probation), streak reset",
+      "kind": "timeout",
+      "xp_after": 50,
+      "strikes_after": 2
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "echo",
+      "delta": 10,
+      "reason": "verified shipped: main menu + mission HUD scenes/scripts in project restructure (f4f2cec; scenes/ui, scripts/ui)",
+      "kind": "task_completed",
+      "xp_after": 40,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "echo",
+      "delta": -5,
+      "reason": "timeout/inaction: idle after orientation, no dispatched task completed until concrete tasks assigned 2026-12-16; +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 35,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:51:24Z",
+      "agent": "sentinel",
+      "delta": -5,
+      "reason": "timeout/inaction: idle after orientation and no shipped QA evidence yet (tests/ holds only .gitkeep; QA report in progress); +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 70,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:52:34+00:00",
+      "agent": "sentinel",
+      "delta": 10,
+      "reason": "loop-001 verified task_done: QA report for all three levels (tools/loop/loop.log.jsonl)",
+      "kind": "task_completed",
+      "xp_after": 80,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:52:34+00:00",
+      "agent": "nova",
+      "delta": 10,
+      "reason": "loop-002 verified task_done: Camera edge cases: tiny viewport + equal player position (tools/loop/loop.log.jsonl)",
+      "kind": "task_completed",
+      "xp_after": 110,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:52:34+00:00",
+      "agent": "pixel",
+      "delta": 10,
+      "reason": "loop-003 verified task_done: Museum level: sharp-edge hazards + wider start area (tools/loop/loop.log.jsonl)",
+      "kind": "task_completed",
+      "xp_after": 75,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T09:52:34+00:00",
+      "agent": "prism",
+      "delta": 10,
+      "reason": "loop-004 verified task_done: Extract bob/joe/glass sprites from the design board (tools/loop/loop.log.jsonl)",
+      "kind": "task_completed",
+      "xp_after": 60,
+      "strikes_after": 2
+    },
+    {
+      "time": "2026-12-16T09:52:34+00:00",
+      "agent": "echo",
+      "delta": 10,
+      "reason": "loop-005 verified task_done: UI label overhaul with UiTheme design tokens (tools/loop/loop.log.jsonl)",
+      "kind": "task_completed",
+      "xp_after": 45,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T10:29:09Z",
+      "agent": "patch",
+      "delta": 0,
+      "reason": "onboarded: promoted from freelancer pool to roster (user authorised scaling); Bug Fixer, pane w2:p9; starts XP 0 / strikes 0",
+      "kind": "onboarded",
+      "xp_after": 0,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T10:29:09Z",
+      "agent": "scout",
+      "delta": 0,
+      "reason": "onboarded: promoted from freelancer pool to roster (user authorised scaling); Code Reviewer, pane w2:pA; starts XP 0 / strikes 0",
+      "kind": "onboarded",
+      "xp_after": 0,
+      "strikes_after": 0
     }
   ],
   "alumni": []

@@ -17,6 +17,7 @@
       <span class="refresh-count" id="refresh-countdown">3s</span>
       <span class="refresh-track" aria-hidden="true"><span class="refresh-bar" id="refresh-bar"></span></span>
       <span class="last-updated" id="last-updated">updated —</span>
+      <button type="button" class="btn tiny" id="reset-layout-btn" title="Restore the default widget order and sizes">Reset layout</button>
     </div>
   </div>
   <dl class="stats" id="stats" aria-label="Team stats">
@@ -28,15 +29,63 @@
   </dl>
 </header>
 
-<main class="layout">
-  <section class="office-panel" aria-label="Virtual office floor">
-    <div class="office" id="office">
-      <div class="room-label">Studio floor &mdash; click a desk to select that agent</div>
-      <div class="desks" id="desks"><!-- desks rendered by app.js --></div>
-    </div>
+<div class="widget-grid" id="widget-grid">
 
-    <section class="controls card" aria-label="Controls">
-      <h2>Controls</h2>
+  <section class="widget card widget-office" data-widget="office" aria-label="Virtual office floor">
+    <header class="widget-head"><h2>Office floor</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move (or focus and use arrow keys)">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <div class="office" id="office">
+        <div class="room-label">Studio floor &mdash; click a desk to select that agent</div>
+        <div class="desks" id="desks"><!-- desks rendered by app.js --></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="widget card widget-pulse" data-widget="pulse" aria-label="Team pulse waveform">
+    <header class="widget-head"><h2>Team pulse</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <canvas id="pulse-canvas" class="viz-canvas" height="220" role="img"
+        aria-label="Animated waveform of each agent's activity: tall waves while working, low ripples when idle, jagged spikes when blocked"></canvas>
+      <p class="viz-legend" id="pulse-legend" aria-hidden="true"></p>
+    </div>
+  </section>
+
+  <section class="widget card widget-brain" data-widget="brain" aria-label="Agent brain network">
+    <header class="widget-head"><h2>Agent brain</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <canvas id="brain-canvas" class="viz-canvas" height="300" role="img"
+        aria-label="Radial network: the project at the centre, agents on an inner ring and shared tools on an outer ring. Particles flow along an edge while that agent is active. Click an agent node to select it."></canvas>
+      <p class="hint">Click an agent node to select it &mdash; particles flow while the agent is active.</p>
+    </div>
+  </section>
+
+  <section class="widget card widget-xp" data-widget="xp" aria-label="XP leaderboard chart">
+    <header class="widget-head"><h2>XP leaderboard</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <canvas id="xp-canvas" class="viz-canvas" height="230" role="img"
+        aria-label="Horizontal bars comparing agent XP, with level numbers"></canvas>
+    </div>
+  </section>
+
+  <section class="widget card widget-timeline" data-widget="timeline" aria-label="Shift timeline">
+    <header class="widget-head"><h2>Shift timeline</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <canvas id="timeline-canvas" class="viz-canvas" height="200" role="img"
+        aria-label="24-hour timeline: each agent's shift as a bar with lunch gap, and a marker for the current time"></canvas>
+    </div>
+  </section>
+
+  <section class="widget card widget-notes" data-widget="notes" aria-label="Brain notes">
+    <header class="widget-head"><h2>Brain notes</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <textarea id="brain-notes" rows="6" placeholder="Ideas, decisions, things to remember… (saved locally as you type)"></textarea>
+      <p class="last-updated" id="notes-status">saved locally</p>
+    </div>
+  </section>
+
+  <section class="widget card widget-controls" data-widget="controls" aria-label="Controls">
+    <header class="widget-head"><h2>Controls</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
       <form id="assign-form" class="assign-form">
         <div class="field">
           <label for="assign-agent">Agent</label>
@@ -60,51 +109,77 @@
         </label>
       </div>
       <p class="hint" id="controls-hint">Pause / Mark Done act on the selected agent.</p>
-    </section>
+    </div>
   </section>
 
-  <aside class="detail card" id="detail" aria-label="Selected agent detail">
-    <!-- rendered by app.js -->
+  <aside class="widget card widget-detail" data-widget="detail" id="detail" aria-label="Selected agent detail">
+    <header class="widget-head"><h2>Agent detail</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body"><!-- rendered by app.js --></div>
   </aside>
-</main>
 
-<section class="board-wrap card" aria-label="Task board">
-  <h2>Task board</h2>
-  <div class="board">
-    <section class="column" aria-labelledby="col-backlog">
-      <h3 id="col-backlog">Backlog</h3>
-      <ul class="task-list" id="board-backlog"></ul>
-    </section>
-    <section class="column" aria-labelledby="col-doing">
-      <h3 id="col-doing">Doing</h3>
-      <ul class="task-list" id="board-doing"></ul>
-    </section>
-    <section class="column" aria-labelledby="col-done">
-      <h3 id="col-done">Done</h3>
-      <ul class="task-list" id="board-done"></ul>
-    </section>
-  </div>
-</section>
+  <section class="widget card widget-board" data-widget="board" aria-label="Task board">
+    <header class="widget-head"><h2>Task board</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <div class="board">
+        <section class="column" aria-labelledby="col-backlog">
+          <h3 id="col-backlog">Backlog</h3>
+          <ul class="task-list" id="board-backlog"></ul>
+        </section>
+        <section class="column" aria-labelledby="col-doing">
+          <h3 id="col-doing">Doing</h3>
+          <ul class="task-list" id="board-doing"></ul>
+        </section>
+        <section class="column" aria-labelledby="col-done">
+          <h3 id="col-done">Done</h3>
+          <ul class="task-list" id="board-done"></ul>
+        </section>
+      </div>
+    </div>
+  </section>
 
-<section class="hr-wrap card" aria-label="HR performance and calendar">
-  <h2>HR &mdash; Performance, Rewards &amp; Calendar</h2>
-  <div class="hr-calendar" id="hr-calendar" aria-label="Today's shifts">&nbsp;</div>
-  <p class="last-updated" id="hr-pool">Freelancer pool: &mdash;</p>
-  <div id="hr-leaderboard"><!-- leaderboard rendered by app.js from /api/performance --></div>
-  <h3>Rewards &amp; penalties feed</h3>
-  <ol class="log" id="hr-feed" aria-label="Reward and penalty events, newest first"></ol>
-</section>
+  <section class="widget card widget-errors" data-widget="errors" aria-label="Godot errors">
+    <header class="widget-head"><h2>Godot errors</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <p class="last-updated" id="godot-errors-time"></p>
+      <ul class="error-list" id="godot-errors" aria-live="polite" aria-label="Latest Godot errors"></ul>
+    </div>
+  </section>
 
-<section class="log-wrap card" aria-label="Activity log">
-  <h2>Activity log</h2>
-  <ol class="log" id="activity-log" aria-live="polite" aria-label="Activity log, newest first"></ol>
-</section>
+  <section class="widget card widget-progress" data-widget="progress" aria-label="Game progress">
+    <header class="widget-head"><h2>Game progress</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <ul class="progress-list" id="game-progress"></ul>
+      <p class="hint">Green = done, amber = in progress. Playtest anytime: open project.godot in Godot and press F5.</p>
+    </div>
+  </section>
+
+  <section class="widget card widget-hr" data-widget="hr" aria-label="HR performance and calendar">
+    <header class="widget-head"><h2>HR &mdash; Performance, Rewards &amp; Calendar</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <div class="hr-calendar" id="hr-calendar" aria-label="Today's shifts">&nbsp;</div>
+      <p class="last-updated" id="hr-pool">Freelancer pool: &mdash;</p>
+      <div id="hr-leaderboard"><!-- leaderboard rendered by app.js from /api/performance --></div>
+      <h3>Rewards &amp; penalties feed</h3>
+      <ol class="log" id="hr-feed" aria-label="Reward and penalty events, newest first"></ol>
+    </div>
+  </section>
+
+  <section class="widget card widget-log" data-widget="log" aria-label="Activity log">
+    <header class="widget-head"><h2>Activity log</h2><div class="widget-tools"><button type="button" class="grip" title="Drag to move">⠿</button><button type="button" class="collapse" title="Collapse widget">–</button></div></header>
+    <div class="widget-body">
+      <ol class="log" id="activity-log" aria-live="polite" aria-label="Activity log, newest first"></ol>
+    </div>
+  </section>
+
+</div>
 
 <footer class="footer">
   <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.
-  Live terminal state comes from Herdr via <code>/api/herdr</code> (workspace <code>game-agents</code>; see <code>tools/herdr/</code>) &mdash; Herdr is our multiplexer, tmux is not used.</p>
+  Live terminal state comes from Herdr via <code>/api/herdr</code> (workspace <code>game-agents</code>; see <code>tools/herdr/</code>) &mdash; Herdr is our multiplexer, tmux is not used.
+  Drag any widget by its ⠿ handle to rearrange &mdash; the layout is remembered in your browser.</p>
 </footer>
 
+<script src="viz.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

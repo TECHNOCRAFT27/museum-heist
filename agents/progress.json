@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-16",
+  "items": [
+    {
+      "id": "p1",
+      "title": "Project restructured + GitHub repo with version control",
+      "status": "done",
+      "note": "v0.1.0 tagged, docs + CHANGELOG"
+    },
+    {
+      "id": "p2",
+      "title": "Agent team (7 dev agents + HR), Herdr terminals, virtual-office dashboard",
+      "status": "done",
+      "note": "Herdr workspace game-agents"
+    },
+    {
+      "id": "p3",
+      "title": "Dynamic split-screen co-op camera",
+      "status": "done",
+      "note": "auto merge/split, dynamic axis, Tab toggle"
+    },
+    {
+      "id": "p4",
+      "title": "UI label overhaul with UiTheme design tokens",
+      "status": "done",
+      "note": "mission HUD, main menu, result overlay"
+    },
+    {
+      "id": "p5",
+      "title": "Player/glass sprites extracted from the design board",
+      "status": "done",
+      "note": "assets/sprites/ (integration pending)"
+    },
+    {
+      "id": "p6",
+      "title": "Model routing + chain-reaction freelancers",
+      "status": "done",
+      "note": "tools/loop/chain.py"
+    },
+    {
+      "id": "p7",
+      "title": "Fix Godot errors and integrate the new sprites",
+      "status": "now",
+      "note": "patch + scout agents hired"
+    },
+    {
+      "id": "p8",
+      "title": "Glass tilt mechanic + proximity warnings",
+      "status": "todo",
+      "note": "from the design board"
+    },
+    {
+      "id": "p9",
+      "title": "Audio pass: glass creaks, win/lose stingers",
+      "status": "todo",
+      "note": ""
+    },
+    {
+      "id": "p10",
+      "title": "Fresh Web export (build/web) + final museum playtest",
+      "status": "todo",
+      "note": "playtest now: F5 in Godot"
+    }
+  ]
+}

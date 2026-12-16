@@ -14,7 +14,9 @@
     "prism":    { "workdays": [1, 2, 3, 4, 5], "shift": ["11:00", "19:00"], "focus": "art, props, sprites" },
     "echo":     { "workdays": [1, 2, 3, 4, 5], "shift": ["10:00", "18:00"], "focus": "UI/label design" },
     "sentinel": { "workdays": [1, 2, 3, 4, 5, 6], "shift": ["09:00", "17:00"], "focus": "QA, verification, playtests" },
-    "hr":       { "workdays": [1, 2, 3, 4, 5, 6], "shift": ["09:00", "19:00"], "focus": "performance, rewards, hiring/replacement", "saturday_shift": ["09:00", "13:00"] }
+    "hr":       { "workdays": [1, 2, 3, 4, 5, 6], "shift": ["09:00", "19:00"], "focus": "performance, rewards, hiring/replacement", "saturday_shift": ["09:00", "13:00"] },
+    "patch":    { "workdays": [1, 2, 3, 4, 5], "shift": ["09:00", "19:00"], "focus": "bug fixing (dispatched fixes, progress p7)", "freelancer": true },
+    "scout":    { "workdays": [1, 2, 3, 4, 5], "shift": ["09:00", "19:00"], "focus": "code review (read-heavy, progress p7)", "freelancer": true }
   },
   "ceremonies": [
     {

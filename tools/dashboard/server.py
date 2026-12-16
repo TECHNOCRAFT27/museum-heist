@@ -79,6 +79,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _is_freelancers_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/freelancers"
 
+    def _is_godot_errors_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/godot_errors"
+
+    def _is_progress_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/progress"
+
     def _is_herdr_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/herdr"
 
@@ -122,6 +128,25 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             return
         if self._is_freelancers_path():
             self._serve_agents_json("freelancers.json")
+            return
+        if self._is_progress_path():
+            self._serve_agents_json("progress.json")
+            return
+        if self._is_godot_errors_path():
+            try:
+                body = (ROOT / "godot_errors.json").read_bytes()
+                json.loads(body.decode("utf-8"))
+            except FileNotFoundError:
+                self._send_json({"available": False, "errors": [], "collected_at": None}, 200)
+                return
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                self._send_json({"available": False, "error": str(exc)}, 500)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
             return
         if self._is_herdr_path():
             self._send_json(self._herdr_agents())

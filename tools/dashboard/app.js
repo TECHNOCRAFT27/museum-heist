@@ -85,6 +85,9 @@ let saveTimer = null;
    Herdr tells us idle/working/blocked + which pane the agent is in. */
 let herdrAgents = {};
 let herdrAvailable = false;
+/* Latest HR data (kept for the charts) and Godot error/progress feeds. */
+let hrPerf = null;
+let hrCal = null;
 
 /* ---------- state helpers ---------- */
 
@@ -516,6 +519,8 @@ async function pollHR() {
   const sig = JSON.stringify([perf.updated_at, Object.values(perf.agents).map((a) => [a.xp, a.strikes, a.status]), cal?.agents ? 1 : 0]);
   if (sig === perfSig) return;
   perfSig = sig;
+  hrPerf = perf;
+  hrCal = cal;
   renderHR(perf, cal);
   const list = (pool && pool.freelancers) || [];
   const hired = list.filter((f) => f.status === 'hired').length;
@@ -591,6 +596,165 @@ function tickCountdown() {
   if (bar) bar.style.width = `${((HERDR_POLL_MS / 1000 - refreshCountdown) / (HERDR_POLL_MS / 1000)) * 100}%`;
 }
 
+/* ---------- draggable widget layout ---------- */
+
+const LAYOUT_KEY = 'vo.layout.v1';
+const COLLAPSED_KEY = 'vo.layout.v1.collapsed';
+
+function saveLayout() {
+  const grid = $('widget-grid');
+  localStorage.setItem(LAYOUT_KEY, JSON.stringify([...grid.querySelectorAll('.widget')].map((w) => w.dataset.widget)));
+  localStorage.setItem(COLLAPSED_KEY, JSON.stringify([...grid.querySelectorAll('.widget.collapsed')].map((w) => w.dataset.widget)));
+}
+
+function nearestWidget(container, x, y) {
+  let best = null;
+  let bestDist = Infinity;
+  for (const el of container.querySelectorAll('.widget:not(.dragging)')) {
+    const r = el.getBoundingClientRect();
+    const d = (r.left + r.width / 2 - x) ** 2 + (r.top + r.height / 2 - y) ** 2;
+    if (d < bestDist) { bestDist = d; best = el; }
+  }
+  return best;
+}
+
+function initLayout() {
+  const grid = $('widget-grid');
+  if (!grid) return;
+  try {
+    for (const id of JSON.parse(localStorage.getItem(LAYOUT_KEY)) || []) {
+      const el = grid.querySelector(`[data-widget="${CSS.escape(id)}"]`);
+      if (el) grid.appendChild(el);
+    }
+    for (const id of JSON.parse(localStorage.getItem(COLLAPSED_KEY)) || []) {
+      grid.querySelector(`[data-widget="${CSS.escape(id)}"]`)?.classList.add('collapsed');
+    }
+  } catch (e) { /* corrupted layout: keep the default */ }
+
+  for (const widget of grid.querySelectorAll('.widget')) {
+    const grip = widget.querySelector('.grip');
+    if (grip) {
+      grip.setAttribute('draggable', 'true');
+      grip.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', widget.dataset.widget);
+        e.dataTransfer.effectAllowed = 'move';
+        widget.classList.add('dragging');
+      });
+      grip.addEventListener('dragend', () => { widget.classList.remove('dragging'); saveLayout(); });
+      // Keyboard alternative: focus the handle and use arrow keys.
+      grip.addEventListener('keydown', (e) => {
+        const back = e.key === 'ArrowLeft' || e.key === 'ArrowUp';
+        const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
+        if (!back && !fwd) return;
+        e.preventDefault();
+        const sibling = back ? widget.previousElementSibling : widget.nextElementSibling;
+        if (!sibling) return;
+        if (back) grid.insertBefore(widget, sibling);
+        else grid.insertBefore(sibling, widget);
+        saveLayout();
+        grip.focus();
+      });
+    }
+    widget.querySelector('.collapse')?.addEventListener('click', () => {
+      widget.classList.toggle('collapsed');
+      saveLayout();
+    });
+  }
+
+  grid.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    const dragging = grid.querySelector('.dragging');
+    if (!dragging) return;
+    const after = nearestWidget(grid, e.clientX, e.clientY);
+    if (!after || after === dragging) return;
+    const r = after.getBoundingClientRect();
+    const before = e.clientY < r.top + r.height / 2;
+    grid.insertBefore(dragging, before ? after : after.nextElementSibling);
+  });
+  $('reset-layout-btn')?.addEventListener('click', () => {
+    localStorage.removeItem(LAYOUT_KEY);
+    localStorage.removeItem(COLLAPSED_KEY);
+    location.reload();
+  });
+}
+
+/* ---------- brain notes ---------- */
+
+const NOTES_KEY = 'vo.notes.v1';
+function initNotes() {
+  const ta = $('brain-notes');
+  if (!ta) return;
+  ta.value = localStorage.getItem(NOTES_KEY) || '';
+  let timer = null;
+  ta.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      localStorage.setItem(NOTES_KEY, ta.value);
+      const s = $('notes-status');
+      if (s) s.textContent = `saved ${new Date().toLocaleTimeString()}`;
+    }, 400);
+  });
+}
+
+/* ---------- visualization loop ---------- */
+
+window.agentColor = (id) => (state ? (byId(id)?.color || '#38bdf8') : '#38bdf8');
+
+function xpMap() {
+  const map = {};
+  if (hrPerf && hrPerf.agents) for (const [id, v] of Object.entries(hrPerf.agents)) map[id] = v.xp;
+  return map;
+}
+
+function startViz() {
+  const drawAnimated = () => {
+    try {
+      if (state) Viz.drawPulse($('pulse-canvas'), state.agents, herdrAgents);
+      Viz.drawBrain($('brain-canvas'), state ? state.agents : [], herdrAgents,
+        state ? state.selectedAgentId : null, xpMap());
+    } catch (e) { console.error('viz', e); }
+    requestAnimationFrame(drawAnimated);
+  };
+  requestAnimationFrame(drawAnimated);
+  setInterval(() => {
+    try {
+      Viz.drawXP($('xp-canvas'), hrPerf);
+      Viz.drawTimeline($('timeline-canvas'), hrCal, new Date());
+    } catch (e) { console.error('viz', e); }
+  }, 1000);
+  $('brain-canvas')?.addEventListener('click', (e) => {
+    const id = Viz.hitBrain(e.currentTarget, e.clientX, e.clientY);
+    if (id) selectAgent(id);
+  });
+}
+
+/* ---------- Godot errors + game progress ---------- */
+
+async function pollErrorsAndProgress() {
+  try {
+    const [errors, progress] = await Promise.all([
+      fetch('/api/godot_errors', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch('/api/progress', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    const errEl = $('godot-errors');
+    if (errEl) {
+      const list = (errors && errors.errors) || [];
+      errEl.innerHTML = errors
+        ? (list.length
+          ? list.map((e) => `<li>${esc(e)}</li>`).join('')
+          : '<li class="ok">No Godot errors in the last check ✔</li>')
+        : '<li>Error feed unavailable (run server.py in the project).</li>';
+      const stamp = $('godot-errors-time');
+      if (stamp) stamp.textContent = errors && errors.collected_at ? `checked ${fmtTime(errors.collected_at)}` : '';
+    }
+    const progEl = $('game-progress');
+    if (progEl && progress && progress.items) {
+      progEl.innerHTML = progress.items.map((it) =>
+        `<li class="${esc(it.status)}">${esc(it.title)}${it.note ? ` — <span class="last-updated">${esc(it.note)}</span>` : ''}</li>`).join('');
+    }
+  } catch (e) { /* file:// or server down: widgets stay empty */ }
+}
+
 /* ---------- init ---------- */
 
 async function init() {
@@ -599,7 +763,12 @@ async function init() {
     .map((a) => `<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.role)}</option>`).join('');
   bindEvents();
   renderAll();
+  initLayout();
+  initNotes();
+  startViz();
   pollHerdr();
+  pollErrorsAndProgress();
+  setInterval(pollErrorsAndProgress, HERDR_POLL_MS);
   setInterval(tick, TICK_MS);
   setInterval(tickCountdown, 1000); // polls Herdr every HERDR_POLL_MS (3s), counting down on screen
   pollHR();

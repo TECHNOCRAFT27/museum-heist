@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T09:50:51Z",
+  "updatedAt": "2026-12-16T10:29:09Z",
   "agents": {
     "atlas": {
       "status": "done",
@@ -43,6 +43,18 @@
       "currentTask": "Performance review + hiring authority",
       "progress": 10,
       "updatedAt": "2026-12-16T09:50:51Z"
+    },
+    "patch": {
+      "status": "working",
+      "currentTask": "Fix Godot errors and integrate the new sprites (progress p7)",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:29:09Z"
+    },
+    "scout": {
+      "status": "working",
+      "currentTask": "Code review: Godot-error fixes + sprite integration (progress p7)",
+      "progress": 0,
+      "updatedAt": "2026-12-16T10:29:09Z"
     }
   },
   "activity": [
@@ -60,6 +72,11 @@
       "agent": "atlas",
       "message": "Reconciled shared state for this sprint round in agents/state.json and wrote the sprint note in docs/STATUS.md",
       "updatedAt": "2026-12-16T09:50:51Z"
+    },
+    {
+      "agent": "hr",
+      "message": "Onboarded patch (Bug Fixer, pane w2:p9) and scout (Code Reviewer, pane w2:pA): promoted from freelancer pool to roster at XP 0 / strikes 0; progress p7 (Godot error fixes + sprite integration)",
+      "updatedAt": "2026-12-16T10:29:09Z"
     }
   ]
 }

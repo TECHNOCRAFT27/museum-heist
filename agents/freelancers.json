@@ -1,5 +1,36 @@
 {
   "version": 1,
   "note": "Pool of temporary chain agents (see tools/loop/chain.py). 'hired' = performed well, kept for reuse; 'on_break' = underperformed, released quietly (no punishment). HR reviews this pool at the Friday Awards.",
-  "freelancers": []
+  "policy": {
+    "source": "tools/loop/chain.py record_freelancer(): status = 'hired' if ok and fallbacks == 0 else 'on_break'",
+    "hired": "Performed well on a chain step; kept in the pool for reuse. No XP/strikes while a freelancer.",
+    "on_break": "Underperformed or needed fallbacks; released quietly. No XP deduction, no strikes, no punishment.",
+    "promotion": "HR may promote an exceptional/well-performing freelancer into the roster (agents/agents.json + state.json + calendar.json + performance.json at XP 0 / strikes 0 / status active) when the team needs the role permanently. Patch and Scout were promoted this way on 2026-12-16 (user authorised scaling).",
+    "review": "HR reviews this pool at the Friday Awards (Fri 17:30) and recommends hire/on-break/promotion decisions in the Awards summary.",
+    "owner": "hr"
+  },
+  "freelancers": [
+    {
+      "name": "patch",
+      "role": "Bug Fixer",
+      "pane": "w2:p9",
+      "status": "hired",
+      "promotedToRoster": true,
+      "rosterId": "patch",
+      "chain": "p7",
+      "recordedAt": "2026-12-16T10:29:09Z",
+      "note": "Promoted to roster 2026-12-16 at XP 0 / strikes 0; current work: fix Godot errors + integrate sprites (progress p7)."
+    },
+    {
+      "name": "scout",
+      "role": "Code Reviewer",
+      "pane": "w2:pA",
+      "status": "hired",
+      "promotedToRoster": true,
+      "rosterId": "scout",
+      "chain": "p7",
+      "recordedAt": "2026-12-16T10:29:09Z",
+      "note": "Promoted to roster 2026-12-16 at XP 0 / strikes 0; current work: review Godot-error fixes + sprite integration (progress p7)."
+    }
+  ]
 }
