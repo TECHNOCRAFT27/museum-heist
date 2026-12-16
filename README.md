@@ -81,6 +81,7 @@ python3 tools/dashboard/server.py
 ```
 
 Then open <http://localhost:8765> (entry point: `tools/dashboard/index.html`, port `8765`).
+Each desk also shows live Herdr state (`herdr idle/working · w2:pN`, workspace `game-agents` — Herdr is our multiplexer, tmux is not used; see `tools/herdr/README.md`).
 
 ## Export (Web)
 

@@ -5,6 +5,9 @@ Serves this folder statically, plus a tiny JSON state API:
 
     GET  /api/state   -> contents of state.json
     POST /api/state   -> replace state.json with the posted JSON object
+    GET  /api/herdr   -> live Herdr agents (named agents only), via the
+                         `herdr agent list` CLI; {"available": false, ...}
+                         when Herdr is unreachable (dashboard still works)
 
 Usage:
     python3 server.py            # http://127.0.0.1:8765
@@ -14,6 +17,8 @@ Usage:
 
 import argparse
 import json
+import shutil
+import subprocess
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
@@ -39,8 +44,44 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _is_state_path(self):
         return urlparse(self.path).path.rstrip("/") == "/api/state"
 
+    def _is_herdr_path(self):
+        return urlparse(self.path).path.rstrip("/") == "/api/herdr"
+
+    def _herdr_agents(self):
+        """Live named Herdr agents, simplified for the dashboard.
+
+        The dashboard's simulated task status stays in state.json; this
+        endpoint only reports the real terminal/agent state from Herdr
+        (idle/working/blocked/done + pane/workspace ids)."""
+        if shutil.which("herdr") is None:
+            return {"available": False, "error": "herdr binary not found", "agents": []}
+        try:
+            proc = subprocess.run(
+                ["herdr", "agent", "list"], capture_output=True, text=True, timeout=5,
+            )
+            data = json.loads(proc.stdout)
+        except Exception as exc:  # subprocess errors, timeouts, bad JSON
+            return {"available": False, "error": str(exc), "agents": []}
+        agents = []
+        for a in data.get("result", {}).get("agents", []):
+            if not a.get("name"):  # unnamed panes (e.g. the coordinator) are skipped
+                continue
+            agents.append({
+                "name": a["name"],
+                "agent": a.get("agent"),
+                "status": a.get("agent_status"),
+                "pane_id": a.get("pane_id"),
+                "workspace_id": a.get("workspace_id"),
+                "cwd": a.get("cwd"),
+                "focused": bool(a.get("focused")),
+            })
+        return {"available": True, "agents": agents}
+
     # --- API -------------------------------------------------------------
     def do_GET(self):
+        if self._is_herdr_path():
+            self._send_json(self._herdr_agents())
+            return
         if self._is_state_path():
             try:
                 body = STATE_FILE.read_bytes()

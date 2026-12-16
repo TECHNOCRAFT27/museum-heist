@@ -34,6 +34,15 @@ In OpenCode, either:
 
 Copy-paste template: `agents/dispatch-template.md` (Task, Agent, Context files, Acceptance criteria, Deadline/notes).
 
+## Herdr terminals (live panes)
+
+Each agent also runs as a named `opencode` agent in the Herdr workspace
+`game-agents` (see `tools/herdr/README.md`): atlas `w2:p1`, nova `w2:p2`,
+pixel `w2:p3`, prism `w2:p4`, echo `w2:p5`, sentinel `w2:p6` at setup time.
+Herdr — not tmux — is our multiplexer. Dispatch work with
+`herdr agent prompt <name> "..."`; the dashboard's `/api/herdr` endpoint
+shows each pane's live idle/working/blocked state.
+
 ## State files, and how the dashboard uses them
 
 There are two state files that must be kept consistent:

@@ -70,6 +70,11 @@ const SEED_AGENTS = [
 
 let state = null;
 let saveTimer = null;
+/* Live Herdr terminal state (keyed by agent name), refreshed from
+   GET /api/herdr. Separate from the simulated task status in state:
+   Herdr tells us idle/working/blocked + which pane the agent is in. */
+let herdrAgents = {};
+let herdrAvailable = false;
 
 /* ---------- state helpers ---------- */
 
@@ -258,6 +263,14 @@ function monitorText(agent) {
 }
 
 function renderStats() {
+  const hs = $('herdr-status');
+  if (hs) {
+    const live = state.agents.filter((a) => herdrAgents[a.id.toLowerCase()]).length;
+    hs.className = 'herdr-status' + (herdrAvailable ? ' live' : '');
+    hs.textContent = herdrAvailable
+      ? `● Herdr live — ${live}/${state.agents.length} agents in panes (workspace game-agents)`
+      : '○ Herdr offline — simulation only (start server.py inside a Herdr pane)';
+  }
   const count = (s) => state.agents.filter((a) => a.status === s).length;
   $('stat-working').textContent = count('working');
   $('stat-idle').textContent = count('idle');
@@ -265,6 +278,13 @@ function renderStats() {
   $('stat-done').textContent = count('done');
   $('stat-tasks-done').textContent = state.agents
     .reduce((n, a) => n + a.tasks.filter((t) => t.status === 'done').length, 0);
+}
+
+function herdrChip(a) {
+  const h = herdrAgents[a.id.toLowerCase()];
+  if (!herdrAvailable) return '<span class="herdr-chip" title="Herdr unreachable — run the dashboard via server.py inside Herdr">herdr · offline</span>';
+  if (!h) return '<span class="herdr-chip" title="No live Herdr agent with this name — run tools/herdr/setup-agents.sh --orient inside Herdr">herdr · no pane</span>';
+  return `<span class="herdr-chip live" title="Live Herdr agent in pane ${esc(h.pane_id || '')}">herdr <span class="h-status">${esc(h.status || '?')}</span>${h.pane_id ? ` · ${esc(h.pane_id)}` : ''}</span>`;
 }
 
 function renderDesks() {
@@ -288,6 +308,7 @@ function renderDesks() {
       </div>
       <span class="desk-name">${esc(a.name)}</span>
       <span class="desk-role">${esc(a.role)}</span>
+      <span>${herdrChip(a)}</span>
       <div class="desk-progress" aria-hidden="true"><div style="width:${a.progress}%"></div></div>
     </div>`).join('');
   // Re-rendering every tick must not steal keyboard focus from a desk.
@@ -316,6 +337,9 @@ function renderDetail() {
         <span class="chip" title="Auto-derived from status">Sentiment: ${esc(sentimentFor(a))}</span>
       </dd></div>
       <div><dt>Current task</dt><dd>${esc(a.currentTask || '—')}</dd></div>
+      <div><dt>Herdr terminal</dt><dd>${herdrAgents[a.id.toLowerCase()]
+        ? `<span class="chip"><span class="agent-dot status-${esc(herdrAgents[a.id.toLowerCase()].status === 'working' ? 'working' : herdrAgents[a.id.toLowerCase()].status === 'blocked' ? 'blocked' : 'idle')}"></span>${esc(herdrAgents[a.id.toLowerCase()].status || '?')}</span> ${esc(herdrAgents[a.id.toLowerCase()].pane_id || '')} <span class="chip">live</span>`
+        : '<span class="chip">no live pane</span>'}</dd></div>
       <div><dt>Progress (${Math.round(a.progress)}%)</dt><dd>
         <div class="progress-track" role="progressbar" aria-label="${esc(a.name)} progress"
              aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(a.progress)}">
@@ -446,6 +470,23 @@ function bindEvents() {
   });
 }
 
+/* ---------- Herdr live polling ---------- */
+
+let herdrSig = '';
+async function pollHerdr() {
+  try {
+    const res = await fetch('/api/herdr', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const next = {};
+    for (const h of (data.agents || [])) next[String(h.name).toLowerCase()] = h;
+    const sig = JSON.stringify([data.available, Object.values(next).map((h) => [h.name, h.status, h.pane_id]).sort()]);
+    herdrAgents = next;
+    herdrAvailable = Boolean(data.available);
+    if (sig !== herdrSig) { herdrSig = sig; if (state) renderAll(); }
+  } catch (e) { /* file:// or no server: simulation-only mode */ }
+}
+
 /* ---------- init ---------- */
 
 async function init() {
@@ -454,7 +495,9 @@ async function init() {
     .map((a) => `<option value="${esc(a.id)}">${esc(a.name)} — ${esc(a.role)}</option>`).join('');
   bindEvents();
   renderAll();
+  pollHerdr();
   setInterval(tick, TICK_MS);
+  setInterval(pollHerdr, 5000);
 }
 
 init();

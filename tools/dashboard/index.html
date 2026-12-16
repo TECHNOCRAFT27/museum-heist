@@ -11,6 +11,7 @@
   <div>
     <h1>Virtual Office</h1>
     <p class="subtitle">Museum Heist co-op &mdash; Bob &amp; Joe carry the glass frame</p>
+    <p class="herdr-status" id="herdr-status">Herdr: checking&hellip;</p>
   </div>
   <dl class="stats" id="stats" aria-label="Team stats">
     <div class="stat"><dt>Working</dt><dd id="stat-working">0</dd></div>
@@ -85,7 +86,8 @@
 </section>
 
 <footer class="footer">
-  <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.</p>
+  <p>State persists to <code>localStorage</code> and, when served by <code>server.py</code>, to <code>state.json</code> via <code>/api/state</code>.
+  Live terminal state comes from Herdr via <code>/api/herdr</code> (workspace <code>game-agents</code>; see <code>tools/herdr/</code>) &mdash; Herdr is our multiplexer, tmux is not used.</p>
 </footer>
 
 <script src="app.js"></script>

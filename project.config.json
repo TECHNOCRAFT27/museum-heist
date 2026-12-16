@@ -66,5 +66,13 @@
       "preset": "Web",
       "output": "build/web/index.html"
     }
+  },
+  "herdr": {
+    "multiplexer": "Herdr (tmux is not used)",
+    "workspaceLabel": "game-agents",
+    "setup": "tools/herdr/setup-agents.sh",
+    "panesFile": "tools/herdr/panes.json",
+    "dashboardEndpoint": "GET /api/herdr (live herdr agent list, polled every 5s)",
+    "coordinatorPane": "main OpenCode pane, workspace w1 (separate from game-agents)"
   }
 }
