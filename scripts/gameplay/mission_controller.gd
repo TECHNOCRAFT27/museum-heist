@@ -54,15 +54,17 @@ func _physics_process(delta: float) -> void:
 
 
 func _on_exit_body_entered(body: Node2D) -> void:
-	if status != Status.IN_PROGRESS:
-		return
 	if body == _bob:
 		bob_in_exit = true
 	elif body == _joe:
 		joe_in_exit = true
 	else:
 		return
-	_check_win()
+	# Keep the occupancy flags accurate for the HUD/debug view even after a
+	# terminal result. _check_win() owns the IN_PROGRESS guard, so re-entry
+	# cannot emit a second completion.
+	if status == Status.IN_PROGRESS:
+		_check_win()
 
 
 func _on_exit_body_exited(body: Node2D) -> void:

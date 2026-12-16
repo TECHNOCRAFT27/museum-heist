@@ -7,6 +7,11 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ## [Unreleased]
 
+### Fixed
+
+- Mission exit occupancy flags now stay accurate when players enter after the
+  mission has already completed or failed; terminal signals remain one-shot.
+
 ### Added
 
 - Finished the Virtual Office infinite board: empty-canvas mouse/touch panning,
