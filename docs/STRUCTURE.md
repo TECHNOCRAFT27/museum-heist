@@ -45,7 +45,7 @@ Main scene after the move: `res://scenes/ui/main_menu.tscn` (was `res://ui/main_
 | Audio | `assets/audio/` |
 | Shaders | `assets/shaders/` |
 | 3D models | `assets/models/` |
-| Reference material, mockups, notes for art | `assets/reference/` (not loaded by the game) |
+| Reference material, mockups, notes for art | `assets/reference/` (not loaded by the game); the design board is `docs/gameidea.svg` + transcription in `docs/GAME_DESIGN.md` |
 | Third-party/editor addons | `addons/` (e.g. `addons/godot_mcp_toolkit/`) |
 | Dashboard and dev tools | `tools/dashboard/` |
 | Agent definitions | `agents/` |

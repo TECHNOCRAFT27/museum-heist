@@ -7,6 +7,12 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ## [Unreleased]
 
+### Changed
+
+- Canonical copy of the design board is now `docs/gameidea.svg`
+  (transcribed in `docs/GAME_DESIGN.md`); removed the duplicate scan
+  from `assets/reference/` (same artwork, only Inkscape metadata differed).
+
 ### Added
 
 - Split-screen co-op camera (`scenes/camera/split_screen_rig.tscn`,

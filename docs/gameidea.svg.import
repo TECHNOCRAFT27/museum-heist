@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://fwhrhiwpgk85"
-path="res://.godot/imported/gameidea.svg-848936318e0ffcd8e6c4a0c2abbf5eb1.ctex"
+uid="uid://b2oruvmqhnvbt"
+path="res://.godot/imported/gameidea.svg-192abe3d470de1d12599233471b24dce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/reference/gameidea.svg"
-dest_files=["res://.godot/imported/gameidea.svg-848936318e0ffcd8e6c4a0c2abbf5eb1.ctex"]
+source_file="res://docs/gameidea.svg"
+dest_files=["res://.godot/imported/gameidea.svg-192abe3d470de1d12599233471b24dce.ctex"]
 
 [params]
 
