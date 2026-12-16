@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-16T13:35:32+00:00",
   "note": "Model registry + routing policy for the agent team. Source of truth for the available model list is OpenCode's /model picker (`tools.opencode.models`); this file mirrors the opencode + ollama providers on this machine. No public benchmark numbers are known for these recent models, so tiers are PROVISIONAL: tools/loop/chain.py records observed successes/failures per model (`observed`) and routing automatically avoids models that fail often. Never route to a model with status alpha/deprecated unless it is the only option.",
   "policy": {
     "severity_to_tier": {
@@ -17,10 +17,10 @@
         "opencode/flint-v1.1-free"
       ],
       "standard": [
+        "opencode/iceman-free",
         "opencode/muse-ember-1.1-free",
         "opencode/deepseek-v4.1-flash-free",
-        "opencode/tidepool-alpha-free",
-        "opencode/iceman-free"
+        "opencode/tidepool-alpha-free"
       ],
       "heavy": [
         "opencode/subq-savant-1.4-free",

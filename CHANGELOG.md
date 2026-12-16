@@ -9,6 +9,12 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 
 ### Added
 
+- Finished the Virtual Office infinite board: empty-canvas mouse/touch panning,
+  pointer-anchored wheel zoom, keyboard pan/zoom, visible zoom/reset/fit-all and
+  confirmed reset-board controls, persisted widget geometry and viewport, and
+  fit/reset packing that avoids widget overlap. Resize and widget controls no
+  longer leak pointer events into canvas panning.
+
 - Added a procedural polished-marble gallery floor shader, applied to Museum and Playground, plus seamless velvet-carpet and museum-wallpaper vector textures for room dressing.
 
 ### Added
@@ -17,6 +23,11 @@ version numbers follow [Semantic Versioning](https://semver.org/) once
 - Improved board fit scale and varied card accent colors; added live panel/link/layout context in its toolbar.
 
 ### Changed
+
+- Restricted dashboard API reads and writes to loopback clients, tightened
+  game-tuning and Herdr dispatch input checks, and documented route behavior
+  plus the server-side-only OpenAI key requirement. AI compilation and model
+  listing require `OPENAI_API_KEY`; other dashboard controls work without it.
 
 - Dashboard now has validated live controls for player speed, camera merge /
   split distance, glass target and safe tolerance; a running Godot game polls

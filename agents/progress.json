@@ -1,12 +1,18 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-16T20:05:00+05:30",
   "items": [
     {
       "id": "p1",
       "title": "Project restructured + GitHub repo with version control",
       "status": "done",
       "note": "v0.1.0 tagged, docs + CHANGELOG"
+    },
+    {
+      "id": "p10",
+      "title": "Fresh Web export (build/web) + final museum playtest",
+      "status": "todo",
+      "note": "playtest now: F5 in Godot"
     },
     {
       "id": "p2",
@@ -40,9 +46,9 @@
     },
     {
       "id": "p7",
-      "title": "Fix Godot errors and integrate the new sprites",
+      "title": "Dashboard: fix canvas audit findings (Codex) + sync roster",
       "status": "now",
-      "note": "patch + scout agents hired"
+      "note": "blocker: widgets hidden by default; wheel-over-content zooms; corrupted links abort init"
     },
     {
       "id": "p8",
@@ -57,10 +63,22 @@
       "note": ""
     },
     {
-      "id": "p10",
-      "title": "Fresh Web export (build/web) + final museum playtest",
-      "status": "todo",
-      "note": "playtest now: F5 in Godot"
+      "id": "p11",
+      "title": "HR performance system + rewards/penalties + calendar",
+      "status": "done",
+      "note": "hr agent, performance.json, calendar.json, Friday Awards"
+    },
+    {
+      "id": "p12",
+      "title": "Skill training for every agent role",
+      "status": "done",
+      "note": "docs/SKILLS_TRAINING.md"
+    },
+    {
+      "id": "p13",
+      "title": "Art direction + museum floor shader + painted sprites",
+      "status": "done",
+      "note": "docs/ART_DIRECTION.md, gallery_floor shader"
     }
   ]
 }

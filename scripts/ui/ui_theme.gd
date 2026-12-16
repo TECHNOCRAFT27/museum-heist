@@ -41,11 +41,15 @@ const SECONDARY_BG_PRESSED := Color(0.06, 0.07, 0.10, 1.0)
 const SECONDARY_BORDER := Color(0.58, 0.55, 0.48, 0.90)
 const SECONDARY_BORDER_HOVER := Color(0.68, 0.55, 0.22, 0.95)
 
+const BACKGROUND := Color(0.03, 0.035, 0.05) ## Full-screen menu backdrop.
+const DIM := Color(0.0, 0.0, 0.0, 0.68) ## Modal scrim behind centred panels.
+
 # --- Type scale --------------------------------------------------------------
 
 const TYPE_CAPTION := 12
 const TYPE_BODY := 14
 const TYPE_EMPHASIS := 16
+const TYPE_BUTTON := 18
 const TYPE_PANEL_TITLE := 20
 const TYPE_SCREEN_TITLE := 34
 const TYPE_SCREEN_TITLE_LARGE := 40
@@ -80,6 +84,29 @@ static func apply_panel(panel: PanelContainer, bg: Color = PANEL_BG_OPAQUE) -> v
 	if panel == null:
 		return
 	panel.add_theme_stylebox_override("panel", make_panel_style(bg))
+
+
+## Nested panel (e.g. the settings drawer inside a menu): same radius and
+## padding as a normal panel, but the quieter secondary surface and border.
+static func apply_secondary_panel(panel: PanelContainer) -> void:
+	if panel == null:
+		return
+	panel.add_theme_stylebox_override("panel",
+			make_panel_style(SECONDARY_BG, PANEL_BORDER_MUTED))
+
+
+## Solid backdrop behind a full-screen menu.
+static func apply_background(rect: ColorRect, color: Color = BACKGROUND) -> void:
+	if rect == null:
+		return
+	rect.color = color
+
+
+## Modal scrim behind a centred panel (pause / result screens).
+static func apply_dim(rect: ColorRect, color: Color = DIM) -> void:
+	if rect == null:
+		return
+	rect.color = color
 
 
 ## Recolour an existing panel's border (e.g. result outcome) while keeping
@@ -171,6 +198,7 @@ static func apply_button(button: Button, kind: int) -> void:
 	button.add_theme_stylebox_override("hover_pressed", button_style(kind, ButtonState.HOVER_PRESSED))
 	button.add_theme_stylebox_override("focus", button_style(kind, ButtonState.FOCUS))
 	button.add_theme_stylebox_override("disabled", button_style(kind, ButtonState.DISABLED))
+	button.add_theme_font_size_override("font_size", TYPE_BUTTON)
 	if kind == ButtonKind.PRIMARY:
 		button.add_theme_color_override("font_color", TEXT_ON_GOLD)
 		button.add_theme_color_override("font_hover_color", TEXT_ON_GOLD)
@@ -235,6 +263,7 @@ static func apply_checkbox(check_box: CheckBox) -> void:
 	check_box.add_theme_color_override("font_hover_pressed_color", GOLD_BRIGHT)
 	check_box.add_theme_color_override("font_focus_color", TEXT_PRIMARY)
 	check_box.add_theme_color_override("font_disabled_color", TEXT_SECONDARY)
+	check_box.add_theme_font_size_override("font_size", TYPE_EMPHASIS)
 	check_box.add_theme_constant_override("h_separation", 8)
 	check_box.add_theme_icon_override("checked", _make_checkbox_icon(true, false))
 	check_box.add_theme_icon_override("unchecked", _make_checkbox_icon(false, false))
@@ -279,3 +308,28 @@ static func apply_label(label: Label, font_size: int, color: Color) -> void:
 		return
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+
+
+# --- Semantic label roles ----------------------------------------------------
+# Prefer these in UI scripts so hierarchy stays consistent across screens:
+# screen title (gold, largest) > subtitle (muted emphasis) > body (primary)
+# > caption (secondary, smallest).
+
+static func apply_screen_title(label: Label, color: Color = ACCENT_GOLD, large: bool = false) -> void:
+	apply_label(label, TYPE_SCREEN_TITLE_LARGE if large else TYPE_SCREEN_TITLE, color)
+
+
+static func apply_panel_title(label: Label, color: Color = ACCENT_GOLD) -> void:
+	apply_label(label, TYPE_PANEL_TITLE, color)
+
+
+static func apply_subtitle(label: Label) -> void:
+	apply_label(label, TYPE_EMPHASIS, TEXT_SECONDARY)
+
+
+static func apply_body(label: Label, color: Color = TEXT_PRIMARY) -> void:
+	apply_label(label, TYPE_BODY, color)
+
+
+static func apply_caption(label: Label) -> void:
+	apply_label(label, TYPE_CAPTION, TEXT_SECONDARY)

@@ -54,9 +54,13 @@ func _on_request_completed(result: int, response_code: int, _headers: PackedStri
 	var next_values: Variant = decoded.get("values", {})
 	if next_revision <= revision or not next_values is Dictionary:
 		return
+	# Merge over the defaults: a partial or malformed payload keeps the
+	# built-in value for every key it does not supply.
+	var merged := DEFAULTS.duplicate()
 	for key: String in DEFAULTS:
-		if not next_values.has(key) or not (next_values[key] is int or next_values[key] is float):
-			return
-	values = next_values.duplicate()
+		var value: Variant = next_values.get(key)
+		if value is int or value is float:
+			merged[key] = float(value)
+	values = merged
 	revision = next_revision
 	settings_changed.emit(values.duplicate())

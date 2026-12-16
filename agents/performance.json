@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-16T10:31:47Z",
+  "updated_at": "2026-12-16T14:19:09Z",
   "note": "HR-owned scoring state. Written by tools/loop/loop.py from verified outcomes; the dashboard HR panel reads it via GET /api/performance. Never edit XP without appending an events[] entry.",
   "scoring": {
     "task_completed": 10,
@@ -21,10 +21,10 @@
   },
   "agents": {
     "atlas": {
-      "xp": 155,
+      "xp": 165,
       "strikes": 0,
-      "streak": 4,
-      "tasks_done": 5,
+      "streak": 5,
+      "tasks_done": 6,
       "tasks_failed": 0,
       "badges": [
         "Reliable"
@@ -32,10 +32,10 @@
       "status": "active"
     },
     "nova": {
-      "xp": 110,
+      "xp": 120,
       "strikes": 1,
-      "streak": 1,
-      "tasks_done": 3,
+      "streak": 2,
+      "tasks_done": 4,
       "tasks_failed": 0,
       "badges": [
         "Reliable"
@@ -43,36 +43,36 @@
       "status": "active"
     },
     "pixel": {
-      "xp": 75,
+      "xp": 85,
       "strikes": 1,
-      "streak": 1,
-      "tasks_done": 3,
+      "streak": 2,
+      "tasks_done": 4,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "prism": {
-      "xp": 60,
+      "xp": 70,
       "strikes": 2,
-      "streak": 1,
-      "tasks_done": 2,
+      "streak": 2,
+      "tasks_done": 3,
       "tasks_failed": 1,
       "badges": [],
       "status": "active"
     },
     "echo": {
-      "xp": 45,
-      "strikes": 1,
-      "streak": 1,
+      "xp": 40,
+      "strikes": 2,
+      "streak": 0,
       "tasks_done": 2,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "sentinel": {
-      "xp": 80,
-      "strikes": 1,
-      "streak": 1,
+      "xp": 75,
+      "strikes": 2,
+      "streak": 0,
       "tasks_done": 2,
       "tasks_failed": 0,
       "badges": [],
@@ -88,19 +88,19 @@
       "status": "active"
     },
     "patch": {
-      "xp": 0,
+      "xp": 10,
       "strikes": 0,
-      "streak": 0,
-      "tasks_done": 0,
+      "streak": 1,
+      "tasks_done": 1,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
     },
     "scout": {
-      "xp": 0,
+      "xp": 10,
       "strikes": 0,
-      "streak": 0,
-      "tasks_done": 0,
+      "streak": 1,
+      "tasks_done": 1,
       "tasks_failed": 0,
       "badges": [],
       "status": "active"
@@ -343,6 +343,78 @@
       "kind": "onboarded",
       "xp_after": 0,
       "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "atlas",
+      "delta": 10,
+      "reason": "verified shipped: supervisor dispatch round - docs/ASSIGNMENTS.md + agents/state.json reconciliation for 11 agents (13c2478); no game code touched",
+      "kind": "task_completed",
+      "xp_after": 165,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "nova",
+      "delta": 10,
+      "reason": "verified shipped: camera hardening + game feel/tuning (4734ae1: scripts/camera/split_screen_rig.gd, scripts/gameplay/coop_player.gd, scripts/gameplay/game_tuning.gd); review probe camera checks pass. p8 glass-tilt code not found - remains open, not scored as done",
+      "kind": "task_completed",
+      "xp_after": 120,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "pixel",
+      "delta": 10,
+      "reason": "verified shipped: museum layout pass (5dc3367, b9ad54c; scenes/levels/museum.tscn); reviewed exit/stand overlap remediated (ShapeStandD now y=260, clear of ExitZone y=40-160) and tests/review_probe.tscn reports PROBE_RESULT failures=0",
+      "kind": "task_completed",
+      "xp_after": 85,
+      "strikes_after": 1
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "prism",
+      "delta": 10,
+      "reason": "verified shipped: design-board/painted sprites + textures/shaders with Godot .import settings (9e84812, 7795b1a, 5526b32, b9ad54c); godot --headless --import exits 0",
+      "kind": "task_completed",
+      "xp_after": 70,
+      "strikes_after": 2
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "patch",
+      "delta": 10,
+      "reason": "verified p7 outcome: new sprite imports integrated and all levels run headless with 0 script errors / 0 warnings (b9ad54c; tests/REVIEW.md snapshot). File-level authorship shared - credited to the p7 owner",
+      "kind": "task_completed",
+      "xp_after": 10,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "scout",
+      "delta": 10,
+      "reason": "verified shipped: tests/REVIEW.md code review with file:line findings + tests/review_probe.gd; probe now reports PROBE_RESULT failures=0 (b9ad54c)",
+      "kind": "task_completed",
+      "xp_after": 10,
+      "strikes_after": 0
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "echo",
+      "delta": -5,
+      "reason": "timeout/inaction: assigned UI label overhaul finish has no artifact in scenes/ui or scripts/ui after the round dispatch; no pause UI exists. +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 40,
+      "strikes_after": 2
+    },
+    {
+      "time": "2026-12-16T14:19:09Z",
+      "agent": "sentinel",
+      "delta": -5,
+      "reason": "timeout/inaction: assigned QA round-2 report not delivered - tests/QA_REPORT.md unchanged since 29afb2a (pre-round); no new QA evidence. +1 strike, streak reset",
+      "kind": "timeout",
+      "xp_after": 75,
+      "strikes_after": 2
     }
   ],
   "alumni": []

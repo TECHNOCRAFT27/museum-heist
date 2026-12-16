@@ -254,10 +254,10 @@ code {
   align-items: start;
   grid-auto-flow: row;
 }
-.board-toolbar { position: sticky; top: 8px; z-index: 30; display:flex; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 24px); margin:8px auto; padding:8px 12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--ink-800); color:var(--muted); }
-.board-viewport { display:none; height:calc(100vh - 190px); min-height:420px; overflow:hidden; position:relative; margin:0 16px 24px; border:1px solid var(--line); border-radius:var(--radius); background-color:#0b0b0e; background-image:radial-gradient(#49423a 1px,transparent 1px); background-size:24px 24px; touch-action:none; }
+.board-toolbar { position: sticky; top: 8px; z-index: 30; display:flex; flex-wrap:wrap; align-items:center; gap:8px; width:max-content; max-width:calc(100% - 24px); margin:8px auto; padding:8px 12px; border:1px solid var(--line); border-radius:var(--radius); background:var(--ink-800); color:var(--muted); }
+.board-viewport { display:none; height:calc(100vh - 190px); min-height:360px; overflow:hidden; position:relative; margin:0 16px 24px; border:1px solid var(--line); border-radius:var(--radius); background-color:#0b0b0e; background-image:radial-gradient(#49423a 1px,transparent 1px); background-size:24px 24px; touch-action:none; outline-offset:4px; }
 body.visual-board .board-viewport { display:block; }
-body.visual-board .widget-grid { position:absolute; inset:0 auto auto 0; display:block; width:1px; height:1px; padding:0; transform-origin:0 0; }
+body.visual-board .widget-grid { position:absolute; inset:0 auto auto 0; display:block; width:1px; height:1px; padding:0; transform-origin:0 0; transition:transform 110ms ease-out; will-change:transform; }
 body.visual-board .widget-grid .widget { position:absolute; width:440px; height:360px; max-width:none; }
 body.visual-board .widget-grid .widget-office { height:520px; }
 body.visual-board .widget-grid .widget-board { height:520px; }
@@ -1039,6 +1039,10 @@ select:focus-visible, input[type="text"]:focus-visible, textarea:focus-visible {
   .stat dd { font-size: 21px; }
   .switch { margin-left: 0; }
   .widget.card { padding: 12px; }
+  body.visual-board .board-toolbar { position: relative; top: auto; width: calc(100% - 16px); max-width: none; margin: 8px; justify-content: flex-start; }
+  body.visual-board .board-toolbar > span:last-child { flex-basis: 100%; }
+  body.visual-board .board-viewport { height: calc(100dvh - 230px); min-height: 320px; margin: 0 8px 16px; }
+  body.visual-board .board-minimap { right: 12px; bottom: 12px; width: 144px; height: 98px; }
 }
 
 @media (max-width: 480px) {

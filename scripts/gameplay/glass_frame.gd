@@ -53,6 +53,14 @@ const STATE_COLORS := {
 @export var positive_tolerance_m: float = 1.0
 @export var negative_tolerance_m: float = 1.0
 
+@export_group("Stress feedback")
+## Colour the glass tints toward as |gap| approaches the tolerance.
+@export var stress_tint: Color = Color(1.0, 0.3, 0.12, 1.0)
+## Maximum rattle offset of the glass slab at the tolerance edge, in pixels.
+@export var stress_shake_px: float = 2.5
+## Rattle speed in radians per second.
+@export var stress_shake_speed: float = 46.0
+
 @export_group("Environment collision")
 ## Optional by design. Older regression scenes have no detector and stay unchanged.
 @export var collision_detector_path: NodePath = ^"../GlassCollisionDetector"
@@ -77,6 +85,8 @@ var failure_count := 0
 
 var _failure_emitted := false
 var _failure_phase_frames_left := 0
+var _stress := 0.0
+var _stress_time := 0.0
 
 var _bob: Node2D
 var _joe: Node2D
@@ -111,17 +121,18 @@ func _ready() -> void:
 
 
 func _apply_tuning(values: Dictionary) -> void:
-	target_distance_m = float(values.get("target_distance_m", target_distance_m))
-	positive_tolerance_m = float(values.get("glass_tolerance_m", positive_tolerance_m))
+	target_distance_m = maxf(0.0, float(values.get("target_distance_m", target_distance_m)))
+	positive_tolerance_m = maxf(0.0, float(values.get("glass_tolerance_m", positive_tolerance_m)))
 	negative_tolerance_m = positive_tolerance_m
-	min_distance_m = target_distance_m - negative_tolerance_m
+	min_distance_m = maxf(0.0, target_distance_m - negative_tolerance_m)
 	max_distance_m = target_distance_m + positive_tolerance_m
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	match carry_state:
 		CarryState.CARRYING:
 			_update_glass()
+			_update_stress(delta)
 			# Environment contact wins over a same-tick gap failure, so the
 			# recorded reason names the physical obstacle that hit the glass.
 			if _check_environment_collision():
@@ -214,6 +225,32 @@ func _update_state() -> void:
 		state_changed.emit(distance_state, distance_m)
 
 
+## Visual-only feedback: as |gap| closes on the tolerance the glass tints
+## toward the danger colour and rattles harder. It never moves the players,
+## the hold points or the collision footprint.
+func _update_stress(delta: float) -> void:
+	var tolerance := maxf(positive_tolerance_m if gap_m >= 0.0 else negative_tolerance_m, 0.0001)
+	_stress = clampf(absf(gap_m) / tolerance, 0.0, 1.0)
+	_stress_time += delta * (1.0 + _stress * 2.0)
+	var eased := _stress * _stress
+
+	var base: Color = STATE_COLORS[distance_state]
+	var hot := base.lerp(stress_tint, eased * 0.85)
+	_outline.default_color = Color(hot.r, hot.g, hot.b, 0.95)
+	_bob_grip.color = hot
+	_joe_grip.color = hot
+	_readout.add_theme_color_override("font_color", hot)
+	_panel.modulate = Color(1.0, 1.0 - eased * 0.25, 1.0 - eased * 0.30, 1.0)
+
+	var amplitude := stress_shake_px * eased
+	var shake := Vector2(
+		sin(_stress_time * stress_shake_speed) + 0.45 * sin(_stress_time * stress_shake_speed * 2.3 + 1.7),
+		cos(_stress_time * stress_shake_speed * 0.87 + 0.6) + 0.45 * cos(_stress_time * stress_shake_speed * 1.9)
+	) * amplitude * 0.5
+	_panel.position = shake
+	_outline.position = shake
+
+
 func _check_environment_collision() -> bool:
 	if _collision_detector == null:
 		return false
@@ -298,6 +335,8 @@ func _set_carry_state(new_state: CarryState) -> void:
 func _apply_broken_visual() -> void:
 	# Ghost the baked-colour glass sprite; the outline, grips and readout
 	# below carry the failure colour.
+	_panel.position = Vector2.ZERO
+	_outline.position = Vector2.ZERO
 	_panel.modulate = Color(0.6, 0.6, 0.65, 0.45)
 	_outline.default_color = Color(0.85, 0.28, 0.28, 0.55)
 	_bob_grip.color = Color(0.55, 0.55, 0.60, 0.8)
@@ -348,4 +387,5 @@ func get_debug_state() -> Dictionary:
 		"failure_distance_m": failure_distance_m,
 		"failure_position": failure_position,
 		"collision_detector_available": _collision_detector != null,
+		"stress": _stress,
 	}

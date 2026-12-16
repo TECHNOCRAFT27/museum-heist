@@ -20,6 +20,23 @@ const BODY_TEXTURES := {
 ## Colour of the floating name label (lightened body colour, set in bob.gd/joe.gd).
 @export var name_color: Color = Color.WHITE
 
+@export_group("Feel")
+## How fast the character reaches full speed (px/s squared). 0 = instant.
+@export var acceleration: float = 1500.0
+## How fast the character stops without input (px/s squared). 0 = instant.
+@export var deceleration: float = 1900.0
+## Vertical bounce of the body sprite while walking, in pixels.
+@export var walk_bob_amplitude: float = 2.4
+## Bob cycles per pixel travelled (higher = quicker steps).
+@export var walk_bob_frequency: float = 0.055
+## Sideways lean toward the movement direction, in pixels.
+@export var walk_lean: float = 1.4
+
+var _body_sprite: Sprite2D
+var _body_base_offset := Vector2.ZERO
+var _body_base_rotation := 0.0
+var _walk_phase := 0.0
+
 
 func _ready() -> void:
 	# Top-down movement: no floor/ceiling concept.
@@ -37,6 +54,10 @@ func _ready() -> void:
 		sprite.centered = true
 		sprite.offset = Vector2.ZERO
 		sprite.scale = Vector2(0.58, 0.58)
+	if sprite:
+		_body_sprite = sprite
+		_body_base_offset = sprite.offset
+		_body_base_rotation = sprite.rotation
 	var body := get_node_or_null("Body") as Polygon2D
 	if body:
 		body.color = body_color
@@ -54,10 +75,10 @@ func _ready() -> void:
 
 
 func _apply_tuning(values: Dictionary) -> void:
-	speed = float(values.get("player_speed", speed))
+	speed = maxf(0.0, float(values.get("player_speed", speed)))
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var direction := Input.get_vector(
 		action_prefix + "_left",
 		action_prefix + "_right",
@@ -65,5 +86,31 @@ func _physics_process(_delta: float) -> void:
 		action_prefix + "_down"
 	)
 
-	velocity = direction * speed
+	# Ease toward the input instead of snapping: quick to start, quick to
+	# stop, but never a hard 0-100 jump.
+	var target_velocity := direction * speed
+	var rate := acceleration if direction != Vector2.ZERO else deceleration
+	if rate > 0.0:
+		velocity = velocity.move_toward(target_velocity, rate * delta)
+	else:
+		velocity = target_velocity
 	move_and_slide()
+	_update_walk_visual(direction, delta)
+
+
+func _update_walk_visual(direction: Vector2, delta: float) -> void:
+	if _body_sprite == null:
+		return
+	var speed_ratio := clampf(velocity.length() / maxf(speed, 1.0), 0.0, 1.0)
+	# The art is drawn front-facing: mirroring is the readable left/right
+	# facing cue. Vertical-only movement keeps the last side.
+	if absf(direction.x) > 0.05:
+		_body_sprite.flip_h = direction.x < 0.0
+	if speed_ratio > 0.01:
+		_walk_phase = fmod(_walk_phase + velocity.length() * delta * walk_bob_frequency, TAU)
+	var bob := absf(sin(_walk_phase)) * walk_bob_amplitude * speed_ratio
+	var lean := direction.x * walk_lean * speed_ratio
+	_body_sprite.offset = _body_base_offset + Vector2(lean, -bob)
+	# Small counter-tilt sells the step without moving the collision circle.
+	var tilt := sin(_walk_phase) * 0.025 * speed_ratio
+	_body_sprite.rotation = _body_base_rotation + (tilt if not _body_sprite.flip_h else -tilt)

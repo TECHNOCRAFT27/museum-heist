@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/camera/split_screen_rig.tscn" id="5_split"]
 [ext_resource type="Script" path="res://scripts/gameplay/shared_camera.gd" id="6_cam"]
 [ext_resource type="Material" path="res://materials/gallery_floor.tres" id="7_floor"]
+[ext_resource type="PackedScene" path="res://scenes/props/museum_pedestal.tscn" id="8_pedestal"]
+[ext_resource type="Texture2D" uid="uid://dhf4cn1dpa3k6" path="res://assets/sprites/velvet_rope.svg" id="9_rope"]
+[ext_resource type="Texture2D" uid="uid://8or83k5ln7ew" path="res://assets/sprites/security_sensor.svg" id="10_sensor"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bn60o"]
 size = Vector2(1152, 40)
@@ -22,6 +25,18 @@ size = Vector2(40, 648)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0bkgr"]
 size = Vector2(90, 220)
+
+[sub_resource type="Gradient" id="Gradient_warm"]
+offsets = PackedFloat32Array(0, 0.45, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 0.75, 1, 1, 1, 0.35, 1, 1, 1, 0.12, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_warm"]
+gradient = SubResource("Gradient_warm")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
 
 [node name="Playground" type="Node2D" unique_id=892170275]
 
@@ -80,6 +95,103 @@ polygon = PackedVector2Array(-20, -324, 20, -324, 20, 324, -20, 324)
 position = Vector2(576, 300)
 color = Color(0.28, 0.3, 0.36, 1)
 polygon = PackedVector2Array(-45, -110, 45, -110, 45, 110, -45, 110)
+
+[node name="PillarFace" type="Polygon2D" parent="WallVisuals"]
+position = Vector2(576, 300)
+z_index = 1
+color = Color(0.22, 0.17, 0.2, 1)
+polygon = PackedVector2Array(-45, 0, 0, 14, 45, 0, 45, 110, 0, 110, -45, 110)
+
+[node name="PillarCap" type="Polygon2D" parent="WallVisuals"]
+position = Vector2(576, 300)
+z_index = 2
+color = Color(0.72, 0.62, 0.47, 1)
+polygon = PackedVector2Array(-45, -110, 0, -128, 45, -110, 45, 0, 0, 14, -45, 0)
+
+[node name="PillarShadow" type="Polygon2D" parent="WallVisuals"]
+z_index = -3
+color = Color(0.02, 0.02, 0.03, 0.3)
+polygon = PackedVector2Array(531, 410, 621, 410, 621, 424, 531, 424)
+
+[node name="BorderTopCap" type="Polygon2D" parent="WallVisuals"]
+color = Color(0.6, 0.52, 0.4, 1)
+polygon = PackedVector2Array(0, 14, 1152, 14, 1152, 36, 0, 36)
+
+[node name="BorderTopShadow" type="Polygon2D" parent="WallVisuals"]
+z_index = -3
+color = Color(0.02, 0.02, 0.03, 0.32)
+polygon = PackedVector2Array(0, 40, 1152, 40, 1152, 52, 0, 52)
+
+[node name="BorderBottomCap" type="Polygon2D" parent="WallVisuals"]
+color = Color(0.6, 0.52, 0.4, 1)
+polygon = PackedVector2Array(0, 612, 1152, 612, 1152, 634, 0, 634)
+
+[node name="BorderBottomShadow" type="Polygon2D" parent="WallVisuals"]
+z_index = -3
+color = Color(0.02, 0.02, 0.03, 0.32)
+polygon = PackedVector2Array(0, 596, 1152, 596, 1152, 608, 0, 608)
+
+[node name="BorderLeftCap" type="Polygon2D" parent="WallVisuals"]
+color = Color(0.6, 0.52, 0.4, 1)
+polygon = PackedVector2Array(14, 0, 36, 0, 36, 648, 14, 648)
+
+[node name="BorderRightCap" type="Polygon2D" parent="WallVisuals"]
+color = Color(0.6, 0.52, 0.4, 1)
+polygon = PackedVector2Array(1116, 0, 1138, 0, 1138, 648, 1116, 648)
+
+[node name="Lighting" type="Node2D" parent="."]
+
+[node name="MoodTint" type="CanvasModulate" parent="Lighting"]
+color = Color(0.88, 0.85, 0.82, 1)
+
+[node name="WashCenter" type="Polygon2D" parent="Lighting"]
+z_index = -5
+position = Vector2(576, 324)
+color = Color(1, 0.76, 0.46, 0.16)
+texture = SubResource("GradientTexture2D_warm")
+polygon = PackedVector2Array(-360, -260, 360, -260, 360, 260, -360, 260)
+uv = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+
+[node name="PoolCenter" type="PointLight2D" parent="Lighting"]
+position = Vector2(576, 324)
+color = Color(1, 0.8, 0.55, 1)
+energy = 0.45
+texture = SubResource("GradientTexture2D_warm")
+texture_scale = 3.0
+
+[node name="PoolStart" type="PointLight2D" parent="Lighting"]
+position = Vector2(576, 520)
+color = Color(1, 0.78, 0.5, 1)
+energy = 0.4
+texture = SubResource("GradientTexture2D_warm")
+texture_scale = 2.2
+
+[node name="Exhibits" type="Node2D" parent="."]
+
+[node name="PedestalWest" parent="Exhibits" instance=ExtResource("8_pedestal")]
+position = Vector2(180, 180)
+collision_layer = 0
+
+[node name="PedestalEast" parent="Exhibits" instance=ExtResource("8_pedestal")]
+position = Vector2(980, 480)
+collision_layer = 0
+
+[node name="GalleryProps" type="Node2D" parent="."]
+
+[node name="RopeWest" type="Sprite2D" parent="GalleryProps"]
+z_index = -2
+position = Vector2(180, 246)
+texture = ExtResource("9_rope")
+
+[node name="RopeEast" type="Sprite2D" parent="GalleryProps"]
+z_index = -2
+position = Vector2(980, 546)
+texture = ExtResource("9_rope")
+
+[node name="SensorTop" type="Sprite2D" parent="GalleryProps"]
+position = Vector2(900, 34)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("10_sensor")
 
 [node name="SharedCamera" type="Camera2D" parent="."]
 position = Vector2(576, 324)

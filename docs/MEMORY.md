@@ -415,6 +415,20 @@ subagent tool for hard work. Implemented as `tools/bridge/bridge.py`
 (auto-detects the Codex CLI/Herdr pane and switches from file mailbox to
 live terminal messaging).
 
+### 2026-12-16 · skill training for every agent
+
+> "Open codecs, sorry codecs has downloaded skills for you for particular
+> roles. Check entire project and download test skills and train agent with
+> that skill. For which they can improve. If you want, you can hire more
+> agents and tell open codecs to the same."
+
+**Rectified interpretation:** inventory the skills Codex installed
+(`~/.codex/skills`, plugin cache) plus the global OpenCode skills, map the
+right ones to each agent's role, and train the agents by having them load
+their SKILL.md before working. Tell Codex to do the same. Hiring more agents
+is allowed if a skill needs a new owner. Implemented as
+`docs/SKILLS_TRAINING.md`.
+
 ## Project snapshot (keep short, update when it changes)
 
 - Game: Museum Heist, 2-player local co-op glass-carry puzzle, Godot 4.7.
@@ -481,3 +495,46 @@ edit no game code or `tools/dashboard/**`, and do not git commit.
 **Rectified interpretation:** audit existing game art, fill environment gaps with cohesive background/texture assets, create a new Godot shader that materially improves the in-game presentation, apply it to relevant scenes, and verify imports and scene runs.
 
 **Actions taken:** added an animated procedural marble-and-brass gallery floor shader/material and applied it to Museum and Playground. Added seamless velvet carpet and museum wallpaper SVG textures. Godot import and headless Museum/Playground runs exited successfully; sandbox networking caused expected MCP listener warnings.
+
+### 2026-12-16 · Roadmap to complete the game
+
+> "Read AGENTS.md and docs/MEMORY.md first. Verify your work (godot --headless --path . --import + a headless run of each touched scene). Do not git commit. Reply with files changed + verification.
+> TASK: Write docs/GAME_GOALS.md defining the roadmap to 'complete the game', using the current state (museum/playground test levels, glass carry, dynamic camera, themed UI, painted sprites, floor shader). Milestones: M1 Playable core (menu->museum->win/lose->restart, no errors), M2 Beautiful (art direction from docs/ART_DIRECTION.md everywhere: characters, props, floor, lighting, HUD), M3 Complete (2 full levels, audio, juice: particles/screen shake, pause menu, settings, web export). Each milestone: checklist with owner paths. Also update agents/state.json with every agent's current task. Keep it short."
+
+**Rectified interpretation:** publish a short owner-mapped roadmap in
+`docs/GAME_GOALS.md` (M1 playable core, M2 art-direction coverage, M3
+shippable completeness) and align `agents/state.json` so every agent's
+current task serves it. No git commit; verify with Godot import/headless run
+and JSON validation.
+
+**Actions taken:** wrote `docs/GAME_GOALS.md`; reassigned all 11 agents in
+`agents/state.json` to roadmap tasks; Godot import, headless museum run and
+JSON validation pass.
+
+### 2026-12-16 · QA playtest smoke round 2 (Sentinel)
+
+> "Read AGENTS.md and docs/MEMORY.md first. Verify your work (godot --headless --path . --import + a headless run of each touched scene). Do not git commit. Reply with files changed + verification.
+> TASK (QA): playtest smoke of the current build. You own tests/**. Run import + all three levels + menu headless, capture every SCRIPT ERROR/WARNING (ignore MCP/RID noise), check the museum mission flow logically (read scripts: win needs both players in ExitZone with glass CARRYING), and write tests/QA_REPORT_ROUND2.md: PASS/FAIL per check, severity-tagged defects with repro, which owner should fix each. Do not fix code. Do not touch game files."
+
+**Rectified interpretation**
+
+- Sentinel (QA, `tests/**`) runs the round-2 playtest smoke: Godot import,
+  headless menu + museum + playground + test levels, full SCRIPT
+  ERROR/WARNING capture (MCP/RID noise excluded), and a mission-flow audit
+  (win = both players in `ExitZone` with glass `CARRYING`, failure one-shot,
+  no completion after failure).
+- Deliverable: `tests/QA_REPORT_ROUND2.md` with PASS/FAIL per check,
+  severity-tagged defects (repro + suggested owner), and prior-finding status.
+- Constraints: diagnose only - no game code fixes, no game file edits, no
+  git commit. Exit-code `0` is not evidence of a clean load (Godot exits 0
+  even on a failed scene load), so PASS is judged from the log.
+
+**Actions taken:** import and all four scene runs pass with zero SCRIPT
+ERROR/WARNING; added `tests/mission_smoke.{gd,tscn}` (12/12 PASS: exit layer
+wiring, both-players requirement, CARRYING guard, one-shot completion,
+overstretch failure, no win after failure) and wrote
+`tests/QA_REPORT_ROUND2.md`. Reported: QA2-1 flaky Tab camera-toggle probe
+(2 of 4 runs), QA2-2 exit-flag asymmetry after mission end, QA2-3 very tight
+glass entry corridor into the exit chamber (legal poses exist, continuous play
+unproven), QA2-4 same-tick win/failure ordering nit. No game files touched;
+no commit.

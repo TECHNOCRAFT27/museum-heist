@@ -736,6 +736,8 @@ const LAYOUT_KEY = 'vo.layout.v1';
 const COLLAPSED_KEY = 'vo.layout.v1.collapsed';
 const SIZES_KEY = 'vo.layout.v1.sizes';
 const AUTO_TILE_KEY = 'vo.layout.v1.auto-tile';
+const BOARD_WIDGETS_KEY = 'vo.board.widgets.v2';
+const BOARD_VIEW_KEY = 'vo.board.viewport.v2';
 
 function loadSizes() {
   try {
@@ -767,7 +769,7 @@ function isAutoTileEnabled() {
 }
 
 /* Eight-direction resize handles; pointer and keyboard input persist per widget. */
-function initResize(widget, sizes, syncTiling) {
+function initResize(widget, sizes, syncTiling, persistBoardWidgets = () => {}) {
   const MIN_W = 280; const MIN_H = 160;
   const clampW = (w) => Math.max(MIN_W, Math.min(window.innerWidth - 24, w));
   const clampH = (h) => Math.max(MIN_H, Math.min(window.innerHeight - 24, h));
@@ -809,6 +811,7 @@ function initResize(widget, sizes, syncTiling) {
         x: Number.parseFloat(widget.dataset.resizeX || '0'), y: Number.parseFloat(widget.dataset.resizeY || '0'),
       };
       saveSizes(sizes);
+      persistBoardWidgets();
     };
     const begin = (e) => {
       e.stopPropagation();
@@ -946,10 +949,21 @@ function initLayout() {
   let board = { x: 30, y: 24, scale: 1 };
   let wireStart=null, linkMode=false;
   const links=(()=>{try{return JSON.parse(localStorage.getItem('vo.blueprint-links')||'[]')}catch(e){return[]}})();
-  try { board = { ...board, ...JSON.parse(localStorage.getItem('vo.board.v1') || '{}') }; } catch (e) {}
-  const boardMode = localStorage.getItem('vo.board-mode') === 'true';
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOARD_VIEW_KEY) || localStorage.getItem('vo.board.v1') || '{}');
+    if (Number.isFinite(saved.x) && Number.isFinite(saved.y) && Number.isFinite(saved.scale)) board = { ...board, ...saved };
+    board.scale = Math.max(.05, Math.min(2.5, board.scale));
+  } catch (e) {}
+  let savedBoardWidgets = [];
+  const persistBoardWidgets = () => {
+    const data = widgets.map((w) => ({ id: w.dataset.widget, x: Number(w.dataset.boardX) || 0, y: Number(w.dataset.boardY) || 0, w: w.offsetWidth, h: w.offsetHeight }));
+    savedBoardWidgets = data;
+    try { localStorage.setItem(BOARD_WIDGETS_KEY, JSON.stringify(data)); localStorage.setItem('vo.board-pos', JSON.stringify(data.map((v) => [v.id, v.x, v.y]))); } catch (e) {}
+  };
+  const persistViewport = () => { try { localStorage.setItem(BOARD_VIEW_KEY, JSON.stringify(board)); localStorage.setItem('vo.board.v1', JSON.stringify(board)); } catch (e) {} };
   const applyBoard = () => {
     document.body.classList.toggle('visual-board', localStorage.getItem('vo.board-mode') === 'true');
+    viewport.tabIndex = document.body.classList.contains('visual-board') ? 0 : -1;
     boardToolbar.hidden = !document.body.classList.contains('visual-board');
     boardButton?.setAttribute('aria-pressed', String(document.body.classList.contains('visual-board')));
     grid.style.transform = `translate(${board.x}px,${board.y}px) scale(${board.scale})`;
@@ -963,29 +977,110 @@ function initLayout() {
       widgets.forEach((w, i) => { const x=Number(w.dataset.boardX)||0, y=Number(w.dataset.boardY)||0; ctx.fillStyle=['#c9a25a','#38bdf8','#a78bfa','#34d399'][i%4]; ctx.fillRect(x/worldW*mw,y/worldH*mh,Math.max(5,w.offsetWidth/worldW*mw),Math.max(4,w.offsetHeight/worldH*mh)); });
       ctx.strokeStyle='#f5d27a'; ctx.lineWidth=2; ctx.strokeRect((-board.x/board.scale)/worldW*mw,(-board.y/board.scale)/worldH*mh,viewport.clientWidth/board.scale/worldW*mw,viewport.clientHeight/board.scale/worldH*mh);
     }
-    try { localStorage.setItem('vo.board.v1', JSON.stringify(board)); } catch (e) {}
+    persistViewport();
   };
   const saveBoardPositions = () => widgets.forEach((w, i) => {
     if (!Number.isFinite(Number(w.dataset.boardX))) { w.dataset.boardX = String((i % 4) * 470); w.dataset.boardY = String(Math.floor(i / 4) * 370); }
     w.style.left = `${w.dataset.boardX}px`; w.style.top = `${w.dataset.boardY}px`;
   });
-  try { for (const [id, x, y] of JSON.parse(localStorage.getItem('vo.board-pos') || '[]')) { const w=byWidgetId.get(id); if(w){w.dataset.boardX=x;w.dataset.boardY=y;} } } catch(e) {}
+  try {
+    const savedWidgets = JSON.parse(localStorage.getItem(BOARD_WIDGETS_KEY) || 'null');
+    if (Array.isArray(savedWidgets)) { savedBoardWidgets = savedWidgets; savedWidgets.forEach((v) => {
+      const w = byWidgetId.get(v.id); if (!w) return;
+      if (Number.isFinite(v.x) && Number.isFinite(v.y)) { w.dataset.boardX = String(v.x); w.dataset.boardY = String(v.y); }
+    }); }
+    else for (const [id, x, y] of JSON.parse(localStorage.getItem('vo.board-pos') || '[]')) { const w=byWidgetId.get(id); if(w){w.dataset.boardX=x;w.dataset.boardY=y;} }
+  } catch(e) {}
   saveBoardPositions(); applyBoard();
-  boardButton?.addEventListener('click', () => { localStorage.setItem('vo.board-mode', String(!document.body.classList.contains('visual-board'))); applyBoard(); });
-  const zoomAt = (cx, cy, factor) => { const r=viewport.getBoundingClientRect(), px=cx-r.left, py=cy-r.top, worldX=(px-board.x)/board.scale, worldY=(py-board.y)/board.scale; board.scale=Math.max(.25,Math.min(2.5,board.scale*factor)); board.x=px-worldX*board.scale; board.y=py-worldY*board.scale; applyBoard(); };
+  if (document.body.classList.contains('visual-board') && !isAutoTileEnabled()) {
+    savedBoardWidgets.forEach((v) => {
+      const w = byWidgetId.get(v.id); if (!w || !Number.isFinite(v.w) || !Number.isFinite(v.h)) return;
+      w.style.width = `${Math.max(280, v.w)}px`; w.style.height = `${Math.max(160, v.h)}px`;
+    });
+    applyBoard();
+  }
+  boardButton?.addEventListener('click', () => {
+    localStorage.setItem('vo.board-mode', String(!document.body.classList.contains('visual-board')));
+    applyBoard();
+    if (document.body.classList.contains('visual-board') && !isAutoTileEnabled()) {
+      savedBoardWidgets.forEach((v) => {
+        const w = byWidgetId.get(v.id); if (!w || !Number.isFinite(v.w) || !Number.isFinite(v.h)) return;
+        w.style.width = `${Math.max(280, v.w)}px`; w.style.height = `${Math.max(160, v.h)}px`;
+      });
+    }
+    if (document.body.classList.contains('visual-board') && hasOverlaps()) { arrangeBoard(); applyBoard(); }
+  });
+  const zoomAt = (cx, cy, factor) => { const r=viewport.getBoundingClientRect(), px=cx-r.left, py=cy-r.top, worldX=(px-board.x)/board.scale, worldY=(py-board.y)/board.scale; board.scale=Math.max(.05,Math.min(2.5,board.scale*factor)); board.x=px-worldX*board.scale; board.y=py-worldY*board.scale; applyBoard(); };
   $('board-minus')?.addEventListener('click', () => zoomAt(viewport.clientWidth/2+viewport.getBoundingClientRect().left,viewport.clientHeight/2+viewport.getBoundingClientRect().top,.88));
   $('board-plus')?.addEventListener('click', () => zoomAt(viewport.clientWidth/2+viewport.getBoundingClientRect().left,viewport.clientHeight/2+viewport.getBoundingClientRect().top,1.14));
-  $('board-fit')?.addEventListener('click', () => { board.scale = Math.max(.58, Math.min(.92, (viewport.clientWidth - 64) / 1410)); board.x = 28; board.y = 28; applyBoard(); });
+  const arrangeBoard = () => {
+    const columns = viewport.clientWidth < 620 ? 1 : viewport.clientWidth < 1050 ? 2 : 3;
+    const gap = 28, left = 24, top = 24;
+    let x = left, y = top, rowHeight = 0, col = 0;
+    for (const w of widgets) {
+      const width = w.offsetWidth || 440, height = w.offsetHeight || 360;
+      w.style.transform = '';
+      delete w.dataset.resizeX; delete w.dataset.resizeY;
+      sizes[w.dataset.widget] = { w: width, h: height, x: 0, y: 0 };
+      w.dataset.boardX = String(x); w.dataset.boardY = String(y); w.style.left = `${x}px`; w.style.top = `${y}px`;
+      rowHeight = Math.max(rowHeight, height);
+      if (++col >= columns) { col = 0; x = left; y += rowHeight + gap; rowHeight = 0; }
+      else x += width + gap;
+    }
+    saveSizes(sizes);
+    persistBoardWidgets();
+  };
+  const hasOverlaps = () => widgets.some((a, i) => widgets.slice(i + 1).some((b) => {
+    const ax=(Number(a.dataset.boardX)||0)+Number(a.dataset.resizeX||0), ay=(Number(a.dataset.boardY)||0)+Number(a.dataset.resizeY||0);
+    const bx=(Number(b.dataset.boardX)||0)+Number(b.dataset.resizeX||0), by=(Number(b.dataset.boardY)||0)+Number(b.dataset.resizeY||0);
+    return ax < bx+b.offsetWidth && ax+a.offsetWidth > bx && ay < by+b.offsetHeight && ay+a.offsetHeight > by;
+  }));
+  if (hasOverlaps()) arrangeBoard();
+  $('board-fit')?.addEventListener('click', () => {
+    if (hasOverlaps()) arrangeBoard();
+    const bounds = widgets.reduce((b,w) => ({ left:Math.min(b.left,Number(w.dataset.boardX)||0), top:Math.min(b.top,Number(w.dataset.boardY)||0), right:Math.max(b.right,(Number(w.dataset.boardX)||0)+w.offsetWidth), bottom:Math.max(b.bottom,(Number(w.dataset.boardY)||0)+w.offsetHeight) }), {left:Infinity,top:Infinity,right:-Infinity,bottom:-Infinity});
+    const pad=48, width=Math.max(1,bounds.right-bounds.left), height=Math.max(1,bounds.bottom-bounds.top);
+    board.scale=Math.max(.05,Math.min(1.4,(viewport.clientWidth-pad*2)/width,(viewport.clientHeight-pad*2)/height));
+    board.x=(viewport.clientWidth-width*board.scale)/2-bounds.left*board.scale;
+    board.y=(viewport.clientHeight-height*board.scale)/2-bounds.top*board.scale;
+    applyBoard();
+  });
+  $('board-reset-zoom')?.addEventListener('click', () => { board.scale=1; board.x=24; board.y=24; applyBoard(); });
+  $('board-reset')?.addEventListener('click', () => {
+    if (!window.confirm('Reset the board? This clears saved widget positions, sizes, and viewport zoom/pan.')) return;
+    [BOARD_WIDGETS_KEY,BOARD_VIEW_KEY,'vo.board-pos','vo.board.v1',SIZES_KEY].forEach((key)=>localStorage.removeItem(key));
+    widgets.forEach((w)=>{w.style.width='';w.style.height='';w.style.transform='';delete w.dataset.resizeX;delete w.dataset.resizeY;delete sizes[w.dataset.widget];});
+    arrangeBoard(); board={x:24,y:24,scale:1}; applyBoard();
+  });
   const navigateMap = (e) => { const r=e.currentTarget.getBoundingClientRect(), wx=(e.clientX-r.left)/r.width*2400, wy=(e.clientY-r.top)/r.height*1800; board.x=viewport.clientWidth/2-wx*board.scale; board.y=viewport.clientHeight/2-wy*board.scale; applyBoard(); };
   $('board-minimap')?.addEventListener('pointermove',navigateMap);
   $('board-minimap')?.addEventListener('click', navigateMap);
   $('board-minimap')?.addEventListener('wheel',(e)=>{e.preventDefault();zoomAt(viewport.getBoundingClientRect().left+viewport.clientWidth/2,viewport.getBoundingClientRect().top+viewport.clientHeight/2,e.deltaY<0?1.12:.89);},{passive:false});
-  viewport?.addEventListener('wheel', (e) => { if (!document.body.classList.contains('visual-board')) return; e.preventDefault(); zoomAt(e.clientX,e.clientY,e.deltaY<0?1.10:.91); }, { passive:false });
+  viewport?.addEventListener('wheel', (e) => { if (!document.body.classList.contains('visual-board') || e.target.closest('input,select,textarea,[contenteditable="true"]')) return; e.preventDefault(); zoomAt(e.clientX,e.clientY,e.deltaY<0?1.10:.91); }, { passive:false });
   let pan = null;
   viewport?.addEventListener('contextmenu',(e)=>{if(document.body.classList.contains('visual-board'))e.preventDefault();});
-  viewport?.addEventListener('pointerdown', (e) => { if (e.button!==2 && e.target.closest('.widget')) return; if(e.button!==2 && e.button!==1)return; pan = { x:e.clientX, y:e.clientY, bx:board.x, by:board.y }; viewport.setPointerCapture(e.pointerId); viewport.classList.add('panning'); });
+  viewport?.addEventListener('pointerdown', (e) => {
+    if (!document.body.classList.contains('visual-board')) return;
+    if (e.target.closest('.widget,button,input,select,textarea,a,[contenteditable="true"]')) return;
+    if (e.target !== viewport && e.target !== grid && e.target.id !== 'board-connections') return;
+    if (e.button !== 0 && e.button !== 1) return;
+    e.preventDefault(); pan = { id:e.pointerId, x:e.clientX, y:e.clientY, bx:board.x, by:board.y };
+    viewport.setPointerCapture(e.pointerId); viewport.classList.add('panning');
+  });
   viewport?.addEventListener('pointermove', (e) => { if (!pan) return; board.x = pan.bx + e.clientX-pan.x; board.y = pan.by + e.clientY-pan.y; applyBoard(); });
-  viewport?.addEventListener('pointerup', () => { pan = null; viewport.classList.remove('panning'); });
+  const stopPan = () => { pan = null; viewport.classList.remove('panning'); };
+  viewport?.addEventListener('pointerup', stopPan); viewport?.addEventListener('pointercancel', stopPan);
+  viewport?.addEventListener('keydown', (e) => {
+    if (!document.body.classList.contains('visual-board') || e.target !== viewport) return;
+    const step = e.shiftKey ? 100 : 40;
+    if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)) {
+      e.preventDefault(); board.x += e.key === 'ArrowLeft' ? step : e.key === 'ArrowRight' ? -step : 0;
+      board.y += e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0; applyBoard();
+    } else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(viewport.getBoundingClientRect().left+viewport.clientWidth/2,viewport.getBoundingClientRect().top+viewport.clientHeight/2,1.14); }
+    else if (e.key === '-') { e.preventDefault(); zoomAt(viewport.getBoundingClientRect().left+viewport.clientWidth/2,viewport.getBoundingClientRect().top+viewport.clientHeight/2,.88); }
+    else if (e.key === '0') { e.preventDefault(); board.scale=1; board.x=24; board.y=24; applyBoard(); }
+    else if (e.key.toLowerCase() === 'f') { e.preventDefault(); $('board-fit')?.click(); }
+  });
   $('board-snap')?.addEventListener('change',(e)=>localStorage.setItem('vo.board-snap',String(e.target.checked)));
   const snap=$('board-snap'); if(snap)snap.checked=localStorage.getItem('vo.board-snap')!=='false';
   function drawBlueprint(){const c=$('board-connections');if(!c)return;const ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#d7ae5b';ctx.lineWidth=3;for(const [a,b] of links){const A=byWidgetId.get(a),B=byWidgetId.get(b);if(!A||!B)continue;const x1=Number(A.dataset.boardX)+440,y1=Number(A.dataset.boardY)+180,x2=Number(B.dataset.boardX),y2=Number(B.dataset.boardY)+180;ctx.beginPath();ctx.moveTo(x1,y1);ctx.bezierCurveTo(x1+90,y1,x2-90,y2,x2,y2);ctx.stroke();}}
@@ -1011,8 +1106,7 @@ function initLayout() {
     const active = isAutoTileEnabled();
     grid.classList.toggle('auto-tile', active);
     if (active && document.body.classList.contains('visual-board')) {
-      widgets.forEach((w, i) => { w.dataset.boardX=String((i%4)*470); w.dataset.boardY=String(Math.floor(i/4)*370); w.style.left=`${w.dataset.boardX}px`; w.style.top=`${w.dataset.boardY}px`; });
-      try { localStorage.setItem('vo.board-pos',JSON.stringify(widgets.map(w=>[w.dataset.widget,w.dataset.boardX,w.dataset.boardY]))); } catch(e) {}
+      arrangeBoard();
     }
     if (tileButton) {
       tileButton.setAttribute('aria-pressed', String(active));
@@ -1035,6 +1129,7 @@ function initLayout() {
         }
       }
     }
+    if (document.body.classList.contains('visual-board') && hasOverlaps()) arrangeBoard();
     requestAnimationFrame(packTiles);
   };
   syncTiling();
@@ -1048,11 +1143,11 @@ function initLayout() {
     syncTiling();
   });
   for (const widget of widgets) {
-    initResize(widget, sizes, syncTiling);
+    initResize(widget, sizes, syncTiling, persistBoardWidgets);
     const title = widget.querySelector('.widget-head h2')?.textContent?.trim() || widget.dataset.widget;
     const grip = widget.querySelector('.grip');
     if (grip) {
-      grip.addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('visual-board') || e.button!==0) return; e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); widget.classList.add('moving'); const sx=e.clientX, sy=e.clientY, ox=Number(widget.dataset.boardX), oy=Number(widget.dataset.boardY); const move=(ev)=>{ let x=ox+(ev.clientX-sx)/board.scale,y=oy+(ev.clientY-sy)/board.scale;if($('board-snap')?.checked){x=Math.round(x/24)*24;y=Math.round(y/24)*24;}widget.dataset.boardX=String(x);widget.dataset.boardY=String(y);widget.style.left=`${x}px`;widget.style.top=`${y}px`;drawBlueprint(); }; const end=()=>{ widget.classList.remove('moving'); grip.removeEventListener('pointermove',move); grip.removeEventListener('pointerup',end); try{ localStorage.setItem('vo.board-pos',JSON.stringify(widgets.map(w=>[w.dataset.widget,w.dataset.boardX,w.dataset.boardY]))); }catch(err){} }; grip.addEventListener('pointermove',move); grip.addEventListener('pointerup',end); }, {capture:true});
+      grip.addEventListener('pointerdown', (e) => { if (!document.body.classList.contains('visual-board') || e.button!==0) return; e.preventDefault(); e.stopPropagation(); grip.setPointerCapture(e.pointerId); widget.classList.add('moving'); const sx=e.clientX, sy=e.clientY, ox=Number(widget.dataset.boardX), oy=Number(widget.dataset.boardY); const move=(ev)=>{ let x=ox+(ev.clientX-sx)/board.scale,y=oy+(ev.clientY-sy)/board.scale;if($('board-snap')?.checked){x=Math.round(x/24)*24;y=Math.round(y/24)*24;}widget.dataset.boardX=String(x);widget.dataset.boardY=String(y);widget.style.left=`${x}px`;widget.style.top=`${y}px`;drawBlueprint(); }; const end=()=>{ widget.classList.remove('moving'); grip.removeEventListener('pointermove',move); grip.removeEventListener('pointerup',end); persistBoardWidgets(); }; grip.addEventListener('pointermove',move); grip.addEventListener('pointerup',end); grip.addEventListener('pointercancel',end); }, {capture:true});
       grip.setAttribute('draggable', 'true');
       grip.setAttribute('aria-label', `Move ${title} widget: drag it, or press arrow keys`);
       grip.addEventListener('dragstart', (e) => {
@@ -1072,6 +1167,15 @@ function initLayout() {
         const fwd = e.key === 'ArrowRight' || e.key === 'ArrowDown';
         if (!back && !fwd) return;
         e.preventDefault();
+        if (document.body.classList.contains('visual-board')) {
+          const distance = (e.shiftKey ? 48 : 12) / board.scale;
+          const dx = e.key === 'ArrowLeft' ? -distance : e.key === 'ArrowRight' ? distance : 0;
+          const dy = e.key === 'ArrowUp' ? -distance : e.key === 'ArrowDown' ? distance : 0;
+          const x = Number(widget.dataset.boardX) + dx, y = Number(widget.dataset.boardY) + dy;
+          widget.dataset.boardX = String(x); widget.dataset.boardY = String(y);
+          widget.style.left = `${x}px`; widget.style.top = `${y}px`;
+          persistBoardWidgets(); drawBlueprint(); announceLayout(`${title} moved`); return;
+        }
         const sibling = back ? widget.previousElementSibling : widget.nextElementSibling;
         if (!sibling) {
           announceLayout(`${title} is already ${back ? 'first' : 'last'}`);

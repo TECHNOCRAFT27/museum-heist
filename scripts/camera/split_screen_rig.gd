@@ -110,8 +110,13 @@ func _ready() -> void:
 
 
 func _apply_tuning(values: Dictionary) -> void:
-	merge_distance = float(values.get("camera_merge_distance", merge_distance))
-	split_distance = float(values.get("camera_split_distance", split_distance))
+	merge_distance = maxf(0.0, float(values.get("camera_merge_distance", merge_distance)))
+	# Keep the hysteresis band valid even if a bad tuning payload inverts it.
+	split_distance = maxf(merge_distance, float(values.get("camera_split_distance", split_distance)))
+	# Live tuning: re-check the current pair distance right away instead of
+	# waiting for them to cross the old threshold.
+	if is_inside_tree():
+		_evaluate(true)
 
 
 func _process(_delta: float) -> void:
@@ -202,15 +207,16 @@ func _axis_for(delta_vec: Vector2) -> Mode:
 
 
 func _enter_shared() -> void:
-	_mode = Mode.SHARED
-	if _stage != null:
-		_stage.visible = false
 	if _shared_camera != null:
+		_mode = Mode.SHARED
+		if _stage != null:
+			_stage.visible = false
 		_shared_camera.enabled = true
 		_shared_camera.make_current()
-	else:
-		# No shared camera assigned: merging is impossible, so stay split
-		# (levels should assign shared_camera_path — Museum/Playground do).
+		return
+	# No shared camera assigned: merging is impossible, so keep the split
+	# view (and its current axis) instead of re-entering shared every frame.
+	if _mode == Mode.SHARED:
 		_mode = Mode.SPLIT_VERTICAL
 		if _stage != null:
 			_stage.visible = true

@@ -1,72 +1,72 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T10:31:45Z",
+  "updatedAt": "2026-12-16T14:19:09Z",
   "agents": {
     "atlas": {
       "status": "working",
-      "currentTask": "Supervisor: review all handoffs, reconcile agents/state.json and docs/STATUS.md, gate done vs acceptance criteria",
+      "currentTask": "Goals doc: write this round's goals/roadmap in docs/ and keep agents/state.json + docs/STATUS.md reconciled; gate handoffs against acceptance criteria",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "nova": {
       "status": "working",
-      "currentTask": "Glass tilt mechanic + proximity warnings (p8) with HUD warning signals; verify dynamic camera still holds in museum route",
+      "currentTask": "Tuning/feel pass: movement, carry and camera feel (config/game_tuning.json + scripts/gameplay, scripts/camera); keep p8 glass tilt/proximity warnings on the list; verify museum route headless",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "pixel": {
       "status": "working",
-      "currentTask": "Museum layout pass: entrance-gallery-target route, Bob/Joe/frame spawns, target zone sized for carried frame, collision/sightline check",
+      "currentTask": "Museum visuals pass: dress the museum level (props, lighting, route markers) in scenes/levels; keep the carry route and tests/review_probe.tscn passing",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "prism": {
       "status": "working",
-      "currentTask": "Design-board sprites: finalize Bob/Joe/glass-frame sprites and transparent glass shader, import cleanly",
+      "currentTask": "Art pass: design-board sprites, textures and glass shader finalization; reimport cleanly (assets/sprites, assets/shaders, scenes/props)",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "echo": {
       "status": "working",
-      "currentTask": "Game UI label overhaul finish: HUD/menu/pause/complete labels on UiTheme tokens, readable at play distance",
+      "currentTask": "UI + pause: finish HUD/menu/complete labels on UiTheme tokens and add the pause screen wired to gameplay signals (scenes/ui, scripts/ui)",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "sentinel": {
       "status": "working",
-      "currentTask": "QA report: headless smoke (menu to museum), co-op carry-to-target playtest, defects filed with repro steps",
+      "currentTask": "QA round 2: headless smoke menu -> museum, co-op carry-to-target playtest, update tests/QA_REPORT.md with defects + repro steps",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "hr": {
       "status": "working",
-      "currentTask": "Performance review of this round's handoffs + lace/mona onboarding pack (roster/calendar/performance proposals to Atlas)",
+      "currentTask": "HR supervision: score the previous round from evidence, keep shifts current, mirror this round's tasks in agents/state.json, prep the Friday Awards",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "patch": {
       "status": "working",
-      "currentTask": "Fix Godot errors and integrate new sprites (p7): smallest diffs on Atlas-named files only, headless import/run evidence",
+      "currentTask": "Tuning authority: apply dispatched tuning fixes in scripts/scenes named by Atlas; smallest diffs, headless import/run evidence",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "scout": {
       "status": "working",
-      "currentTask": "Code review of patch p7 diffs and sprite integration: file:line findings to Atlas and owner, no direct fixes",
+      "currentTask": "Code review of this round's diffs (tuning, UI+pause, museum visuals, art): file:line findings to Atlas and owner, no direct fixes",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "lace": {
       "status": "working",
-      "currentTask": "Dashboard UI polish: index.html widget semantics/a11y and styles.css theme, responsive layout, contrast and focus states",
+      "currentTask": "Dashboard prep: index.html widget semantics/a11y + styles.css theme prep with mona; no shared files, no edits to server.py/state.json",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     },
     "mona": {
       "status": "working",
-      "currentTask": "Dashboard behaviour/widgets: app.js seed roster sync to 11 agents, viz.js AGENT_ORDER + pulse/brain/XP/timeline widgets for 11",
+      "currentTask": "Dashboard prep: app.js/viz.js behaviour prep - roster sync to 11 agents + board widgets; coordinate with lace, no shared files",
       "progress": 0,
-      "updatedAt": "2026-12-16T10:31:45Z"
+      "updatedAt": "2026-12-16T14:19:09Z"
     }
   },
   "activity": [
@@ -94,6 +94,16 @@
       "agent": "atlas",
       "message": "Supervisor dispatch: assigned concrete next tasks to all 11 agents in docs/ASSIGNMENTS.md and mirrored them in agents/state.json",
       "updatedAt": "2026-12-16T10:31:45Z"
+    },
+    {
+      "agent": "hr",
+      "message": "Round review: scored the previous round from commits + probe evidence \u2014 atlas/nova/pixel/prism/patch/scout rewarded; echo and sentinel struck for inaction; lace/mona deferred (dashboard work in flight). Friday Awards next: Fri 2026-12-18 17:30 IST",
+      "updatedAt": "2026-12-16T14:19:09Z"
+    },
+    {
+      "agent": "hr",
+      "message": "Round dispatch: tasks set for all 11 roster agents (atlas goals doc, nova tuning/feel, pixel museum visuals, prism art, echo UI+pause, sentinel QA round 2, patch tuning authority, scout review, lace/mona dashboard prep, hr supervision). Codex \u2014 external bridge collaborator, not on the roster \u2014 carries the infinite-board task (inbox: agents/inbox/codex)",
+      "updatedAt": "2026-12-16T14:19:09Z"
     }
   ]
 }

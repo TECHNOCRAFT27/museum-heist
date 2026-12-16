@@ -1,5 +1,46 @@
 # Sprites — Bob, Joe, glass frame
 
+## Painted set (the art the build actually uses)
+
+Clean vector-painted PNGs, rendered from editable SVG masters in
+`assets/sprites/source/`. Every file is **100×100** with a transparent
+canvas and the same pivot (canvas centre), so they can be swapped
+without moving any node. `scripts/gameplay/coop_player.gd` displays the
+character PNGs with `scale = 0.58`; `scenes/props/museum_pedestal.tscn`
+displays the pedestal at `0.8`.
+
+| File | Use | Notes |
+| --- | --- | --- |
+| `bob_painted.png` | Bob idle | Oxblood head/stem, ink-plum outline, teal collar, brass belt |
+| `joe_painted.png` | Joe idle | Plum-purple head/stem, board-yellow belt, teal collar |
+| `bob_walk_1.png` / `bob_walk_2.png` | Bob 2-frame walk | Same canvas/pivot as idle; feet alternate |
+| `joe_walk_1.png` / `joe_walk_2.png` | Joe 2-frame walk | Same canvas/pivot as idle; feet alternate |
+| `frame_painted.png` | Framed exhibit art | Brass frame, parchment mat, tiny landscape, glass sheen |
+| `pedestal_painted.png` | Exhibit plinth | Base sits at the texture bottom to match the collision footprint |
+| `generated_sprite_atlas.png` | 200×200 contact sheet | 2×2 cuts: Bob, Joe, frame, pedestal (source overview only) |
+
+**Readability rules applied.** The head is Ø46 in a 100 px canvas
+(~27 px on screen at 0.58) with a 3 px ink outline (≈1.7 px on screen),
+a two-stop radial shade, a single gloss highlight, and one high-contrast
+belt per character. Detail below ~2 px was removed on purpose: Bob and
+Joe stay distinguishable by silhouette *and* luminance (dark belt vs.
+bright yellow belt), not hue alone.
+
+**Walk set integration (for Nova, `scenes/actors/**`).** The frames are
+art only; no actor script was touched. Simplest wiring for the existing
+`Sprite2D` named `Body`: keep `centered = true`, `offset = 0`,
+`scale = 0.58` and alternate `texture` between `*_walk_1.png` and
+`*_walk_2.png` every ~0.12 s while the movement vector is non-zero
+(idle texture when stopped). Both frames share the idle pivot, so no
+offset change is needed. The same files also work as an
+`AnimatedSprite2D` via `SpriteFrames` (2 frames, 8 fps, loop).
+
+Editable masters: `assets/sprites/source/{bob_painted,bob_walk_1,bob_walk_2,joe_painted,joe_walk_1,joe_walk_2,frame_painted,pedestal_painted}.svg`.
+Re-render any of them with e.g.
+`rsvg-convert -w 100 -h 100 source/bob_painted.svg -o bob_painted.png`.
+
+## Board-derived SVGs
+
 Real sprite assets extracted from the design board `docs/gameidea.svg`
 (Unmodified; read-only source). Silhouette throughout: the board's
 **circle head + body stem** (`docs/GAME_DESIGN.md`, "Player figures").
@@ -8,7 +49,7 @@ The hidden `players` layer heads measure ~40×41 px (Bob `rect1`
 below are Ø40 — exactly the player collision diameter
 (`CircleShape2D` radius 20 in `scenes/actors/player.tscn`).
 
-All three are plain standalone SVGs (own `viewBox`, no Inkscape
+All of these are plain standalone SVGs (own `viewBox`, no Inkscape
 namespaces). Imported by Godot 4.7 at scale 1.0, so texture size =
 `width`×`height` below. Colours are baked in — leave `modulate` white
 when integrating; do not tint.
@@ -100,3 +141,14 @@ shader to `glass_shine.gdshader`, and assign it to the glass
 Collision boxes from the board's `players` layer (dashed rects for
 Bob/Joe/glass) are gameplay data, not pixels — they intentionally do
 not appear in these sprites.
+
+## Gallery floor shader (`assets/shaders/gallery_floor.gdshader`)
+
+`canvas_item` shader for the full-room floor polygon in Museum and
+Playground (material: `materials/gallery_floor.tres`). Dark marble
+tiles with grout, thin brass inlay, static veining and a very faint
+drifting sheen. The animated sweep was toned down for a calmer gallery
+read: the veins no longer crawl, the light band is wider and softer, and
+`sweep_strength` (default 0.30) caps how much of `sheen` the sweep may
+add. Set `sweep_strength = 0.0` on the material for a completely static
+floor; raise `sheen` only if a stronger polished-stone glint is wanted.

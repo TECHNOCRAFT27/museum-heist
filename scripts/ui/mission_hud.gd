@@ -15,6 +15,7 @@ extends CanvasLayer
 ## How close to the failure tolerance before the warning turns amber.
 @export_range(0.0, 1.0, 0.05) var warning_margin_m: float = 0.3
 
+@onready var _panel: PanelContainer = $Panel
 @onready var _time_label: Label = $Panel/Margin/VBox/Time
 @onready var _glass_label: Label = $Panel/Margin/VBox/GlassState
 @onready var _distance_label: Label = $Panel/Margin/VBox/Distance
@@ -37,18 +38,21 @@ func _ready() -> void:
 	_instructions = get_node_or_null(instructions_path) as CanvasItem
 	if _instructions != null:
 		_instructions.visible = SettingsStore.load_show_control_hints()
-	if _mission == null or _glass == null:
-		push_error("MissionHUD: could not resolve mission controller or glass")
-		set_physics_process(false)
-		return
+	# Style first (from UiTheme tokens only), so the HUD looks right even in
+	# isolated test scenes that have no mission controller or glass.
 	# Hierarchy: mission status + warning are emphasis; glass state is body in
 	# primary text; time/distance/gap are body in muted secondary text.
+	UiTheme.apply_panel(_panel, UiTheme.PANEL_BG)
 	UiTheme.apply_label(_time_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
 	UiTheme.apply_label(_status_label, UiTheme.TYPE_EMPHASIS, UiTheme.TEXT_PRIMARY)
 	UiTheme.apply_label(_glass_label, UiTheme.TYPE_BODY, UiTheme.TEXT_PRIMARY)
 	UiTheme.apply_label(_distance_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
 	UiTheme.apply_label(_gap_label, UiTheme.TYPE_BODY, UiTheme.TEXT_SECONDARY)
 	UiTheme.apply_label(_warning_label, UiTheme.TYPE_EMPHASIS, UiTheme.TEXT_PRIMARY)
+	if _mission == null or _glass == null:
+		push_error("MissionHUD: could not resolve mission controller or glass")
+		set_physics_process(false)
+		return
 	_update()
 
 

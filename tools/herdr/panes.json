@@ -1,9 +1,17 @@
 {
   "workspace_label": "game-agents",
-  "workspace_id": "w2",
+  "workspace_id": "w3",
   "panes": {
-    "w2:p6": "w2:p2",
-    "w2:p5": "w2:p4",
-    "w2:p3": "w2:p1"
+    "atlas": "w3:p1",
+    "nova": "w3:p5",
+    "pixel": "w3:p6",
+    "prism": "w3:p2",
+    "echo": "w3:p7",
+    "sentinel": "w3:p8",
+    "hr": "w3:p3",
+    "patch": "w3:p9",
+    "scout": "w3:pA",
+    "lace": "w3:p4",
+    "mona": "w3:pB"
   }
 }

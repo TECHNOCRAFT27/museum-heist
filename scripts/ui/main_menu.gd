@@ -9,6 +9,10 @@ signal quit_requested
 @export var perform_navigation: bool = true
 @export var museum_scene_path: String = "res://scenes/levels/museum.tscn"
 
+@onready var _background: ColorRect = $Background
+@onready var _panel: PanelContainer = $Center/Panel
+@onready var _title: Label = $Center/Panel/Margin/VBox/Title
+@onready var _subtitle: Label = $Center/Panel/Margin/VBox/Subtitle
 @onready var _play_button: Button = $Center/Panel/Margin/VBox/Play
 @onready var _settings_button: Button = $Center/Panel/Margin/VBox/Settings
 @onready var _quit_button: Button = $Center/Panel/Margin/VBox/Quit
@@ -18,6 +22,13 @@ signal quit_requested
 
 
 func _ready() -> void:
+	# All styling comes from UiTheme so the scene file stays structure-only.
+	UiTheme.apply_background(_background)
+	UiTheme.apply_panel(_panel)
+	UiTheme.apply_secondary_panel(_settings_panel)
+	UiTheme.apply_screen_title(_title, UiTheme.ACCENT_GOLD, true)
+	UiTheme.apply_subtitle(_subtitle)
+	UiTheme.apply_checkbox(_hints_check)
 	UiTheme.apply_primary_button(_play_button)
 	UiTheme.apply_secondary_button(_settings_button)
 	UiTheme.apply_secondary_button(_quit_button)

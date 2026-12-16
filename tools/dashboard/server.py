@@ -20,6 +20,7 @@ Usage:
 import argparse
 import ipaddress
 import json
+import math
 import os
 import re
 import shutil
@@ -46,6 +47,11 @@ TUNING_DEFAULTS = {
     "camera_split_distance": 510.0,
     "target_distance_m": 4.0,
     "glass_tolerance_m": 1.0,
+}
+TUNING_LIMITS = {
+    "player_speed": (80, 360), "camera_merge_distance": (250, 650),
+    "camera_split_distance": (300, 850), "target_distance_m": (2.5, 5.0),
+    "glass_tolerance_m": (0.2, 2.0),
 }
 
 
@@ -124,7 +130,10 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if length <= 0 or length > MAX_BODY_BYTES:
             raise ValueError("invalid Content-Length")
         try:
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            raw = self.rfile.read(length)
+            if len(raw) != length:
+                raise ValueError("incomplete request body")
+            data = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError("body must be valid JSON") from exc
         if not isinstance(data, dict):
@@ -134,14 +143,41 @@ class DashboardHandler(SimpleHTTPRequestHandler):
     def _read_tuning(self):
         try:
             data = json.loads(TUNING_FILE.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                raise ValueError("tuning file must contain an object")
+            version = data.get("version", 1)
+            if isinstance(version, bool) or not isinstance(version, int) or version != 1:
+                raise ValueError("unsupported tuning version (expected 1)")
+            revision = data.get("revision", 0)
+            if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+                raise ValueError("revision must be a non-negative integer")
+            updated_at = data.get("updated_at")
+            if updated_at is not None and not isinstance(updated_at, str):
+                raise ValueError("updated_at must be a string or null")
             values = data.get("values", {})
             if not isinstance(values, dict):
                 raise ValueError("values must be an object")
+            if any(isinstance(values.get(key, default), bool) or
+                   not isinstance(values.get(key, default), (int, float))
+                   for key, default in TUNING_DEFAULTS.items()):
+                raise ValueError("tuning values must be numbers")
+            try:
+                normalized = {key: float(values.get(key, value)) for key, value in TUNING_DEFAULTS.items()}
+            except OverflowError as exc:
+                raise ValueError("tuning values are too large") from exc
+            if not all(math.isfinite(value) for value in normalized.values()):
+                raise ValueError("tuning values must be finite numbers")
+            for key, value in normalized.items():
+                low, high = TUNING_LIMITS[key]
+                if not low <= value <= high:
+                    raise ValueError(f"{key} must be between {low} and {high}")
+            if normalized["camera_split_distance"] <= normalized["camera_merge_distance"]:
+                raise ValueError("split distance must be greater than merge distance")
             return {
-                "version": 1,
-                "revision": int(data.get("revision", 0)),
-                "updated_at": data.get("updated_at"),
-                "values": {key: float(values.get(key, value)) for key, value in TUNING_DEFAULTS.items()},
+                "version": version,
+                "revision": revision,
+                "updated_at": updated_at,
+                "values": normalized,
             }
         except FileNotFoundError:
             return {"version": 1, "revision": 0, "updated_at": None, "values": TUNING_DEFAULTS.copy()}
@@ -157,6 +193,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 payload = json.loads(response.read().decode("utf-8"))
+            if not isinstance(payload, dict) or not isinstance(payload.get("data", []), list):
+                raise ValueError("OpenAI returned an unexpected model-list response")
             excluded = ("image", "audio", "realtime", "transcribe", "tts", "whisper", "embedding", "moderation")
             models = [item["id"] for item in payload.get("data", [])
                       if isinstance(item, dict) and isinstance(item.get("id"), str)
@@ -165,7 +203,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             return sorted(models), None
         except urllib.error.HTTPError as exc:
             return None, f"OpenAI model list returned HTTP {exc.code}. Check the key and API project access."
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError) as exc:
+        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError, OSError, ValueError) as exc:
             return None, f"Could not reach OpenAI: {exc}"
 
     def _herdr_agents(self):
@@ -206,6 +244,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     # --- API -------------------------------------------------------------
     def do_GET(self):
+        if urlparse(self.path).path.startswith("/api/") and not self._is_local_client():
+            self._send_json({"error": "dashboard API is available only to local clients"}, 403)
+            return
         if self._is_perf_path():
             self._serve_agents_json("performance.json")
             return
@@ -247,7 +288,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if route == "/api/game-tuning":
             try:
                 self._send_json(self._read_tuning())
-            except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            except (OSError, ValueError, TypeError, OverflowError, json.JSONDecodeError) as exc:
                 self._send_json({"error": f"invalid game tuning file: {exc}"}, 500)
             return
         if route == "/api/ai/status":
@@ -261,11 +302,19 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if route == "/api/model-routing":
             try:
                 registry = json.loads((PROJECT_ROOT / "agents" / "models.json").read_text(encoding="utf-8"))
-                tiers = registry.get("policy", {}).get("tiers", {})
+                if not isinstance(registry, dict):
+                    raise ValueError("model registry must be an object")
+                policy = registry.get("policy", {})
+                tiers = policy.get("tiers", {}) if isinstance(policy, dict) else None
                 models = registry.get("models", {})
+                if not isinstance(tiers, dict) or not isinstance(models, dict) or not all(isinstance(item, dict) for item in models.values()):
+                    raise ValueError("model registry tiers and models must be objects")
                 routes = {}
                 for tier in ("light", "standard", "heavy"):
-                    ids = [mid for mid in tiers.get(tier, [])
+                    tier_models = tiers.get(tier, [])
+                    if not isinstance(tier_models, list) or not all(isinstance(mid, str) for mid in tier_models):
+                        raise ValueError(f"model registry {tier} tier must be a list of model ids")
+                    ids = [mid for mid in tier_models
                            if mid in models and models[mid].get("provider") == "opencode"
                            and models[mid].get("status") not in ("alpha", "deprecated")]
                     routes[tier] = {"selected": ids[0] if ids else "", "options": [
@@ -303,11 +352,10 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         if route not in ("/api/state", "/api/game-tuning", "/api/ai/translate", "/api/herdr/dispatch", "/api/model-routing"):
             self._send_json({"error": "not found"}, 404)
             return
-        if route != "/api/state":
-            origin = self.headers.get("Origin")
-            if not self._is_local_client() or (origin and origin.split("//", 1)[-1].split("/", 1)[0] != self.headers.get("Host")):
-                self._send_json({"error": "this control is available only from the local dashboard"}, 403)
-                return
+        origin = self.headers.get("Origin")
+        if not self._is_local_client() or (origin and origin.split("//", 1)[-1].split("/", 1)[0] != self.headers.get("Host")):
+            self._send_json({"error": "this control is available only from the local dashboard"}, 403)
+            return
         try:
             data = self._read_json_body()
         except ValueError as exc:
@@ -319,18 +367,16 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             if not isinstance(values, dict) or set(values) != set(TUNING_DEFAULTS):
                 self._send_json({"error": "values must contain exactly the listed game tuning fields"}, 400)
                 return
-            limits = {
-                "player_speed": (80, 360), "camera_merge_distance": (250, 650),
-                "camera_split_distance": (300, 850), "target_distance_m": (2.5, 5.0),
-                "glass_tolerance_m": (0.2, 2.0),
-            }
             try:
+                if any(isinstance(values[key], bool) or not isinstance(values[key], (int, float))
+                       for key in TUNING_DEFAULTS):
+                    raise TypeError("tuning values must be numbers")
                 normalized = {key: float(values[key]) for key in TUNING_DEFAULTS}
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 self._send_json({"error": "all tuning values must be numbers"}, 400)
                 return
             for key, value in normalized.items():
-                low, high = limits[key]
+                low, high = TUNING_LIMITS[key]
                 if not low <= value <= high:
                     self._send_json({"error": f"{key} must be between {low} and {high}"}, 400)
                     return
@@ -338,14 +384,29 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                 self._send_json({"error": "split distance must be greater than merge distance"}, 400)
                 return
             with STATE_WRITE_LOCK:
-                previous = self._read_tuning()
+                try:
+                    previous = self._read_tuning()
+                except (OSError, ValueError, TypeError, OverflowError) as exc:
+                    self._send_json({"error": f"invalid game tuning file: {exc}"}, 500)
+                    return
                 saved = {"version": 1, "revision": previous["revision"] + 1,
                          "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                          "values": normalized}
-                TUNING_FILE.parent.mkdir(parents=True, exist_ok=True)
-                tmp = TUNING_FILE.with_suffix(".json.tmp")
-                tmp.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
-                tmp.replace(TUNING_FILE)
+                # A per-process/thread temp name keeps two dashboard servers (or
+                # overlapping saves) from clobbering each other's temp file.
+                tmp = TUNING_FILE.with_name(
+                    f".{TUNING_FILE.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+                try:
+                    TUNING_FILE.parent.mkdir(parents=True, exist_ok=True)
+                    tmp.write_text(json.dumps(saved, indent=2) + "\n", encoding="utf-8")
+                    tmp.replace(TUNING_FILE)
+                except OSError as exc:
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
+                    self._send_json({"error": f"could not write game tuning file: {exc}"}, 500)
+                    return
             self._send_json({"ok": True, **saved})
             return
 
@@ -385,6 +446,8 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             try:
                 with urllib.request.urlopen(request, timeout=75) as response:
                     payload = json.loads(response.read().decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("OpenAI returned an unexpected response")
                 output = payload.get("output_text")
                 if not output:
                     output = "\n".join(part.get("text", "") for item in payload.get("output", [])
@@ -403,7 +466,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             name, prompt = data.get("agent"), data.get("prompt")
             live = self._herdr_agents()
             known = {item.get("name") for item in live.get("agents", [])}
-            if not live.get("available") or name not in known:
+            if not isinstance(name, str) or not live.get("available") or name not in known:
                 self._send_json({"error": "agent is not available in the live Herdr workspace"}, 409)
                 return
             if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000:
@@ -429,8 +492,13 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             try:
                 with STATE_WRITE_LOCK:
                     registry = json.loads(registry_path.read_text(encoding="utf-8"))
+                    if not isinstance(registry, dict):
+                        raise ValueError("model registry must be an object")
                     models = registry.get("models", {})
-                    tiers = registry.get("policy", {}).get("tiers", {})
+                    policy = registry.get("policy", {})
+                    tiers = policy.get("tiers", {}) if isinstance(policy, dict) else None
+                    if not isinstance(models, dict) or not isinstance(tiers, dict) or not all(isinstance(item, dict) for item in models.values()):
+                        raise ValueError("model registry has invalid models or tiers")
                     for tier, model_id in selected.items():
                         ids = tiers.get(tier, [])
                         if not isinstance(model_id, str) or model_id not in ids or model_id not in models:

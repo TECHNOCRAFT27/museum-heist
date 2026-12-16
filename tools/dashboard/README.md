@@ -20,12 +20,21 @@ exposes:
 
 | Route | What it does |
 | --- | --- |
-| `GET /api/state` / `POST /api/state` | reads and persists dashboard task state |
-| `GET /api/game-tuning` / `POST /api/game-tuning` | reads and validates live game values |
-| `GET /api/model-routing` / `POST /api/model-routing` | selects the first OpenCode model for each chain tier |
-| `POST /api/herdr/dispatch` | sends the selected task to a live named Herdr agent |
-| `GET /api/ai/status` / `GET /api/ai/models` | checks server-side OpenAI setup and lists available models |
-| `POST /api/ai/translate` | compiles a user-entered English/Hindi/Hinglish idea into a task using OpenAI Responses |
+| `GET /api/state`, `POST /api/state` | reads and persists dashboard task state; POST accepts a JSON object up to 1 MB |
+| `GET /api/performance`, `/api/calendar`, `/api/freelancers`, `/api/progress` | reads the corresponding agent data JSON after checking it parses |
+| `GET /api/godot_errors` | reads the dashboard's Godot error feed; returns an empty unavailable feed if absent |
+| `GET /api/herdr` | reports named live Herdr agents, or an unavailable response if Herdr cannot run |
+| `GET /api/game-tuning`, `POST /api/game-tuning` | reads and validates bounded game values; POST requires exactly the five tuning fields and split distance greater than merge distance |
+| `GET /api/model-routing`, `POST /api/model-routing` | lists configured active OpenCode models and accepts one valid model in each light/standard/heavy tier |
+| `POST /api/herdr/dispatch` | sends a prompt (1–8000 characters) only to a currently live named Herdr agent |
+| `GET /api/ai/status`, `GET /api/ai/models` | reports whether the server has an OpenAI key and lists usable models when configured |
+| `POST /api/ai/translate` | compiles a 1–8000 character English/Hindi/Hinglish idea using OpenAI Responses |
+
+API requests are restricted to loopback clients, including state reads and
+writes. The default server bind is `127.0.0.1`; keep it there. Do not use
+`--host 0.0.0.0` on a public or shared network. The server does not return
+`OPENAI_API_KEY` in any route response: it reads the key from its environment
+and uses it only for server-to-OpenAI requests.
 
 When served this way the dashboard loads `/api/state` on start and POSTs
 (save debounced) on every change, so agents/external tools can read or write
@@ -56,6 +65,20 @@ dispatch, game tuning, model routing, and OpenAI prompt compilation require
   if a backlog task is queued, immediately starts the next one.
 - **Reset day** — restores the seeded roster/tasks/log.
 - **Full screen** — toggles browser full-screen mode for the whole dashboard.
+- **Visual board** — switches to the navigable whiteboard while retaining the
+  office dashboard's widgets and controls.
+- **Pan** — drag an empty canvas area with a mouse or touch. Widgets, controls,
+  inputs, and resize handles do not start canvas panning.
+- **Zoom** — use the wheel on desktop or the visible `+`, `−`, `Reset zoom`,
+  and `Fit all` buttons on touch screens. Wheel zoom is anchored at the pointer.
+  Focus the board and use arrow keys to pan, `+`/`-` to zoom, `0` to reset, and
+  `F` to fit.
+- **Move / resize** — drag a widget's ⠿ handle; keyboard focus plus arrow keys
+  moves it. Resize from any of the eight labeled edge/corner handles, or focus
+  a handle and use its arrow keys (Shift increases the step).
+- **Reset board** — asks for confirmation, then clears saved widget positions,
+  sizes, and viewport pan/zoom. Fit all packs widgets into a non-overlapping
+  layout if saved positions overlap.
 - **Auto tile / Manual layout** — auto tile arranges widgets in a responsive
   non-overlapping grid; manual layout restores your saved widget sizes and order.
 - **Simulate work** (on by default) — working agents tick up progress over
@@ -78,11 +101,15 @@ deskLabel, tasks[] }` and each task is `{ id, title, status }`.
 
 ## OpenAI connection
 
-The browser never receives the OpenAI key. Start the local server with
-`OPENAI_API_KEY` set in its environment. Optionally set `OPENAI_MODEL`; the
-default is `gpt-6-luna`. The API key is separate from a ChatGPT subscription.
-The dashboard checks key presence locally and retrieves model IDs from OpenAI
-only when you ask it to refresh the model list.
+The browser never receives the OpenAI key. Without `OPENAI_API_KEY`, the rest
+of the dashboard, state API, game tuning, model routing, and Herdr dispatch
+remain usable; AI status reports `configured: false`, model listing explains
+that a server key is needed, and prompt compilation returns HTTP 503. To enable
+compilation and live OpenAI model listing, start the local server with
+`OPENAI_API_KEY` in its environment. Optionally set `OPENAI_MODEL`; the default
+is `gpt-6-luna`. The API key is separate from a ChatGPT subscription. The
+dashboard checks key presence and retrieves model IDs from OpenAI only when
+you request a refresh; it never places the key in browser storage or responses.
 
 ## Live game tuning
 
@@ -92,3 +119,6 @@ game is running. Start the dashboard server first. The controls are bounded
 and camera split distance must remain greater than merge distance. When using
 a custom server port, set `MUSEUM_DASHBOARD_URL` (for example,
 `http://127.0.0.1:8766`) in the environment that starts Godot.
+
+See `docs/GAME_TUNING.md` for the five tuning keys, their defaults, allowed
+ranges, and where each value is consumed.
